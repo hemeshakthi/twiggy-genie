@@ -96,3 +96,16 @@ Retains all test IDs from `docs/reference/loose/TRACEABILITY.md`, `BUILD_PLAN_v3
 | TypeScript & Vite Bundle | `cd frontend && npm run build` (`tsc -b && vite build`) | **Passed** (`1731` modules -> `frontend/dist/`) |
 | Compare API, Same-Origin CSRF & SPA Fallback | `backend/tests/test_phase8_compare.py` + `test_phase3_foundation.py` | **8 passed** (live Neon PostgreSQL) |
 | Full E2E + `@axe-core/playwright` + Responsive (`1280px`, `768px`, `360px`) | `frontend/tests/e2e.mjs` | **Passed** (`S01–S21` navigation, cookie+CSRF signup/setup, Compare `R001/R007`, Search, Dish Detail Modal, 409 Replace Cart, Cart, Preview + Order + Cancel, Reorder, Genie SSE + Tool Trace, Profile Address CRUD, Connect MCP copy-once token + revoke, Suggestions, Notices, `0` critical/serious axe violations, `0px` horizontal overflow across desktop/tablet/360px mobile) |
+
+---
+
+## Phase 10 Verified Evidence (G1–G3, Hinglish & Voice Bonus + Full Regression)
+
+| Test IDs Verified | Test Function / Command | Outcome |
+|---|---|---|
+| `0004_phase10_memory` | `alembic upgrade head` + `python scripts/seed_database.py` on Neon PostgreSQL | **Passed** (`preference_memories`, `profiles.memory_cleared_at`, `46` concepts, `120` restaurants, `3,000` dishes synced) |
+| `Q2–Q4`, `V3` | `test_hinglish_and_voice_hesitation_unit_extraction` | **Passed** (`do masala dosa bina moongfali 300 ke andar kam mirchi`, `ek pao bhaji aur dahi mat dalna`, `yeah... no` / `haan... nahi` hesitation clarify, `30 minutes` ETA non-qty isolation) |
+| `G1`, `G2`, `P5`, `E6–E9`, `EV3`, `EV4` | `test_g2_memory_derivation_revalidation_delete_and_genie_hinglish` | **Passed** (0 memories `<3` orders -> `1` usual `=3` real orders -> `E7` dairy allergen update blocks usual with `422 POLICY_BLOCKED` -> Hinglish Genie reply + `trace_id`/`duration_ms` correlation -> cross-user `404` -> delete-one suppression + clear-all) |
+| `G3`, `R3`, `R4`, `SIM1`, `UE11` | `test_g3_live_order_sse_catchup_and_isolation` | **Passed** (`GET /api/orders/{id}/events` emits `retry: 2000`, catches up DB due timestamps to `PREPARING`, `simulated: true`, cross-user `404`) |
+| Full Backend Regression (Phases 3–10) | `python -m pytest backend/tests/ -v` | **31 passed** in `673.88s` on live Neon PostgreSQL |
+| Frontend Build + Full E2E (`V1–V4`, SSE reload, Memory, Hinglish, Axe, `360px`/Tablet/Desktop) | `cd frontend && npm run build` + `node frontend/tests/e2e.mjs` | **Passed** (`0` page errors, `0` critical/serious axe violations, `0px` horizontal overflow, SSE reconnect across `page.reload()`, V1 editable transcript + V2 TTS barge-in + V4 unsupported fallback) |

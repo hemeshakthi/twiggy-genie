@@ -69,9 +69,90 @@ function getSpeechRecognitionCtor(): SpeechCtor | null {
 
 const EXAMPLE_PROMPTS = [
   "Masala Dosa under 300",
-  "Light breakfast South Indian",
-  "Not non-veg dosa",
+  "Do masala dosa bina moongfali 300 ke andar",
+  "Order my usual",
+  "Track my order",
 ];
+
+function LiveGenieOrderCard({ initialOrder }: { initialOrder: OrderOut }) {
+  const [order, setOrder] = useState<OrderOut>(initialOrder);
+  const [streamState, setStreamState] = useState<"live" | "reconnecting" | "closed">(
+    initialOrder.status === "DELIVERED" || initialOrder.status === "CANCELLED"
+      ? "closed"
+      : "live"
+  );
+
+  useEffect(() => {
+    setOrder(initialOrder);
+  }, [initialOrder]);
+
+  useEffect(() => {
+    if (order.status === "DELIVERED" || order.status === "CANCELLED") {
+      setStreamState("closed");
+      return;
+    }
+    let closed = false;
+    const es = new EventSource(`/api/orders/${order.order_id}/events`, {
+      withCredentials: true,
+    });
+    es.onopen = () => setStreamState("live");
+    es.addEventListener("state", (ev) => {
+      setStreamState("live");
+      try {
+        const parsed = JSON.parse((ev as MessageEvent).data) as { order?: OrderOut };
+        if (parsed.order) {
+          setOrder(parsed.order);
+          if (
+            parsed.order.status === "DELIVERED" ||
+            parsed.order.status === "CANCELLED"
+          ) {
+            closed = true;
+            setStreamState("closed");
+            es.close();
+          }
+        }
+      } catch {
+        // ignore malformed frame
+      }
+    });
+    es.onerror = () => {
+      if (!closed) setStreamState("reconnecting");
+    };
+    return () => {
+      closed = true;
+      es.close();
+    };
+  }, [order.order_id, order.status]);
+
+  return (
+    <div className="mt-3 rounded-xl border border-[#1F6B4A]/30 bg-white p-3 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p className="font-bold text-[#17211C]">
+            {order.order_number} • {order.restaurant_name}
+          </p>
+          <p className="text-xs text-[#56635C]">
+            Status: <strong>{order.status.replace(/_/g, " ")}</strong> • Total{" "}
+            {formatInr(order.total)} •{" "}
+            <span className="text-[11px]">
+              {streamState === "closed"
+                ? "Simulated"
+                : streamState === "reconnecting"
+                ? "Reconnecting…"
+                : "Live SSE (simulated)"}
+            </span>
+          </p>
+        </div>
+        <Link
+          to={`/orders/${order.order_id}`}
+          className="inline-flex min-h-[38px] items-center rounded-lg bg-[#1F6B4A] px-3 text-xs font-semibold text-white hover:bg-[#18543A]"
+        >
+          Track Order
+        </Link>
+      </div>
+    </div>
+  );
+}
 
 function nextUuid(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -109,6 +190,7 @@ export function GeniePage() {
     typeof window !== "undefined" && "speechSynthesis" in window;
   const [listening, setListening] = useState(false);
   const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
+  const [voiceLang, setVoiceLang] = useState<"en-IN" | "hi-IN">("en-IN");
   const [autoSpeak, setAutoSpeak] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
@@ -175,7 +257,7 @@ export function GeniePage() {
 
     try {
       const rec = new speechCtor();
-      rec.lang = "en-IN";
+      rec.lang = voiceLang;
       rec.interimResults = true;
       rec.continuous = false;
       rec.onresult = (ev) => {
@@ -288,7 +370,15 @@ export function GeniePage() {
       announce("Genie response received");
     } catch (err) {
       if ((err as Error).name === "AbortError") {
-        showToast("ok", "Stopped Genie response");
+        await Promise.all([
+          qc.invalidateQueries({ queryKey: ["chat"] }),
+          qc.invalidateQueries({ queryKey: ["cart"] }),
+          qc.invalidateQueries({ queryKey: ["orders"] }),
+        ]);
+        showToast(
+          "ok",
+          "Stopped Genie response stream — any completed server tool actions (such as cart updates) remain synced."
+        );
       } else if (err instanceof ApiClientError) {
         setFailedAttempt({
           messageId,
@@ -462,29 +552,7 @@ export function GeniePage() {
 
     if (type === "order" && card.order) {
       const o = card.order as OrderOut;
-      return (
-        <div
-          key={idx}
-          className="mt-3 rounded-xl border border-[#1F6B4A]/30 bg-white p-3 text-sm"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="font-bold text-[#17211C]">
-                {o.order_number} • {o.restaurant_name}
-              </p>
-              <p className="text-xs text-[#56635C]">
-                Status: <strong>{o.status}</strong> • Total {formatInr(o.total)}
-              </p>
-            </div>
-            <Link
-              to={`/orders/${o.order_id}`}
-              className="inline-flex min-h-[38px] items-center rounded-lg bg-[#1F6B4A] px-3 text-xs font-semibold text-white hover:bg-[#18543A]"
-            >
-              Track Order
-            </Link>
-          </div>
-        </div>
-      );
+      return <LiveGenieOrderCard key={idx} initialOrder={o} />;
     }
     return null;
   }
@@ -504,6 +572,19 @@ export function GeniePage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <label className="sr-only" htmlFor="voice-lang">
+            Voice recognition language
+          </label>
+          <select
+            id="voice-lang"
+            aria-label="Voice recognition language"
+            value={voiceLang}
+            onChange={(e) => setVoiceLang(e.target.value as "en-IN" | "hi-IN")}
+            className="h-10 rounded-lg border border-[#D7DDD9] bg-[#FAF8F3] px-2.5 text-xs font-semibold text-[#17211C]"
+          >
+            <option value="en-IN">Voice: English / Hinglish (IN)</option>
+            <option value="hi-IN">Voice: Hindi (IN)</option>
+          </select>
           {ttsSupported && (
             <button
               type="button"
@@ -726,6 +807,21 @@ export function GeniePage() {
             </button>
           </div>
         )}
+        {!listening && inputMode === "voice" && input.trim() && (
+          <div className="mb-2 flex items-center justify-between rounded-lg bg-[#EEF7F2] px-3 py-1.5 text-xs font-semibold text-[#1F6B4A]">
+            <span>Voice transcript ready — check dishes, quantities &amp; &quot;no/bina&quot; words before sending (V1).</span>
+            <button
+              type="button"
+              onClick={() => {
+                setInput("");
+                setInputMode("text");
+              }}
+              className="underline"
+            >
+              Clear
+            </button>
+          </div>
+        )}
         <div className="flex items-end gap-2">
           <button
             type="button"
@@ -748,7 +844,10 @@ export function GeniePage() {
             rows={1}
             value={input}
             maxLength={4000}
-            onChange={(e) => setInput(e.target.value)}
+            onChange={(e) => {
+              if (speaking) stopSpeaking();
+              setInput(e.target.value);
+            }}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();

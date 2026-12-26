@@ -462,17 +462,39 @@ export function TraceTimeline({
         {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
       </button>
       {open && (
-        <ul className="space-y-1 border-t border-[#D7DDD9] px-3 py-2">
-          {traces.map((t, idx) => (
-            <li key={idx} className="flex items-center justify-between gap-2 text-[#56635C]">
-              <span className="font-mono font-semibold text-[#1F6B4A]">
-                {t.event}: {String(t.data.tool || "")}
-              </span>
-              <span className="truncate">
-                {String(t.data.summary || (t.data.args ? JSON.stringify(t.data.args) : ""))}
-              </span>
-            </li>
-          ))}
+        <ul className="space-y-1.5 border-t border-[#D7DDD9] px-3 py-2">
+          {traces.map((t, idx) => {
+            const ok = t.data.ok;
+            const dur = t.data.duration_ms;
+            const tid = t.data.trace_id ? String(t.data.trace_id) : null;
+            return (
+              <li key={idx} className="flex flex-wrap items-center justify-between gap-2 text-[#56635C]">
+                <span className="inline-flex items-center gap-1.5 font-mono font-semibold text-[#1F6B4A]">
+                  {tid && (
+                    <span className="rounded bg-[#EEF7F2] px-1 text-[10px] text-[#1F6B4A]">
+                      {tid}
+                    </span>
+                  )}
+                  <span>
+                    {t.event}: {String(t.data.tool || "")}
+                  </span>
+                  {typeof ok === "boolean" && (
+                    <span
+                      className={`rounded px-1 text-[10px] font-bold ${
+                        ok ? "bg-[#EEF7F2] text-[#1F6B4A]" : "bg-[#FDF1F0] text-[#A8322A]"
+                      }`}
+                    >
+                      {ok ? "OK" : "ERR"}
+                    </span>
+                  )}
+                </span>
+                <span className="truncate tabular-nums">
+                  {String(t.data.summary || (t.data.args ? JSON.stringify(t.data.args) : ""))}
+                  {typeof dur === "number" ? ` (${dur}ms)` : ""}
+                </span>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

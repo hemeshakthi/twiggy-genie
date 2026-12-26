@@ -82,6 +82,6 @@ Returns `200 {"token": "<bearer_token>"}` backed by a fresh persisted user/profi
 ---
 
 ## Honest Current Limitations
-- Full `S01–S21` React + Vite frontend (`frontend/`), real commerce/Genie/MCP flows, WCAG 2.2 AA (`@axe-core/playwright`), and desktop/tablet/`360px` mobile Playwright E2E are built and verified locally.
-- Food photography manifest maps `3,000/3,000` dish IDs across `46` base concepts with clean monogram placeholders in the UI; generated `.webp` dish photo files are scheduled in **Phase 9**.
-- Preference memory (`G2`), SSE `/events` order tracking upgrade (`G3`), group carts (`BG`), Open-Meteo weather layer (`BW`), saved meals/favourites/persisted notices, final eval harness (`M6`), and public Vercel production deployment are scheduled in **Phases 9–14**.
+- Full `S01–S21` React + Vite frontend (`frontend/`), **G1** correlated Genie SSE tool traces, **G2** derived preference memory (`>= 3` similar real orders with delete/clear & live revalidation), **G3** reconnect-safe live SSE order tracking (`/api/orders/{id}/events`), **Hinglish** understanding/replies, and **Voice** (`V1–V4` PTT STT, editable transcript, TTS barge-in, fallback) are implemented and verified locally.
+- Food photography manifest maps `3,000/3,000` dish IDs across `46` base concepts with clean monogram placeholders in the UI (`0 / 46` generated images present; held pending Antigravity `image-generator` capacity return).
+- Group ordering (`BG`), Open-Meteo weather layer (`BW`), saved meals/favourites/persisted notices, final eval harness (`M6`), and public Vercel production deployment are scheduled in **Phases 11–14**.

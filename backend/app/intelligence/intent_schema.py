@@ -68,6 +68,7 @@ ActionType = Literal[
     "place",
     "track",
     "cancel",
+    "usual",
     "clarify",
 ]
 

@@ -294,3 +294,42 @@ export interface ConversationStateOut {
   last_shown_dish_ids: Array<Record<string, unknown>>;
   active_constraints: Record<string, unknown>;
 }
+
+export interface MemoryDishStatusOut {
+  dish_id: string;
+  dish_name: string;
+  concept_id: string;
+  quantity: number;
+  recorded_unit_price: number;
+  current_unit_price: number | null;
+  price_changed: boolean;
+  eligible: boolean;
+  blocked_reasons: string[];
+  image_url: string;
+  image_alt: string;
+}
+
+export interface MemoryItemOut {
+  id: string;
+  kind: string;
+  memory_key: string;
+  summary: string;
+  restaurant_id: string;
+  restaurant_name: string;
+  restaurant_is_open: boolean;
+  sample_count: number;
+  source_order_ids: string[];
+  source_order_numbers: string[];
+  items: MemoryDishStatusOut[];
+  eligible_all: boolean;
+  blocked_summary: string | null;
+  price_changed: boolean;
+  total_current_price: number;
+  updated_at: string;
+}
+
+export interface MemoryListOut {
+  memories: MemoryItemOut[];
+  total_completed_orders: number;
+  min_orders_required: number;
+}

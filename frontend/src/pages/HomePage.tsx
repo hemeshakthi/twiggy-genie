@@ -5,7 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAppState } from "../context/AppStateContext";
 import { apiRequest } from "../lib/api";
 import { formatAllergenLabel, formatInr } from "../lib/format";
-import type { RestaurantOut } from "../lib/types";
+import type { MemoryListOut, RestaurantOut } from "../lib/types";
 import { ErrorBanner, LoadingCards, RestaurantCard } from "../components/ui/Primitives";
 
 const CUISINES = [
@@ -42,6 +42,13 @@ export function HomePage() {
       );
     },
   });
+
+  const memQuery = useQuery({
+    queryKey: ["memory"],
+    enabled: Boolean(profile),
+    queryFn: () => apiRequest<MemoryListOut>("/api/memory"),
+  });
+  const topUsual = memQuery.data?.memories?.[0] || null;
 
   if (profileLoading) {
     return <LoadingCards count={6} />;
@@ -162,6 +169,29 @@ export function HomePage() {
           </button>
         </form>
       </section>
+
+      {/* Learned Usual Banner (G2 - shown only when >=3 real similar orders exist) */}
+      {topUsual && (
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#1F6B4A]/30 bg-[#EEF7F2] px-5 py-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#1F6B4A]">
+              Your Usual • Derived from {topUsual.sample_count} real orders
+            </p>
+            <p className="mt-0.5 text-sm font-bold text-[#17211C]">{topUsual.summary}</p>
+            {!topUsual.eligible_all && topUsual.blocked_summary && (
+              <p className="mt-0.5 text-xs font-medium text-[#A8322A]">
+                {topUsual.blocked_summary}
+              </p>
+            )}
+          </div>
+          <Link
+            to="/memory"
+            className="inline-flex min-h-[40px] items-center rounded-xl bg-[#1F6B4A] px-4 text-xs font-semibold text-white hover:bg-[#18543A]"
+          >
+            {topUsual.eligible_all ? `Review & Order (${formatInr(topUsual.total_current_price)})` : "Inspect Usual →"}
+          </Link>
+        </section>
+      )}
 
       {/* Curator Cuisine Chips + Controls */}
       <section className="space-y-3">

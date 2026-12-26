@@ -29,22 +29,28 @@ _CUISINE_KEYWORDS: dict[str, str] = {
 
 _MEAL_KEYWORDS = ("breakfast", "lunch", "snacks", "dinner")
 _SOFT_TAG_KEYWORDS = ("light", "filling", "creamy", "crispy", "mild", "healthy", "sweet")
-_VAGUE_PATTERNS = re.compile(r"^\s*(something\s+nice|anything\s+good|surprise\s+me|hungry|food)\s*[.!?]*$", re.IGNORECASE)
-_REFERENT_RE = re.compile(r"\b(the\s+(first|second|third|last)\s+one|that\s+one|it)\b", re.IGNORECASE)
+_VAGUE_PATTERNS = re.compile(
+    r"^\s*(?:something\s+nice|anything\s+good|surprise\s+me|hungry|food|"
+    r"kuch\s+(?:acha|accha|tasty|badhiya|bhi)(?:\s+(?:dikhao|batao|bhejo|do))?|"
+    r"mast\s+khana(?:\s+dikhao)?|bhookh\s+lagi(?:\s+hai)?)\s*[.!?]*$",
+    re.IGNORECASE,
+)
+_REFERENT_RE = re.compile(r"\b(the\s+(first|second|third|last)\s+one|that\s+one|it|pehla|pehle\s+wala|doosra)\b", re.IGNORECASE)
 
 _FILTER_STRIP_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\b(?:i\s+am|i'm|im)\s+(?:allergic\s+to\s+[^,.!?]+|vegetarian|veg|vegan|jain|eggetarian)\b", re.IGNORECASE),
     re.compile(r"\b(?:allergic\s+to|allergy\s+to|free\s+of|without|exclude|avoid|bina)\s+[^,.!?]+?(?:\bsauce\b|\bke\b)?(?=[,.!?]|$|\s+(?:under|below|within|for|masala|lemon|paneer|idli|dosa|biryani|rice|noodles|curry))", re.IGNORECASE),
     re.compile(r"\b(?:no)\s+(?:peanuts?|groundnuts?|tree\s*nuts?|cashews?|almonds?|dairy|milk|eggs?|gluten|soy|soya|shellfish)\b", re.IGNORECASE),
-    re.compile(r"\b(?:moongfali|mungfali|verkadalai|peanut|dairy|egg|soy|gluten|shellfish)\s+(?:nahi(?:\s+chahiye)?|naa|vendaam|vendam)\b", re.IGNORECASE),
+    re.compile(r"\b(?:moongfali|mungfali|verkadalai|peanut|dairy|egg|soy|gluten|shellfish|dahi|doodh|kaju|badam)\s+(?:nahi(?:\s+chahiye)?|naa|vendaam|vendam|mat\s+dalna|mat\s+dalo|mat\s+rakhna)\b", re.IGNORECASE),
     re.compile(r"\b(?:eggless|dairy[-\s]?free|nut[-\s]?free|peanut[-\s]?free|soy[-\s]?free|gluten[-\s]?free|shellfish[-\s]?free)\b", re.IGNORECASE),
     re.compile(r"\b(?:under|below|less\s+than|max|within|budget(?:\s+is)?)\s*(?:rs\.?|inr|₹)?\s*\d{2,5}\b", re.IGNORECASE),
-    re.compile(r"\b\d{2,5}\s*(?:se\s+kam|kulla|or\s+less|rupees|rs|inr)\b", re.IGNORECASE),
+    re.compile(r"\b\d{2,5}\s*(?:rupees|rupaye|rs|inr)?\s*(?:se\s+kam|ke\s+andar|ke\s+neeche|tak|mein|kulla|or\s+less)\b", re.IGNORECASE),
     re.compile(r"\b(?:that\s+arrives\s+in|arrives\s+in|within|under|in|max)?\s*(?:\d{1,3}\s*(?:min|mins|minutes)|half\s+an\s+hour(?:\s+ke\s+andar)?)\b", re.IGNORECASE),
-    re.compile(r"\bnot\s+non[-\s]?veg\b|\bkaaram\s+venum\b", re.IGNORECASE),
+    re.compile(r"\bnot\s+non[-\s]?veg\b|\bshakahari\b|\bkaaram\s+venum\b|\bkam\s+mirchi\b|\bkam\s+teekha\b", re.IGNORECASE),
     re.compile(r"\bfor\s+(?:one|two|three|four|five|\d+)\s*(?:people|persons)?\b", re.IGNORECASE),
-    re.compile(r"\b(?:add|order|get\s+me)\s+(?:one|two|three|four|five|six|ten|ek|do|teen|chaar|paanch|\d{1,2})\b", re.IGNORECASE),
-    re.compile(r"\b(?:order|get\s+me|i\s+want|please|plz|pls|food|a|an|something|add)\b", re.IGNORECASE),
+    re.compile(r"\b(?:add|order|get\s+me|mangwao|mangwa\s+do|bhejo|lagao)\s+(?:one|two|three|four|five|six|ten|ek|do|teen|chaar|char|paanch|panch|\d{1,2})\b", re.IGNORECASE),
+    re.compile(r"\b(?:ek|do|teen|chaar|char|paanch|panch)\s+(?:plate|plates)?\b", re.IGNORECASE),
+    re.compile(r"\b(?:order|get\s+me|i\s+want|please|plz|pls|food|a|an|something|add|mangwao|mangwa\s+do|bhejo|dikhao|dikha\s+do|lagao|chahiye|karo|kar\s+do|mujhe|mere\s+liye)\b", re.IGNORECASE),
 )
 
 
@@ -94,22 +100,30 @@ def parse_intent_deterministic(text: str, guard: GuardResult) -> QueryIntent:
     low = guard.cleaned_text.lower()
     actions: list[str] = []
 
-    if re.search(r"\b(cancel)\b", low):
+    if re.search(r"\b(?:my\s+usual|order\s+my\s+usual|mera\s+usual|same\s+usual|repeat\s+(?:my\s+)?usual|usual\s+(?:order|mangwao|karo|bhejo|dikhao))\b", low):
+        actions.append("usual")
+    if re.search(r"\b(cancel(?:\s+karo|\s+kar\s+do)?|radd)\b", low):
         actions.append("cancel")
-    if re.search(r"\b(track|where\s+is\s+my\s+order|order\s+status)\b", low):
+    if re.search(r"\b(track(?:\s+karo)?|where\s+is\s+my\s+order|order\s+status|mera\s+order\s+kaha|order\s+kahan|kaha\s+pahuncha)\b", low):
         actions.append("track")
-    if re.search(r"\b(view\s+cart|show\s+cart|my\s+cart)\b", low):
+    if re.search(r"\b(view\s+cart|show\s+cart|my\s+cart|cart\s+dikhao|mera\s+cart)\b", low):
         actions.append("view_cart")
-    if re.search(r"\b(preview)\b", low):
+    if re.search(r"\b(preview|bill\s+dikhao|total\s+batao|order\s+review)\b", low):
         actions.append("preview")
-    if re.search(r"\b(remove|delete)\b", low):
+    if re.search(r"\b(remove|delete|hatao|hatado|hata\s+do|nikal\s+do)\b", low):
         actions.append("remove")
     ref_match = _REFERENT_RE.search(low)
     refers_to = ref_match.group(1).lower() if ref_match else None
 
-    if re.search(r"\b(make\s+it|change\s+quantity|set\s+quantity)\b", low):
+    if re.search(r"\b(make\s+it|change\s+quantity|set\s+quantity)\b", low) or (
+        guard.quantity is not None and re.search(r"\bkar\s+do\b", low)
+    ):
         actions.append("set_quantity")
-    if re.search(r"\b(add|order|get\s+me)\b", low) and "set_quantity" not in actions:
+    if (
+        re.search(r"\b(add|order|get\s+me|mangwao|mangwa\s+do|bhejo|lagao)\b", low)
+        and "set_quantity" not in actions
+        and "usual" not in actions
+    ):
         if _match_concepts_from_ontology(low) or refers_to is not None:
             actions.append("add")
         elif not actions:

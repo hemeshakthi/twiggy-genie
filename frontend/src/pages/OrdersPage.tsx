@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -172,6 +172,7 @@ export function OrderDetailPage() {
   const { showToast } = useAppState();
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState("Changed my mind");
+  const [streamState, setStreamState] = useState<"connecting" | "live" | "reconnecting" | "closed">("connecting");
 
   const orderQuery = useQuery({
     queryKey: ["order", id],
@@ -180,9 +181,76 @@ export function OrderDetailPage() {
     refetchInterval: (q) => {
       const status = q.state.data?.status;
       if (!status || status === "DELIVERED" || status === "CANCELLED") return false;
-      return 4000;
+      return streamState === "live" ? false : 5000;
     },
   });
+
+  const orderStatus = orderQuery.data?.status;
+  const isActiveOrder = Boolean(
+    orderStatus && orderStatus !== "DELIVERED" && orderStatus !== "CANCELLED"
+  );
+  useEffect(() => {
+    if (!id || !isActiveOrder) {
+      if (orderStatus === "DELIVERED" || orderStatus === "CANCELLED") {
+        setStreamState("closed");
+      }
+      return;
+    }
+
+    let closedByClient = false;
+    setStreamState("connecting");
+    const es = new EventSource(`/api/orders/${id}/events`, { withCredentials: true });
+
+    es.onopen = () => {
+      setStreamState("live");
+    };
+    es.addEventListener("state", (ev) => {
+      setStreamState("live");
+      try {
+        const payload = JSON.parse((ev as MessageEvent).data) as { order?: OrderOut };
+        if (payload.order) {
+          qc.setQueryData(["order", id], payload.order);
+          if (payload.order.status === "DELIVERED" || payload.order.status === "CANCELLED") {
+            closedByClient = true;
+            setStreamState("closed");
+            es.close();
+          }
+        }
+      } catch {
+        // ignore malformed frame
+      }
+    });
+    es.addEventListener("event", () => {
+      setStreamState("live");
+    });
+    es.addEventListener("heartbeat", () => {
+      setStreamState("live");
+    });
+    es.addEventListener("done", (ev) => {
+      try {
+        const d = JSON.parse((ev as MessageEvent).data) as { terminal?: boolean };
+        if (d.terminal) {
+          closedByClient = true;
+          setStreamState("closed");
+          es.close();
+          void qc.invalidateQueries({ queryKey: ["orders"] });
+        }
+      } catch {
+        // reconnect will handle non-terminal timeout
+      }
+    });
+    es.onerror = () => {
+      if (closedByClient) return;
+      setStreamState("reconnecting");
+      void orderQuery.refetch();
+    };
+
+    return () => {
+      closedByClient = true;
+      es.close();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, isActiveOrder]);
 
   const cancelMut = useMutation({
     mutationFn: () =>
@@ -264,6 +332,25 @@ export function OrderDetailPage() {
                 {order.status.replace(/_/g, " ")}
               </span>
             </div>
+
+            {order.status !== "DELIVERED" && order.status !== "CANCELLED" && (
+              <div className="mt-2 inline-flex items-center gap-2 rounded-full border border-[#D7DDD9] bg-[#FAF8F3] px-3 py-1 text-[11px] font-semibold text-[#56635C]">
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    streamState === "live"
+                      ? "bg-[#1F6B4A]"
+                      : streamState === "reconnecting"
+                      ? "bg-[#9E6B00] animate-pulse"
+                      : "bg-[#56635C]"
+                  }`}
+                />
+                {streamState === "reconnecting"
+                  ? "Reconnecting to live SSE stream…"
+                  : streamState === "live"
+                  ? "Live SSE order updates active"
+                  : "Connecting live updates…"}
+              </div>
+            )}
 
             {order.awaiting_app_approval && order.status !== "CANCELLED" && (
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1F6B4A] bg-[#EEF7F2] p-4 text-sm">

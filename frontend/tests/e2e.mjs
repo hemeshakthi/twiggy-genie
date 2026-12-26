@@ -191,6 +191,9 @@ async function main() {
     await page.click('button:has-text("Confirm & Place Order")');
     await page.waitForURL("**/orders/**", { timeout: 15000 });
     await page.waitForSelector("text=Simulated order progression");
+    await page.waitForSelector("text=Live SSE order updates active");
+    await page.reload({ waitUntil: "networkidle" });
+    await page.waitForSelector("text=Live SSE order updates active");
     await page.screenshot({ path: path.join(screenshotDir, "05-order-track-desktop.png") });
     await checkAxeAndOverflow(page, "S10 /orders/:id");
 
@@ -206,16 +209,28 @@ async function main() {
     await checkAxeAndOverflow(page, "S11 /orders");
     await page.locator('button:has-text("Reorder")').first().click();
 
-    // 5. Genie Chat (S07)
+    // 5. Genie Chat (S07) - Hinglish + Correlated Tool Trace + Voice Unavailable Fallback (V4)
     await page.goto(`${baseUrl}/genie`, { waitUntil: "networkidle" });
     await page.waitForSelector('h1:has-text("Twiggy Genie")');
     await page.waitForSelector("text=No: Peanut");
     await page.screenshot({ path: path.join(screenshotDir, "06-genie-desktop.png") });
     await checkAxeAndOverflow(page, "S07 /genie");
 
-    await page.fill("#genie-composer", "Masala Dosa under 300");
+    // Verify Voice fallback notice when browser lacks microphone/SpeechRecognition
+    await page.click('button[aria-label="Start voice input"]');
+    await page.waitForSelector("text=Voice");
+
+    await page.fill("#genie-composer", "Do masala dosa bina moongfali 300 ke andar dikhao");
     await page.click('button:has-text("Send")');
     await page.waitForSelector("text=Real Tool Trace", { timeout: 30000 });
+    await page.click('button:has-text("Real Tool Trace")');
+    await page.waitForSelector("text=tr_1");
+
+    // 5b. Preference Memory page (S13 cold start)
+    await page.goto(`${baseUrl}/memory`, { waitUntil: "networkidle" });
+    await page.waitForSelector('h1:has-text("Genie Preferences & Memory")');
+    await page.waitForSelector("text=Nothing learned yet");
+    await checkAxeAndOverflow(page, "S13 /memory");
 
     // 6. Profile (S12) + Connect MCP (S14) + Suggestions (S18) + Notices (S20) + 404 (S21)
     await page.goto(`${baseUrl}/profile`, { waitUntil: "networkidle" });
@@ -248,7 +263,7 @@ async function main() {
 
     // 7. Mobile 360px + Tablet 768px visual & overflow checks
     await page.setViewportSize({ width: 360, height: 800 });
-    for (const route of ["/", "/search", "/genie", "/cart", "/profile"]) {
+    for (const route of ["/", "/search", "/genie", "/cart", "/memory", "/profile"]) {
       await page.goto(`${baseUrl}${route}`, { waitUntil: "networkidle" });
       const cleanName = route === "/" ? "home" : route.slice(1);
       await page.screenshot({
@@ -261,6 +276,81 @@ async function main() {
     await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
     await page.screenshot({ path: path.join(screenshotDir, "tablet-768-home.png") });
     await checkAxeAndOverflow(page, "TABLET 768 /");
+
+    // 8. Browser-level Voice V1 editable transcript + V2 TTS barge-in verification (using test-page Web Speech shim)
+    const voicePage = await context.newPage();
+    voicePage.on("pageerror", (err) => pageErrors.push(err.message));
+    await voicePage.addInitScript(() => {
+      window.__ttsCancelCalls = 0;
+      window.__ttsSpeakCalls = 0;
+      const fakeSynth = {
+        speaking: false,
+        cancel() {
+          window.__ttsCancelCalls += 1;
+          this.speaking = false;
+        },
+        speak(utter) {
+          window.__ttsSpeakCalls += 1;
+          this.speaking = true;
+          if (utter && typeof utter.onstart === "function") utter.onstart();
+        },
+        getVoices() {
+          return [];
+        },
+      };
+      try {
+        Object.defineProperty(window, "speechSynthesis", { value: fakeSynth, configurable: true });
+      } catch {
+        window.speechSynthesis.cancel = fakeSynth.cancel.bind(fakeSynth);
+        window.speechSynthesis.speak = fakeSynth.speak.bind(fakeSynth);
+      }
+      window.SpeechSynthesisUtterance = function (txt) {
+        this.text = txt;
+        this.lang = "en-IN";
+      };
+      window.SpeechRecognition = class {
+        constructor() {
+          this.lang = "en-IN";
+          this.interimResults = true;
+          this.continuous = false;
+        }
+        start() {
+          setTimeout(() => {
+            if (typeof this.onresult === "function") {
+              this.onresult({
+                resultIndex: 0,
+                results: {
+                  length: 1,
+                  0: { isFinal: true, 0: { transcript: "do masala dosa bina moongfali 300 ke andar" } },
+                },
+              });
+            }
+            if (typeof this.onend === "function") this.onend();
+          }, 50);
+        }
+        stop() {}
+      };
+    });
+    await voicePage.goto(`${baseUrl}/genie`, { waitUntil: "networkidle" });
+    await voicePage.click('button:has-text("Voice Reply Off")');
+    await voicePage.waitForSelector('button:has-text("Voice Reply On")');
+    await voicePage.click('button[aria-label="Start voice input"]');
+    await voicePage.waitForSelector("text=Voice transcript ready");
+    const draftVal = await voicePage.inputValue("#genie-composer");
+    assert(
+      draftVal.includes("bina moongfali"),
+      `Expected editable STT transcript in composer, got: ${draftVal}`
+    );
+    await voicePage.click('button:has-text("Send")');
+    await voicePage.waitForSelector("text=safe options mile hain", { timeout: 25000 });
+    await voicePage.locator('button:has-text("Real Tool Trace")').last().click();
+    await voicePage.waitForSelector("text=tr_1", { timeout: 10000 });
+    await voicePage.waitForFunction(() => window.__ttsSpeakCalls >= 1, null, { timeout: 10000 });
+    // Typing while TTS is speaking immediately triggers barge-in cancel()
+    await voicePage.fill("#genie-composer", "track my order");
+    const cancelCount = await voicePage.evaluate(() => window.__ttsCancelCalls);
+    assert(cancelCount >= 2, `Expected TTS barge-in cancel >= 2, got ${cancelCount}`);
+    await voicePage.close();
 
     assert(pageErrors.length === 0, `Uncaught page errors: ${pageErrors.join("; ")}`);
     console.log("ALL PLAYWRIGHT E2E + AXE-CORE + RESPONSIVE CHECKS PASSED!");

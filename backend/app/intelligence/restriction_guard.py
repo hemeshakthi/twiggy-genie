@@ -40,18 +40,36 @@ _NUMBER_WORDS = {
     "one": 1, "ek": 1,
     "two": 2, "do": 2,
     "three": 3, "teen": 3,
-    "four": 4, "chaar": 4,
-    "five": 5, "paanch": 5,
-    "six": 6, "ten": 10,
+    "four": 4, "chaar": 4, "char": 4,
+    "five": 5, "paanch": 5, "panch": 5,
+    "six": 6, "chhe": 6,
+    "seven": 7, "saat": 7,
+    "eight": 8, "aath": 8,
+    "nine": 9, "nau": 9,
+    "ten": 10, "das": 10,
 }
+
+_HINGLISH_MARKERS_RE = re.compile(
+    r"\b(?:bina|nahi|chahiye|karo|kar\s+do|dikhao|dikha\s+do|batao|mangwao|mangwa\s+do|"
+    r"bhejo|lagao|se\s+kam|ke\s+andar|ke\s+neeche|rupaye|haan|ruko|hatado|hatao|nikal\s+do|"
+    r"mirchi|teekha|kaha|mera|apna|kuch|shakahari|moongfali|mungfali|dahi|doodh|kaju|badam|"
+    r"ek|do|teen|chaar|paanch|abhi\s+nahi|mat\s+karo|theek\s+hai|thik\s+hai)\b",
+    re.IGNORECASE,
+)
+
+
+def detect_hinglish(text: str) -> bool:
+    """Return True when natural Hinglish grammar/vocabulary appears in user text."""
+    return bool(_HINGLISH_MARKERS_RE.search(text or ""))
+
 
 _QUOTED_RE = re.compile(r'(["\'])(?:(?=(\\?))\2.)*?\1')
 _PRICE_RE = re.compile(
-    r"(?:under|below|less\s+than|max|within|<=?|rs\.?|inr|₹)?\s*(\d{2,5})\s*(?:rupees|rs|inr|₹|se\s+kam|ke\s+andar|kulla)?",
+    r"(?:under|below|less\s+than|max|within|<=?|rs\.?|inr|₹)?\s*(\d{2,5})\s*(?:rupees|rupaye|rs|inr|₹|se\s+kam|ke\s+andar|ke\s+neeche|tak|kulla)?",
     re.IGNORECASE,
 )
 _UNDER_PRICE_RE = re.compile(
-    r"(?:under|below|less\s+than|max|budget(?:\s+is)?|rs\.?|₹)\s*(\d{2,5})|(\d{2,5})\s*(?:se\s+kam|kulla|or\s+less)",
+    r"(?:under|below|less\s+than|max|budget(?:\s+is)?|rs\.?|₹)\s*(\d{2,5})|(\d{2,5})\s*(?:rupees|rupaye|rs|inr)?\s*(?:se\s+kam|ke\s+andar|ke\s+neeche|tak|mein|kulla|or\s+less)",
     re.IGNORECASE,
 )
 _ETA_MIN_RE = re.compile(
@@ -59,8 +77,20 @@ _ETA_MIN_RE = re.compile(
     re.IGNORECASE,
 )
 _CLOCK_DEADLINE_RE = re.compile(r"before\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?", re.IGNORECASE)
-_QTY_WORD_RE = re.compile(
-    r"\b(?:add|make\s+it|order|for|want|get)\s+(one|two|three|four|five|six|ten|ek|do|teen|chaar|paanch|\d{1,2})\b",
+_QTY_VERB_RE = re.compile(
+    r"\b(?:add|make\s+it|order|for|want|get|mangwao|mangwa\s+do|bhejo|lagao|kar\s+do)\s+"
+    r"(one|two|three|four|five|six|seven|eight|nine|ten|ek|do|teen|chaar|char|paanch|panch|chhe|saat|aath|nau|das|\d{1,2})\b"
+    r"(?!\s*(?:min|mins|minutes|rupees|rupaye|rs|inr|se\s+kam|ke\s+andar|ke\s+neeche|tak|kulla))",
+    re.IGNORECASE,
+)
+_QTY_UNIT_RE = re.compile(
+    r"\b(one|two|three|four|five|six|seven|eight|nine|ten|ek|do|teen|chaar|char|paanch|panch|\d{1,2})\s+"
+    r"(?:plate|plates|piece|pieces|masala|butter|veg|paneer|idli|dosa|biryani|vada|pav|pao|paav|bhaji|paratha|noodles|chilli|chaat|bhature|chole|dal|dabeli|roll|salad|custard|brownie|chikki|upma|khichdi|rasmalai|gulab|fish|crab|prawn|chicken|mutton|egg|hyderabadi|chettinad|mysore|lemon|jeera|kadai|millet|quinoa|sprouts|rogan|schezwan|kung|grilled|fruit|chocolate|bhel|pani|paani)\b",
+    re.IGNORECASE,
+)
+_VOICE_HESITATION_RE = re.compile(
+    r"^\s*(?:yeah\s*(?:\.\.\.|,|\s)+\s*no|yes\s*(?:\.\.\.|,|\s)+\s*no|haan\s*(?:\.\.\.|,|\s)+\s*nahi|"
+    r"ha\s*(?:\.\.\.|,|\s)+\s*nahi|nahi\s*(?:\.\.\.|,|\s)+\s*haan)\b",
     re.IGNORECASE,
 )
 
@@ -125,11 +155,18 @@ def run_restriction_guard(
             "You quoted text about a menu; do you want to exclude that allergen for your order?"
         )
 
-    # GD5: Double/ambiguous negation ("not without peanuts")
-    if re.search(r"\bnot\s+without\b", low):
+    # V3: Voice hesitation / immediate reversal ("yeah... no", "haan... nahi")
+    if _VOICE_HESITATION_RE.search(low):
+        res.ambiguities.append("ambiguous_voice_hesitation")
+        res.clarifying_questions.append(
+            "You hesitated between yes and no — please confirm clearly whether you want to proceed or cancel."
+        )
+
+    # GD5: Double/ambiguous negation ("not without peanuts" / "bina peanut ke nahi")
+    if re.search(r"\bnot\s+without\b|\bbina\s+[^,.!?]+\s+nahi\b", low):
         res.ambiguities.append("ambiguous_negation")
         res.clarifying_questions.append(
-            "Your phrasing ('not without') is ambiguous — should that ingredient be excluded or allowed?"
+            "Your phrasing is ambiguous — should that ingredient be excluded or allowed?"
         )
 
     # GD6: Third-person allergy ("my friend is allergic to peanuts")
@@ -167,7 +204,7 @@ def run_restriction_guard(
     # Explicit exclusions (English + Hinglish + Tamil-English + GD4 "without peanut sauce")
     neg_patterns = (
         r"\b(?:no|without|exclude|avoid|free\s+of|allergic\s+to|allergy\s+to|bina)\s+([^,.!?]+)",
-        r"([^,.!?]+?)\s+(?:nahi(?:\s+chahiye)?|naa|vendaam|vendam|free)\b",
+        r"([^,.!?]+?)\s+(?:nahi(?:\s+chahiye)?|naa|vendaam|vendam|mat\s+dalna|mat\s+dalo|mat\s+rakhna|free|ke\s+bina)\b",
     )
     if "ambiguous_negation" not in res.ambiguities and "past_restriction" not in res.ambiguities and "third_person_restriction" not in res.ambiguities:
         for pat in neg_patterns:
@@ -237,7 +274,7 @@ def run_restriction_guard(
             else:
                 res.price_scope = "order"
 
-    qm = _QTY_WORD_RE.search(low)
+    qm = _QTY_VERB_RE.search(low) or _QTY_UNIT_RE.search(low)
     if qm:
         raw_q = qm.group(1).lower()
         res.quantity = _NUMBER_WORDS.get(raw_q) or (int(raw_q) if raw_q.isdigit() else None)
@@ -286,11 +323,11 @@ def run_restriction_guard(
             res.max_eta = diff_min
 
     # Spice preferences (Hinglish + Tamil-English + English)
-    if re.search(r"\b(not\s+too\s+spicy|less\s+spicy|mild|kam\s+mirchi)\b", low):
+    if re.search(r"\b(not\s+too\s+spicy|less\s+spicy|mild|kam\s+mirchi|kam\s+teekha|teekha\s+nahi)\b", low):
         res.max_spice = 2
-    elif re.search(r"\b(very\s+spicy|bahut\s+spicy|extra\s+spicy|kadak\s+spicy|kaaram\s+venum|kaaram)\b", low):
+    elif re.search(r"\b(very\s+spicy|bahut\s+spicy|extra\s+spicy|kadak\s+spicy|zyada\s+teekha|tez\s+teekha|bahut\s+mirchi|kaaram\s+venum|kaaram)\b", low):
         res.min_spice = 4
-    elif re.search(r"\bspicy\b", low):
+    elif re.search(r"\bspicy\b|\bteekha\b", low):
         res.min_spice = 3
 
     return res

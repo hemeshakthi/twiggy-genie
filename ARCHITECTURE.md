@@ -84,14 +84,17 @@ Per the updated deployment decision:
 
 ## 3. Modular Monolith Package Boundaries
 
-### Implemented Phase 3 Core Modules
-- `backend/app/main.py` — FastAPI factory, CORS/Origin, `RequestContextMiddleware`, error handlers, routers.
-- `backend/app/core/` — `config.py`, `security.py` (scrypt + SHA-256 tokens + cookies/CSRF), `rate_limit.py` (Postgres sliding-bucket limiter), `errors.py`, `logging.py`.
-- `backend/app/db/` & `backend/migrations/` — `base.py`, `session.py`, Alembic `0001_phase3_foundation`.
-- `backend/app/models/` — `catalogue.py` (`FoodOntology`, `Restaurant`, `Dish`), `users.py` (`User`, `Profile`, `Address`, `ApiToken`, `RateLimitBucket`).
-- `backend/app/services/` — `catalogue_service.py` (strict JSON/CSV validator + idempotent seeder), `policy.py`, `eta.py`, `auth_service.py`, `search_service.py`.
-- `backend/app/agent/llm_adapter.py` — `GeminiAdapter` (`gemini-3.5-flash-lite` primary / `gemini-3.1-flash-lite` fallback).
-- `backend/app/api/` — `health.py`, `auth.py`, `eval.py`, `profile.py`, `addresses.py`, `tokens.py`, `restaurants.py`, `search.py`, `deps.py`.
+### Implemented Core Modules (Phases 3–10)
+- `backend/app/main.py` — FastAPI factory, CORS/Origin, `RequestContextMiddleware`, error handlers, routers (`/api/*`, `/mcp`, `/images`, SPA fallback).
+- `backend/app/core/` — `config.py`, `security.py` (scrypt + SHA-256 tokens + cookies/same-origin CSRF), `rate_limit.py` (Postgres sliding-bucket limiter), `errors.py`, `logging.py`.
+- `backend/app/db/` & `backend/migrations/` — `base.py`, `session.py`, Alembic `0001_phase3_foundation` → `0004_phase10_memory`.
+- `backend/app/models/` — `catalogue.py`, `users.py`, `commerce.py`, `chat.py`, `memory.py` (`PreferenceMemory`).
+- `backend/app/services/` — `catalogue_service.py`, `ontology_service.py`, `policy.py`, `eta.py`, `pricing.py`, `search_service.py`, `cart_service.py`, `confirmation_service.py`, `order_service.py`, `simulator.py`, `memory_service.py` (G2 derived `usual` >=3 similar orders + live revalidation + delete/clear).
+- `backend/app/intelligence/` — `restriction_guard.py` (Layer A, Hinglish & voice hesitation guard), `intent_schema.py`, `intent_parser.py`, `context_resolver.py`.
+- `backend/app/agent/` — `llm_adapter.py` (`gemini-3.5-flash-lite` primary / `gemini-3.1-flash-lite` fallback), `orchestrator.py` (G1 correlated tool traces, Hinglish replies, G2 usual, never places order without confirmation).
+- `backend/app/mcp/` — `server.py` (Streamable HTTP `stateless_http=True`), `auth.py`, `tools.py` (8 typed tools).
+- `backend/app/api/` — `health.py`, `auth.py`, `eval.py`, `profile.py`, `addresses.py`, `tokens.py`, `restaurants.py` (incl. `/compare`), `search.py`, `cart.py`, `orders.py` (incl. G3 `/events` SSE + `/approve`), `chat.py` (G1 SSE), `memory.py` (G2 `/api/memory`), `deps.py`.
+- `frontend/src/` — React 19 + TypeScript + Vite SPA covering `S01–S21`, SSE live order updates, Web Speech API push-to-talk + editable transcript + TTS barge-in + fallback, Preference Memory view, and responsive `360px`/tablet/desktop layout.
 
 ```text
 backend/

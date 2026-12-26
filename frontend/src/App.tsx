@@ -136,7 +136,23 @@ export default function App() {
         }
       />
       <Route
+        path="/profile/memory"
+        element={
+          <ProtectedRoute>
+            <MemoryPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/connect"
+        element={
+          <ProtectedRoute>
+            <ConnectMcpPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/profile/connect"
         element={
           <ProtectedRoute>
             <ConnectMcpPage />

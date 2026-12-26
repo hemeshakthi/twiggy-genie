@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 import uuid
 from datetime import datetime
 from typing import Any, AsyncIterator
@@ -24,7 +25,7 @@ from app.intelligence.intent_parser import (
     parse_intent_deterministic,
     parse_intent_with_llm,
 )
-from app.intelligence.restriction_guard import run_restriction_guard
+from app.intelligence.restriction_guard import detect_hinglish, run_restriction_guard
 from app.models.catalogue import Dish, FoodOntology, Restaurant
 from app.models.chat import Conversation, Message
 from app.models.commerce import Cart, Confirmation
@@ -33,6 +34,7 @@ from app.schemas.chat import ChatMessageOut, ChatSendRequest, ConversationStateO
 from app.schemas.commerce import CartItemRequest, OrderPreviewRequest, PlaceOrderRequest
 from app.services.cart_service import revoke_active_confirmations, update_cart_item, view_cart
 from app.services.confirmation_service import preview_order
+from app.services.memory_service import list_memories, load_memory_into_cart
 from app.services.order_service import cancel_order, list_orders, place_order
 from app.services.search_service import search_dishes
 
@@ -41,8 +43,11 @@ IST = ZoneInfo("Asia/Kolkata")
 _ORDINAL_MAP = {
     "first": 0,
     "1st": 0,
+    "pehla": 0,
+    "pehle wala": 0,
     "second": 1,
     "2nd": 1,
+    "doosra": 1,
     "third": 2,
     "3rd": 2,
     "fourth": 3,
@@ -51,14 +56,16 @@ _ORDINAL_MAP = {
     "5th": 4,
 }
 _AFFIRMATIVE_RE = re.compile(
-    r"^\s*(?:yes|yep|yeah|ok|okay|confirm|place\s+(?:the\s+)?order|go\s+ahead|approve|order\s+it|ok\s+confirm|acknowledge)\s*[.!]*$",
+    r"^\s*(?:yes|yep|yeah|ok|okay|confirm|place\s+(?:the\s+)?order|go\s+ahead|approve|order\s+it|ok\s+confirm|acknowledge|"
+    r"haan|ha|haan\s+kar\s+do|kar\s+do|theek\s+hai|thik\s+hai|pakka)\s*[.!]*$",
     re.IGNORECASE,
 )
 _CANCEL_PENDING_RE = re.compile(
-    r"\b(?:don'?t\s+order\s+yet|do\s+not\s+order\s+yet|not\s+yet|cancel\s+preview|wait)\b",
+    r"\b(?:don'?t\s+order\s+yet|do\s+not\s+order\s+yet|not\s+yet|cancel\s+preview|wait|"
+    r"abhi\s+nahi|ruko|mat\s+karo)\b",
     re.IGNORECASE,
 )
-_SIMPLE_BROWSE_STOPWORDS = frozenset({"please", "plz", "pls", "show", "find", "me", "some", "give", "want"})
+_SIMPLE_BROWSE_STOPWORDS = frozenset({"please", "plz", "pls", "show", "find", "me", "some", "give", "want", "dikhao", "batao"})
 
 
 def sse_line(event: str, data: dict[str, Any]) -> str:
@@ -308,8 +315,16 @@ async def stream_chat_turn(
 
     asst_msg_id = uuid.uuid4()
     trace_log: list[dict[str, Any]] = []
+    trace_seq = 0
+    active_tool_traces: dict[str, list[tuple[str, float]]] = {}
+    hinglish_mode = detect_hinglish(payload.text)
     cards_out: list[dict[str, Any]] = []
-    meta_out: dict[str, Any] = {"llm_used": False, "llm_tokens": 0}
+    meta_out: dict[str, Any] = {
+        "llm_used": False,
+        "llm_tokens": 0,
+        "language": "hinglish" if hinglish_mode else "en",
+        "input_mode": payload.input_mode,
+    }
     reply_parts: list[str] = []
 
     yield sse_line(
@@ -323,8 +338,22 @@ async def stream_chat_turn(
     )
 
     def _rec_trace(event_name: str, data: dict[str, Any]) -> str:
-        trace_log.append({"event": event_name, "data": data})
-        return sse_line(event_name, data)
+        nonlocal trace_seq
+        payload_data = dict(data)
+        tool_name = str(payload_data.get("tool") or "tool")
+        if event_name == "tool_start":
+            trace_seq += 1
+            tid = f"tr_{trace_seq}"
+            payload_data.setdefault("trace_id", tid)
+            active_tool_traces.setdefault(tool_name, []).append((tid, time.monotonic()))
+        elif event_name == "tool_result":
+            stack = active_tool_traces.get(tool_name)
+            if stack:
+                tid, started_mono = stack.pop()
+                payload_data.setdefault("trace_id", tid)
+                payload_data.setdefault("duration_ms", round((time.monotonic() - started_mono) * 1000.0, 1))
+        trace_log.append({"event": event_name, "data": payload_data})
+        return sse_line(event_name, payload_data)
 
     async def _finalize(reply_text: str, *, extra_event: tuple[str, dict[str, Any]] | None = None) -> AsyncIterator[str]:
         if extra_event is not None:
@@ -525,7 +554,11 @@ async def stream_chat_turn(
     # 5. Deterministic Intent Parse (+ optional Gemini closed-list semantic parse ONLY when needed)
     det = parse_intent_deterministic(payload.text, guard)
     if "clarify" in det.actions:
-        q_txt = "What kind of dish, cuisine, spice level, or budget are you looking for?"
+        q_txt = (
+            "Aap kis type ki dish, cuisine, spice level ya budget (jaise 'masala dosa 300 ke andar') dhoondh rahe hain?"
+            if hinglish_mode
+            else "What kind of dish, cuisine, spice level, or budget are you looking for?"
+        )
         async for frame in _finalize(q_txt, extra_event=("clarify", {"question": q_txt})):
             yield frame
         return
@@ -597,12 +630,77 @@ async def stream_chat_turn(
     cart_changed = False
 
     for act in intent.actions:
-        if act == "track":
+        if act == "usual":
+            yield _rec_trace("tool_start", {"tool": "check_usual_memory", "args": {}})
+            mem_list = await list_memories(db, user, profile, settings)
+            if not mem_list.memories:
+                yield _rec_trace(
+                    "tool_result",
+                    {
+                        "tool": "check_usual_memory",
+                        "ok": True,
+                        "summary": f"0 usual memories ({mem_list.total_completed_orders}/{mem_list.min_orders_required} similar orders)",
+                    },
+                )
+                reply_parts.append(
+                    f"Abhi koi 'usual' pattern save nahi hua hai — aapne abhi tak {mem_list.total_completed_orders} completed order kiye hain "
+                    f"(kam se kam {mem_list.min_orders_required} similar orders chahiye)."
+                    if hinglish_mode
+                    else f"Nothing learned yet — you have {mem_list.total_completed_orders} completed order(s), and at least "
+                    f"{mem_list.min_orders_required} similar orders are needed to learn a usual recommendation."
+                )
+                continue
+
+            usual = mem_list.memories[0]
+            yield _rec_trace(
+                "tool_result",
+                {"tool": "check_usual_memory", "ok": True, "summary": f"Found usual from {usual.sample_count} orders"},
+            )
+            wants_load = bool(
+                re.search(r"\b(order|add|mangwao|bhejo|repeat|load)\b", payload.text, re.IGNORECASE)
+            )
+            if not usual.eligible_all or not usual.restaurant_is_open:
+                reply_parts.append(
+                    f"Found your usual at {usual.restaurant_name} (from {usual.sample_count} orders), "
+                    f"but it cannot be added right now: {usual.blocked_summary}"
+                )
+                continue
+
+            if wants_load:
+                yield _rec_trace("tool_start", {"tool": "load_usual_to_cart", "args": {"memory_id": str(usual.id)}})
+                try:
+                    loaded = await load_memory_into_cart(db, user, profile, settings, usual.id, replace=False)
+                    cart_changed = True
+                    yield _rec_trace(
+                        "tool_result",
+                        {"tool": "load_usual_to_cart", "ok": True, "summary": f"Cart ₹{loaded.cart.total}"},
+                    )
+                    cards_out.append({"type": "cart", "cart": loaded.cart.model_dump(mode="json")})
+                    warn_txt = (" " + " ".join(loaded.warnings)) if loaded.warnings else ""
+                    reply_parts.append(
+                        f"Aapka usual ({usual.summary}) cart mein add kar diya hai — total ₹{loaded.cart.total}.{warn_txt}"
+                        if hinglish_mode
+                        else f"Loaded your usual ({usual.summary}) into cart — total ₹{loaded.cart.total}.{warn_txt}"
+                    )
+                except AppError as exc:
+                    yield _rec_trace("tool_result", {"tool": "load_usual_to_cart", "ok": False, "summary": exc.code})
+                    reply_parts.append(exc.message)
+            else:
+                reply_parts.append(
+                    f"Your usual is from {usual.restaurant_name}: {', '.join(f'{it.quantity}× {it.dish_name}' for it in usual.items)} "
+                    f"(₹{usual.total_current_price}, based on {usual.sample_count} orders). Say 'order my usual' to add it to cart."
+                )
+
+        elif act == "track":
             yield _rec_trace("tool_start", {"tool": "track_order", "args": {}})
             orders = await list_orders(db, user)
             if not orders:
                 yield _rec_trace("tool_result", {"tool": "track_order", "ok": True, "summary": "0 orders"})
-                reply_parts.append("You don't have any placed orders yet.")
+                reply_parts.append(
+                    "Abhi aapka koi order place nahi hua hai."
+                    if hinglish_mode
+                    else "You don't have any placed orders yet."
+                )
             else:
                 latest = orders[0]
                 yield _rec_trace(
@@ -611,7 +709,10 @@ async def stream_chat_turn(
                 )
                 cards_out.append({"type": "order", "order": latest.model_dump(mode="json")})
                 reply_parts.append(
-                    f"Order {latest.order_number} from {latest.restaurant_name} is {latest.status} "
+                    f"Order {latest.order_number} ({latest.restaurant_name}) abhi {latest.status} stage par hai "
+                    f"(₹{latest.total}, ETA {latest.eta_minutes} min, simulated)."
+                    if hinglish_mode
+                    else f"Order {latest.order_number} from {latest.restaurant_name} is {latest.status} "
                     f"(₹{latest.total}, ETA {latest.eta_minutes} min, simulated)."
                 )
 
@@ -783,7 +884,9 @@ async def stream_chat_turn(
                 )
                 cards_out.append({"type": "cart", "cart": updated_cart.model_dump(mode="json")})
                 reply_parts.append(
-                    f"Added to your cart at {updated_cart.restaurant.name}. Total is ₹{updated_cart.total} ({updated_cart.item_count} item(s))."
+                    f"{updated_cart.restaurant.name} se item cart mein add ho gaya hai. Total ₹{updated_cart.total} ({updated_cart.item_count} item)."
+                    if hinglish_mode
+                    else f"Added to your cart at {updated_cart.restaurant.name}. Total is ₹{updated_cart.total} ({updated_cart.item_count} item(s))."
                 )
             except AppError as exc:
                 yield _rec_trace("tool_result", {"tool": "add_to_cart", "ok": False, "summary": exc.code})
@@ -825,7 +928,10 @@ async def stream_chat_turn(
                     else ""
                 )
                 reply_parts.append(
-                    f"Order preview ready for {prev.restaurant.name}: ₹{prev.total} total "
+                    f"{prev.restaurant.name} ke liye order preview ready hai: total ₹{prev.total} "
+                    f"(ETA {prev.eta_minutes} min, {prev.eta_basis}). Order place karne ke liye 'haan' ya 'yes' likhein.{ack_txt}"
+                    if hinglish_mode
+                    else f"Order preview ready for {prev.restaurant.name}: ₹{prev.total} total "
                     f"(ETA {prev.eta_minutes} min, {prev.eta_basis}). Reply 'yes' to place the order.{ack_txt}"
                 )
             except AppError as exc:
@@ -869,7 +975,10 @@ async def stream_chat_turn(
                 )
                 top = sr.results[0]
                 reply_parts.append(
-                    f"Found {sr.total} matching option(s), starting with {top.name} at {top.restaurant_name} "
+                    f"{sr.total} safe options mile hain, jaise {top.name} ({top.restaurant_name}) "
+                    f"₹{top.price} mein (ETA {top.eta_minutes} min, {sr.eta_basis}). 'Pehla wala add karo' bolein ya card se Add karein."
+                    if hinglish_mode
+                    else f"Found {sr.total} matching option(s), starting with {top.name} at {top.restaurant_name} "
                     f"for ₹{top.price} ({top.eta_minutes} min, {sr.eta_basis}). Say 'add the first one' or pick from the cards."
                 )
             else:
