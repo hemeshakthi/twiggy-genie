@@ -75,3 +75,14 @@ Retains all test IDs from `docs/reference/loose/TRACEABILITY.md`, `BUILD_PLAN_v3
 |---|---|---|
 | `M1–M3`, `M5` | `test_mcp_auth_origin_rate_limit_and_personal_token_lifecycle` | **Passed** (`401 AUTH_REQUIRED` missing/invalid, `403 ORIGIN_DENIED` untrusted origin, Inspector origin allowed, `POST /api/tokens` copy-once secret + `DELETE /api/tokens/{id}` -> `401 TOKEN_REVOKED`, expired -> `401 TOKEN_EXPIRED`, `429 RATE_LIMITED` burst) |
 | `M1–M4`, `S1`, `K1`, `X4`, `O1`, `O3` | `test_mcp_full_client_session_flow_policy_isolation_and_injection_defense` | **Passed** via official MCP SDK `ClientSession` (`8/8` tools discovered, zero `user_id` args, search/menu/cart-conflict/allergen/qty/preview/place/reuse `order_id`/catch-up track/cancel + cross-user `404` & `0` injection leaks on `R007`) |
+
+---
+
+## Phase 7 Verified Evidence (Genie Orchestrator, Persistence, Guards & SSE Streaming)
+
+| Test IDs Verified | Test Function / Command | Outcome |
+|---|---|---|
+| `0003_phase7_chat` | `alembic upgrade head` on Neon PostgreSQL | **Passed** (`conversations`, `messages` with partial `(conversation_id, client_message_id, role)` dedupe index, `chat_usage_counters`) |
+| `C2`, `C5–C8`, `EV3`, `UE10` | `test_genie_multiturn_edits_approval_replay_and_persistence` | **Passed** (search -> ordinal add -> preview -> `"yes, but make it two"` edit revokes preview without ordering -> `"don't order yet"` -> explicit `"yes"` places order -> `message_id` replay deduplication -> `GET/DELETE /api/chat` persistence/reset keeping orders) |
+| `C1`, `C3–C4`, `GD1–GD2`, `RS1`, `S5`, `B3`, `Q6` | `test_genie_guards_retraction_multiaction_high_value_and_wrong_restaurant` | **Passed** (`"make it two"` empty clarify, `"something nice"` clarify, `"Spice House 7"` honest not-found, `"no peanuts"` -> `"actually peanuts are fine"` repeat-back retraction, `>₹2,000` 2-step ack, multi-action add+cancel, profile allergy `RS1` lock) |
+| `R2`, `UE9`, quota caps | `test_genie_llm_down_degradation_and_chat_rate_limits` | **Passed** (`422` >4000 chars, simulated total LLM outage emits `LLM_UNAVAILABLE` while Search/Cart/Order continue with `0` LLM calls, hourly `429 RATE_LIMITED`) |

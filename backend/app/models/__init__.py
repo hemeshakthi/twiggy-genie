@@ -1,6 +1,7 @@
 """ORM models package."""
 
 from app.models.catalogue import Dish, FoodOntology, Restaurant
+from app.models.chat import ChatUsageCounter, Conversation, Message
 from app.models.commerce import Cart, CartItem, Confirmation, Order, OrderEvent, OrderItem
 from app.models.users import Address, ApiToken, Profile, RateLimitBucket, User
 
@@ -9,9 +10,12 @@ __all__ = [
     "ApiToken",
     "Cart",
     "CartItem",
+    "ChatUsageCounter",
     "Confirmation",
+    "Conversation",
     "Dish",
     "FoodOntology",
+    "Message",
     "Order",
     "OrderEvent",
     "OrderItem",

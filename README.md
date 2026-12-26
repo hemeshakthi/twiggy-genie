@@ -8,20 +8,21 @@ AI-first food commerce platform exposing three integrated surfaces over one Post
 
 ---
 
-## Current Build Status (Phase 6 Exit Gate Reached — Local & Protocol Verified)
+## Current Build Status (Phase 7 Exit Gate Reached — Full Backend Verified)
 
 | Component | Status | Verification |
 |---|---|---|
-| **Neon PostgreSQL + Alembic (`0001_phase3_foundation`, `0002_phase5_commerce`)** | Implemented & tested on Neon | `alembic upgrade head`, `SELECT 1` sync/async (`24/24` pytest cases passing) |
+| **Neon PostgreSQL + Alembic (`0001`–`0003`)** | Implemented & tested on Neon | `alembic upgrade head`, `SELECT 1` sync/async (`27/27` pytest cases passing) |
 | **Dataset Validation & Idempotent Seeder** | Implemented & tested on Neon | `120` restaurants, `3,000` dishes, `46` concepts, `6` cities (`0` quarantined) |
 | **46-Concept Ontology, Guard A, QueryIntent & Search RRF (`k=60`)** | Implemented & tested on Neon | Zero alias collisions, `GD1–GD8`, `RS1`, `B5`, `Q1–Q10`, `E11`, `EXPLAIN` index plans, bounded SQL count, zero injection text |
 | **120-Query Search Benchmark (`A–E`)** | Reproduced on Neon + Gemini | `0` policy violations; Run D `Recall@5` = `92.9%` dev (`26/28`) / `89.3%` holdout (`25/28`); Run E char-vectors rejected (`+0.0pp`) |
 | **Row-Locked Cart, Preview, Single-Use Confirmation, Orders, Cancel & Simulator** | Implemented & tested on Neon | `GET/POST /api/cart*`, `POST/GET /api/orders*`, `K1–K3`, `X1–X8` (20-parallel atomicity), `>₹2,000` ack, `O1–O3`, `AP1`, `SIM1` restart catch-up |
 | **Remote Streamable HTTP `/mcp` (`mcp==1.30.0`, 8 Tools)** | Implemented & protocol tested | `stateless_http=True`, direct ASGI `/mcp` (no `307`), Bearer + Origin + rate limit (`M1–M5`), full `ClientSession` flow + `docs/MCP.md`; public HTTPS client verification pending Phase 14 deploy |
+| **Genie Agent Orchestrator, SSE & Persistence (`/api/chat`)** | Implemented & tested on Neon | `0003_phase7_chat` persistence, `message_id` dedupe, multi-turn edits, `"yes, but..."`/`"don't order yet"`, `>₹2,000` 2-step ack, `S5` restaurant check, `GD2`/`RS1`/`C1–C8`, `LLM_UNAVAILABLE` fallback & rate caps |
 | **Auth, Sessions/CSRF, Eval Token, Profiles, Addresses, MCP Tokens** | Implemented & tested on Neon | `POST /api/eval/token`, `POST /api/signup` (concurrent 409), `login`, `logout`, `GET/PATCH /api/me`, `/api/addresses` (preview revocation), `/api/tokens`, Postgres rate limits |
 | **Policy (`policy.py`), ETA (`eta.py`), Menus** | Implemented & tested on Neon | `D1–D7`, `T1–T7`, `F1–F4`, `B1–B8`, `S1`, `E1–E4`, `M1`, `M2`, `X4`, SQL-vs-Python parity |
 | **Gemini Primary/Fallback Adapter** | Implemented & tested | `gemini-3.5-flash-lite` primary, `gemini-3.1-flash-lite` fallback (`3/3` unit + live failover on `429`/`503`) |
-| **Genie Orchestrator, Frontend (`S01–S21`), 46 Images, Public Deploy** | Scheduled Phases 7–14 | Frozen specs in `docs/` |
+| **React Frontend (`S01–S21`), 46 Images, Voice/Memory/Group/Extras, Public Deploy** | Scheduled Phases 8–14 | Frozen specs in `docs/` |
 
 ---
 
@@ -76,5 +77,5 @@ Returns `200 {"token": "<bearer_token>"}` backed by a fresh persisted user/profi
 ---
 
 ## Honest Current Limitations
-- `/mcp` Streamable HTTP server, Genie conversational orchestrator, frontend screens `S01–S21`, 46 food photographs, and public production deploy are not yet implemented (scheduled in Phases 6–14).
+- React + Vite frontend (`S01–S21`), preference memory/SSE live order tracking UI (`G2`/`G3`), voice/group/weather/extras, 46 food photographs, and public production deployment are scheduled in Phases 8–14.
 - Food photography manifest maps `3,000/3,000` dish IDs across `46` base concepts, with `0` generated/reviewed image files present until Phase 9.

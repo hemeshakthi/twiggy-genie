@@ -43,7 +43,8 @@ _FILTER_STRIP_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\b(?:that\s+arrives\s+in|arrives\s+in|within|under|in|max)?\s*(?:\d{1,3}\s*(?:min|mins|minutes)|half\s+an\s+hour(?:\s+ke\s+andar)?)\b", re.IGNORECASE),
     re.compile(r"\bnot\s+non[-\s]?veg\b|\bkaaram\s+venum\b", re.IGNORECASE),
     re.compile(r"\bfor\s+(?:one|two|three|four|five|\d+)\s*(?:people|persons)?\b", re.IGNORECASE),
-    re.compile(r"\b(?:order|get\s+me|i\s+want|please|plz|pls|food|a|an|something)\b", re.IGNORECASE),
+    re.compile(r"\b(?:add|order|get\s+me)\s+(?:one|two|three|four|five|six|ten|ek|do|teen|chaar|paanch|\d{1,2})\b", re.IGNORECASE),
+    re.compile(r"\b(?:order|get\s+me|i\s+want|please|plz|pls|food|a|an|something|add)\b", re.IGNORECASE),
 )
 
 
@@ -103,10 +104,16 @@ def parse_intent_deterministic(text: str, guard: GuardResult) -> QueryIntent:
         actions.append("preview")
     if re.search(r"\b(remove|delete)\b", low):
         actions.append("remove")
+    ref_match = _REFERENT_RE.search(low)
+    refers_to = ref_match.group(1).lower() if ref_match else None
+
     if re.search(r"\b(make\s+it|change\s+quantity|set\s+quantity)\b", low):
         actions.append("set_quantity")
-    elif re.search(r"\b(add|order|get\s+me)\b", low) and not actions:
-        actions.append("add" if _match_concepts_from_ontology(low) else "search")
+    if re.search(r"\b(add|order|get\s+me)\b", low) and "set_quantity" not in actions:
+        if _match_concepts_from_ontology(low) or refers_to is not None:
+            actions.append("add")
+        elif not actions:
+            actions.append("search")
 
     if not actions:
         actions = ["clarify"] if (_VAGUE_PATTERNS.match(low) or guard.ambiguities) else ["search"]
@@ -131,9 +138,6 @@ def parse_intent_deterministic(text: str, guard: GuardResult) -> QueryIntent:
 
     rest_match = re.search(r"\bfrom\s+([A-Za-z0-9\s]+?)(?:,|\.|$|\bunder\b|\bwith\b)", guard.cleaned_text, re.IGNORECASE)
     rest_query = rest_match.group(1).strip() if rest_match else None
-
-    ref_match = _REFERENT_RE.search(low)
-    refers_to = ref_match.group(1).lower() if ref_match else None
 
     ambiguities = list(guard.ambiguities)
     if _VAGUE_PATTERNS.match(low):

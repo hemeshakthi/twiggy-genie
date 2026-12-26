@@ -60,7 +60,7 @@ _ETA_MIN_RE = re.compile(
 )
 _CLOCK_DEADLINE_RE = re.compile(r"before\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?", re.IGNORECASE)
 _QTY_WORD_RE = re.compile(
-    r"\b(?:make\s+it|order|for|want|get)\s+(one|two|three|four|five|six|ten|ek|do|teen|chaar|paanch|\d{1,2})\b",
+    r"\b(?:add|make\s+it|order|for|want|get)\s+(one|two|three|four|five|six|ten|ek|do|teen|chaar|paanch|\d{1,2})\b",
     re.IGNORECASE,
 )
 
