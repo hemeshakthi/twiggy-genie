@@ -38,5 +38,5 @@ async def remove_my_address(
     ctx: AuthContext = Depends(get_auth_context),
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, bool]:
-    await delete_address(db, ctx.user, ctx.profile, address_id)
-    return {"ok": True}
+    revoked = await delete_address(db, ctx.user, ctx.profile, address_id)
+    return {"ok": True, "preview_revoked": revoked}

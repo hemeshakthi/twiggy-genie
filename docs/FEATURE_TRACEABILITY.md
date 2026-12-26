@@ -54,3 +54,15 @@ Retains all test IDs from `docs/reference/loose/TRACEABILITY.md`, `BUILD_PLAN_v3
 | `Q1–Q10`, `B1`, `F1`, `S1`, `N+1` | `test_search_retrieval_diversity_no_results_and_no_n_plus_1` | **Passed** (`/api/search` exact/typo/alias, diversity `<=2/rest`, zero injection markers, `<=10` SQL statements, all no-result fixtures `sushi`, `hot tomato soup`, Pune `paneer biryani`, eggless brownie, soy/egg/shellfish impossibilities) |
 | `SQL EXPLAIN` | `test_postgres_explain_plans_use_indexes` | **Passed** (verified `Bitmap Index Scan` / `Index Scan` across `restaurants`, `dishes`, `food_ontology`) |
 | `Benchmark A–E (120 queries)` | `scripts/benchmark_search.py --report reports/search_benchmark.json` | **Passed** (`0` policy violations; Run D **92.9%** dev / **89.3%** holdout `Recall@5`; Run E rejected `+0.0pp`) |
+
+---
+
+## Phase 5 Verified Evidence (Cart, Preview, Confirmation, Orders & Catch-Up Simulator)
+
+| Test IDs Verified | Test Function / Command | Outcome |
+|---|---|---|
+| `0002_phase5_commerce` | `alembic upgrade head` on Neon PostgreSQL | **Passed** (`carts`, `cart_items`, `confirmations`, `orders`, `order_items`, `order_events`, `order_number_seq`, partial unique idempotency index) |
+| `K1`, `B7`, `B8`, `D6`, `T1`, `T4` | `test_cart_crud_validation_conflicts_and_policy_revalidation` | **Passed** (bad quantities `-1`/`1.5`/`10000`/`add 0`, closed restaurant `D0301`, diet/allergen block, `409 CART_CONFLICT` + `replace=true`, `set 0` clear, post-add profile allergen revalidation) |
+| `K2`, `K3`, `X5`, `X6` | `test_concurrency_cart_adds_and_20_parallel_place_orders` | **Passed** (`5` concurrent cart increments = `5`; `20` parallel `place_order` calls -> `1` `201` order + `19` `409 CONFIRMATION_USED` with `order_id`; idempotency key `200` replay) |
+| `X1–X4`, `X8`, `E3`, `T2`, `T5`, `B1–B3` | `test_confirmation_traps_stale_price_closed_ack_and_address_change` | **Passed** (unknown/cross-user `404`, address-change revoke `preview_revoked: true`, expired `409`, `max_total` hard cap `422 BUDGET_EXCEEDED`, `> ₹2,000` `422 ACK_REQUIRED`, DB price change `409 CONFIRMATION_STALE`, post-preview close `422 RESTAURANT_CLOSED`) |
+| `SIM1`, `O1`, `O3`, `AP1` | `test_simulator_catchup_cancel_race_isolation_and_app_approval` | **Passed** (restart/idle catch-up with `0` duplicate events across parallel reads, `O1` late cancel -> `409 ORDER_NOT_CANCELLABLE` once `PREPARING`, cross-user `404`, `CANCELLED` stays terminal, `require_app_approval` pauses progression until `POST /api/orders/{id}/approve`) |

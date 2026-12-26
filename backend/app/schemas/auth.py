@@ -73,6 +73,7 @@ class ProfileOut(BaseModel):
     require_app_approval: bool
     timezone: str
     eta_basis: str
+    preview_revoked: bool = False
 
 
 class AuthSessionResponse(BaseModel):
@@ -115,6 +116,7 @@ class AddressOut(BaseModel):
     lng: float
     is_default: bool
     created_at: datetime
+    preview_revoked: bool = False
 
 
 class TokenCreateRequest(BaseModel):

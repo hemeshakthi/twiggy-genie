@@ -96,6 +96,10 @@ class Settings(BaseSettings):
     token_ttl_days: int = 45
     web_session_ttl_days: int = 14
     order_confirmation_ttl_seconds: int = 300
+    sim_accepted_seconds: int = 8
+    sim_preparing_seconds: int = 20
+    sim_out_for_delivery_seconds: int = 45
+    sim_delivered_seconds: int = 90
 
     # Rate limiting (configurable; eval limit kept high for normal grading traffic)
     eval_rate_limit_per_min: int = 120

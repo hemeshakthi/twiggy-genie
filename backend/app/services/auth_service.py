@@ -25,6 +25,7 @@ from app.schemas.auth import (
     TokenCreatedResponse,
     TokenListItem,
 )
+from app.services.cart_service import revoke_active_confirmations
 from app.services.eta import resolve_city_center
 
 
@@ -32,7 +33,7 @@ def _eta_basis(profile: Profile) -> str:
     return "saved address" if profile.default_address_id else "city-centre estimate"
 
 
-def build_profile_out(user: User, profile: Profile) -> ProfileOut:
+def build_profile_out(user: User, profile: Profile, *, preview_revoked: bool = False) -> ProfileOut:
     """Serialize User + Profile into ProfileOut."""
     return ProfileOut(
         user_id=user.id,
@@ -48,6 +49,7 @@ def build_profile_out(user: User, profile: Profile) -> ProfileOut:
         require_app_approval=profile.require_app_approval,
         timezone=profile.timezone,
         eta_basis=_eta_basis(profile),
+        preview_revoked=preview_revoked,
     )
 
 
@@ -290,9 +292,10 @@ async def update_user_profile(
         profile.lat = addr.lat
         profile.lng = addr.lng
 
+    revoked = await revoke_active_confirmations(db, user.id, reason="profile_updated")
     await db.commit()
     await db.refresh(profile)
-    return build_profile_out(user, profile)
+    return build_profile_out(user, profile, preview_revoked=revoked)
 
 
 async def list_addresses(db: AsyncSession, user_id: uuid.UUID) -> list[AddressOut]:
@@ -346,11 +349,13 @@ async def create_address(
     db.add(addr)
     await db.flush()
 
+    revoked = False
     if payload.is_default:
         profile.default_address_id = addr.id
         profile.city = canonical_city
         profile.lat = lat
         profile.lng = lng
+        revoked = await revoke_active_confirmations(db, user.id, reason="address_updated")
 
     await db.commit()
     await db.refresh(addr)
@@ -363,6 +368,7 @@ async def create_address(
         lng=addr.lng,
         is_default=addr.is_default,
         created_at=addr.created_at,
+        preview_revoked=revoked,
     )
 
 
@@ -371,7 +377,7 @@ async def delete_address(
     user: User,
     profile: Profile,
     address_id: uuid.UUID,
-) -> None:
+) -> bool:
     addr = (
         await db.execute(
             select(Address).where(Address.id == address_id, Address.user_id == user.id)
@@ -382,12 +388,15 @@ async def delete_address(
 
     was_default = profile.default_address_id == addr.id
     await db.delete(addr)
+    revoked = False
     if was_default:
         profile.default_address_id = None
         _, center_lat, center_lng = await resolve_city_center(db, profile.city)
         profile.lat = center_lat
         profile.lng = center_lng
+        revoked = await revoke_active_confirmations(db, user.id, reason="address_deleted")
     await db.commit()
+    return revoked
 
 
 async def create_personal_token(
