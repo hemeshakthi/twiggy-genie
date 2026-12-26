@@ -66,3 +66,6 @@ class SearchResponse(BaseModel):
     concepts_matched: list[str]
     empty_reason: str | None = None
     relaxable_soft_filters: list[str] = []
+    fallback_step: str | None = None
+    alternatives: list[DishOut] = []
+    warnings: list[str] = []

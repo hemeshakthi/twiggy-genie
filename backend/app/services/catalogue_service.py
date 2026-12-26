@@ -15,28 +15,13 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
 from app.models.catalogue import Dish, FoodOntology, Restaurant
+from app.services.ontology_service import ontology_db_rows
 
 VALID_VEG_TYPES = frozenset({"veg", "egg", "nonveg"})
 VALID_ALLERGENS = frozenset({"dairy", "gluten", "peanut", "tree_nut", "soy", "egg", "shellfish"})
 SUPPORTED_CITIES = frozenset({"Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune"})
 _VARIANT_RE = re.compile(r" \((Combo|Large|Regular|Special)\)$")
 _HOURS_RE = re.compile(r"^\d{2}:\d{2}-\d{2}:\d{2}$")
-
-# Baseline reviewed concept aliases for Phase 3 F1/search foundation (expanded in Phase 4).
-_BASELINE_CONCEPT_ALIASES: dict[str, list[str]] = {
-    "hyderabadi-chicken-biryani": ["chicken biryani", "chikn biriyani", "chicken biriyani", "murgh biryani"],
-    "mutton-biryani": ["gosht biryani", "lamb biryani"],
-    "paneer-biryani": ["paneer biriyani"],
-    "veg-dum-biryani": ["veg biryani", "veg biriyani", "vegetable biryani"],
-    "egg-biryani": ["anda biryani"],
-    "masala-dosa": ["dosa"],
-    "mysore-masala-dosa": ["mysore dosa"],
-    "idli-sambar": ["idli", "idly"],
-    "paneer-butter-masala": ["pbm"],
-    "butter-chicken": ["murgh makhani"],
-    "chettinad-chicken": ["kozhi chettinad"],
-    "prawn-curry": ["jhinga curry"],
-}
 
 
 class DatasetValidationError(ValueError):
@@ -227,21 +212,14 @@ def validate_dataset_dir(dataset_dir: Path, *, strict_counts: bool = True) -> Va
                 quarantine=[],
             )
 
-    concepts = [
-        {
-            "concept_id": slug,
-            "canonical_name": canonical,
-            "aliases": _BASELINE_CONCEPT_ALIASES.get(slug, []),
-            "language_aliases": {},
-            "curator_category": None,
-            "meal_periods": [],
-            "curator_tags": [],
-            "provenance": "dataset" if not _BASELINE_CONCEPT_ALIASES.get(slug) else "curator",
-            "ontology_version": "v1",
-            "image_slug": slug,
-        }
-        for slug, canonical in sorted(concepts_seen.items())
-    ]
+    concepts = ontology_db_rows()
+    ontology_ids = {c["concept_id"] for c in concepts}
+    missing = set(concepts_seen.keys()) - ontology_ids
+    if missing:
+        raise DatasetValidationError(
+            f"food_ontology.yaml missing dataset concepts: {sorted(missing)}",
+            quarantine=[],
+        )
 
     city_counts = dict(sorted(Counter(r["city"] for r in restaurants).items()))
     report = {
@@ -264,7 +242,12 @@ def seed_validated_dataset(db: Session, validated: ValidatedDataset) -> dict[str
             set_={
                 "canonical_name": stmt.excluded.canonical_name,
                 "aliases": stmt.excluded.aliases,
+                "language_aliases": stmt.excluded.language_aliases,
+                "curator_category": stmt.excluded.curator_category,
+                "meal_periods": stmt.excluded.meal_periods,
+                "curator_tags": stmt.excluded.curator_tags,
                 "provenance": stmt.excluded.provenance,
+                "ontology_version": stmt.excluded.ontology_version,
                 "image_slug": stmt.excluded.image_slug,
             },
         )

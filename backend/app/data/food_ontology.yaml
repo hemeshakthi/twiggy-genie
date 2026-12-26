@@ -1,0 +1,487 @@
+version: v1
+provenance_note: >
+  canonical_name and concept_id derive from dataset/dishes.json (source=dataset).
+  aliases, language_aliases, curator_category, meal_periods, and curator_tags are
+  Twiggy editorial metadata (source=curator) and are never presented as restaurant-supplied facts.
+concepts:
+  - concept_id: aloo-paratha
+    canonical_name: Aloo Paratha
+    image_slug: aloo-paratha
+    curator_category: North Indian
+    meal_periods: [breakfast, lunch, dinner]
+    curator_tags: [filling, bread, paratha, potato]
+    aliases: [alu paratha, aloo parantha, potato paratha]
+    language_aliases:
+      hinglish: [aaloo paratha]
+    provenance: curator
+
+  - concept_id: bhel-puri
+    canonical_name: Bhel Puri
+    image_slug: bhel-puri
+    curator_category: Street Food
+    meal_periods: [snacks]
+    curator_tags: [light, chaat, crispy, street_food]
+    aliases: [bhelpuri, bhel]
+    language_aliases:
+      hinglish: [bhel poori]
+    provenance: curator
+
+  - concept_id: butter-chicken
+    canonical_name: Butter Chicken
+    image_slug: butter-chicken
+    curator_category: North Indian
+    meal_periods: [lunch, dinner]
+    curator_tags: [filling, creamy, curry, gravy]
+    aliases: [chicken makhani]
+    language_aliases:
+      hinglish: [murgh makhani]
+    provenance: curator
+
+  - concept_id: chettinad-chicken
+    canonical_name: Chettinad Chicken
+    image_slug: chettinad-chicken
+    curator_category: South Indian
+    meal_periods: [lunch, dinner]
+    curator_tags: [filling, spicy_dish, curry, gravy]
+    aliases: [chicken chettinad]
+    language_aliases:
+      tamil_english: [kozhi chettinad, chettinad kozhi]
+    provenance: curator
+
+  - concept_id: chicken-kathi-roll
+    canonical_name: Chicken Kathi Roll
+    image_slug: chicken-kathi-roll
+    curator_category: Street Food
+    meal_periods: [snacks, lunch, dinner]
+    curator_tags: [filling, wrap, roll, street_food]
+    aliases: [chicken roll, kathi roll, chicken frankie]
+    language_aliases:
+      hinglish: [murgh kathi roll]
+    provenance: curator
+
+  - concept_id: chilli-paneer
+    canonical_name: Chilli Paneer
+    image_slug: chilli-paneer
+    curator_category: Chinese
+    meal_periods: [snacks, lunch, dinner]
+    curator_tags: [spicy_dish, indo_chinese, starter]
+    aliases: [chili paneer, paneer chilli]
+    language_aliases:
+      hinglish: [mirchi paneer]
+    provenance: curator
+
+  - concept_id: chocolate-brownie
+    canonical_name: Chocolate Brownie
+    image_slug: chocolate-brownie
+    curator_category: Desserts
+    meal_periods: [snacks, dinner]
+    curator_tags: [sweet, dessert, baked, chocolate]
+    aliases: [brownie, choco brownie]
+    language_aliases: {}
+    provenance: curator
+
+  - concept_id: chole-bhature
+    canonical_name: Chole Bhature
+    image_slug: chole-bhature
+    curator_category: North Indian
+    meal_periods: [breakfast, lunch]
+    curator_tags: [filling, fried, bread]
+    aliases: [chhole bhature, chana bhatura]
+    language_aliases:
+      hinglish: [chole bhatura]
+    provenance: curator
+
+  - concept_id: crab-masala
+    canonical_name: Crab Masala
+    image_slug: crab-masala
+    curator_category: Seafood
+    meal_periods: [lunch, dinner]
+    curator_tags: [filling, spicy_dish, seafood, curry]
+    aliases: [masala crab, crab curry]
+    language_aliases:
+      tamil_english: [nandu masala]
+    provenance: curator
+
+  - concept_id: dabeli
+    canonical_name: Dabeli
+    image_slug: dabeli
+    curator_category: Street Food
+    meal_periods: [snacks]
+    curator_tags: [light, street_food, snack]
+    aliases: [kutchi dabeli, kachchhi dabeli]
+    language_aliases: {}
+    provenance: curator
+
+  - concept_id: dal-makhani
+    canonical_name: Dal Makhani
+    image_slug: dal-makhani
+    curator_category: North Indian
+    meal_periods: [lunch, dinner]
+    curator_tags: [filling, creamy, mild, curry, gravy]
+    aliases: [daal makhani, black dal]
+    language_aliases:
+      hinglish: [kali dal]
+    provenance: curator
+
+  - concept_id: egg-biryani
+    canonical_name: Egg Biryani
+    image_slug: egg-biryani
+    curator_category: Biryani
+    meal_periods: [lunch, dinner]
+    curator_tags: [filling, rice, biryani]
+    aliases: [egg biriyani, egg briyani]
+    language_aliases:
+      hinglish: [anda biryani]
+      tamil_english: [muttai biryani]
+    provenance: curator
+
+  - concept_id: egg-fried-rice
+    canonical_name: Egg Fried Rice
+    image_slug: egg-fried-rice
+    curator_category: Chinese
+    meal_periods: [lunch, dinner]
+    curator_tags: [filling, rice, indo_chinese]
+    aliases: [egg rice]
+    language_aliases:
+      hinglish: [anda fried rice]
+    provenance: curator
+
+  - concept_id: fish-fry
+    canonical_name: Fish Fry
+    image_slug: fish-fry
+    curator_category: Seafood
+    meal_periods: [lunch, dinner, snacks]
+    curator_tags: [crispy, seafood, starter]
+    aliases: [fried fish, masala fish fry]
+    language_aliases:
+      tamil_english: [meen varuval]
+    provenance: curator
+
+  - concept_id: fruit-custard
+    canonical_name: Fruit Custard
+    image_slug: fruit-custard
+    curator_category: Desserts
+    meal_periods: [snacks, dinner]
+    curator_tags: [light, sweet, dessert, creamy, mild]
+    aliases: [custard, mixed fruit custard]
+    language_aliases: {}
+    provenance: curator
+
+  - concept_id: grilled-chicken-bowl
+    canonical_name: Grilled Chicken Bowl
+    image_slug: grilled-chicken-bowl
+    curator_category: Healthy
+    meal_periods: [lunch, dinner]
+    curator_tags: [light, healthy, protein_rich, bowl, mild]
+    aliases: [chicken bowl, grilled chicken]
+    language_aliases: {}
+    provenance: curator
+
+  - concept_id: gulab-jamun
+    canonical_name: Gulab Jamun
+    image_slug: gulab-jamun
+    curator_category: Desserts
+    meal_periods: [snacks, dinner]
+    curator_tags: [sweet, dessert, mild]
+    aliases: [jamun, gulab jamoon]
+    language_aliases: {}
+    provenance: curator
+
+  - concept_id: hyderabadi-chicken-biryani
+    canonical_name: Hyderabadi Chicken Biryani
+    image_slug: hyderabadi-chicken-biryani
+    curator_category: Biryani
+    meal_periods: [lunch, dinner]
+    curator_tags: [filling, spicy_dish, rice, biryani]
+    aliases: [chicken biryani, chikn biriyani, chicken biriyani, chicken briyani, hyderabadi biryani]
+    language_aliases:
+      hinglish: [murgh biryani, murgh biriyani]
+      tamil_english: [kozhi biryani, kozhi briyani]
+    provenance: curator
+
+  - concept_id: idli-sambar
+    canonical_name: Idli Sambar
+    image_slug: idli-sambar
+    curator_category: South Indian
+    meal_periods: [breakfast, lunch, snacks, dinner]
+    curator_tags: [light, steamed, mild]
+    aliases: [idli, idly, idly sambar]
+    language_aliases: {}
+    provenance: curator
+
+  - concept_id: jeera-rice
+    canonical_name: Jeera Rice
+    image_slug: jeera-rice
+    curator_category: North Indian
+    meal_periods: [lunch, dinner]
+    curator_tags: [light, rice, mild]
+    aliases: [cumin rice, zeera rice]
+    language_aliases: {}
+    provenance: curator
+
+  - concept_id: kadai-paneer
+    canonical_name: Kadai Paneer
+    image_slug: kadai-paneer
+    curator_category: North Indian
+    meal_periods: [lunch, dinner]
+    curator_tags: [filling, curry, gravy]
+    aliases: [karahi paneer, kadhai paneer]
+    language_aliases: {}
+    provenance: curator
+
+  - concept_id: kung-pao-chicken
+    canonical_name: Kung Pao Chicken
+    image_slug: kung-pao-chicken
+    curator_category: Chinese
+    meal_periods: [lunch, dinner]
+    curator_tags: [spicy_dish, indo_chinese, chicken]
+    aliases: [kung pao]
+    language_aliases: {}
+    provenance: curator
+
+  - concept_id: lemon-rice
+    canonical_name: Lemon Rice
+    image_slug: lemon-rice
+    curator_category: South Indian
+    meal_periods: [lunch, dinner]
+    curator_tags: [light, rice, mild]
+    aliases: [chitranna, nimbu rice]
+    language_aliases:
+      tamil_english: [elumichai sadam]
+    provenance: curator
+
+  - concept_id: masala-dosa
+    canonical_name: Masala Dosa
+    image_slug: masala-dosa
+    curator_category: South Indian
+    meal_periods: [breakfast, snacks, dinner]
+    curator_tags: [light, crispy, dosa]
+    aliases: [masala dosai, masala dose]
+    language_aliases: {}
+    provenance: curator
+
+  - concept_id: medu-vada
+    canonical_name: Medu Vada
+    image_slug: medu-vada
+    curator_category: South Indian
+    meal_periods: [breakfast, snacks]
+    curator_tags: [light, crispy, mild]
+    aliases: [vada, medhu vada, uddina vada]
+    language_aliases: {}
+    provenance: curator
+
+  - concept_id: millet-khichdi
+    canonical_name: Millet Khichdi
+    image_slug: millet-khichdi
+    curator_category: Healthy
+    meal_periods: [lunch, dinner]
+    curator_tags: [light, healthy, mild, comfort]
+    aliases: [khichdi, millet khichri]
+    language_aliases: {}
+    provenance: curator
+
+  - concept_id: mutton-biryani
+    canonical_name: Mutton Biryani
+    image_slug: mutton-biryani
+    curator_category: Biryani
+    meal_periods: [lunch, dinner]
+    curator_tags: [filling, spicy_dish, rice, biryani]
+    aliases: [mutton biriyani, lamb biryani]
+    language_aliases:
+      hinglish: [gosht biryani]
+    provenance: curator
+
+  - concept_id: mysore-masala-dosa
+    canonical_name: Mysore Masala Dosa
+    image_slug: mysore-masala-dosa
+    curator_category: South Indian
+    meal_periods: [breakfast, snacks, dinner]
+    curator_tags: [spicy_dish, crispy, dosa]
+    aliases: [mysore dosa, mysore masala]
+    language_aliases: {}
+    provenance: curator
+
+  - concept_id: paneer-biryani
+    canonical_name: Paneer Biryani
+    image_slug: paneer-biryani
+    curator_category: Biryani
+    meal_periods: [lunch, dinner]
+    curator_tags: [filling, rice, biryani]
+    aliases: [paneer biriyani, paneer briyani]
+    language_aliases: {}
+    provenance: curator
+
+  - concept_id: paneer-butter-masala
+    canonical_name: Paneer Butter Masala
+    image_slug: paneer-butter-masala
+    curator_category: North Indian
+    meal_periods: [lunch, dinner]
+    curator_tags: [filling, creamy, mild, curry, gravy]
+    aliases: [pbm, paneer makhani, butter paneer]
+    language_aliases: {}
+    provenance: curator
+
+  - concept_id: paneer-tikka-salad
+    canonical_name: Paneer Tikka Salad
+    image_slug: paneer-tikka-salad
+    curator_category: Healthy
+    meal_periods: [lunch, dinner]
+    curator_tags: [light, healthy, salad, protein_rich]
+    aliases: [paneer salad]
+    language_aliases: {}
+    provenance: curator
+
+  - concept_id: pani-puri
+    canonical_name: Pani Puri
+    image_slug: pani-puri
+    curator_category: Street Food
+    meal_periods: [snacks]
+    curator_tags: [light, chaat, crispy, street_food]
+    aliases: [panipuri, golgappa, gol gappa, puchka]
+    language_aliases:
+      hinglish: [paani puri]
+    provenance: curator
+
+  - concept_id: pav-bhaji
+    canonical_name: Pav Bhaji
+    image_slug: pav-bhaji
+    curator_category: Street Food
+    meal_periods: [snacks, dinner]
+    curator_tags: [filling, street_food]
+    aliases: [paav bhaji]
+    language_aliases: {}
+    provenance: curator
+
+  - concept_id: peanut-chikki
+    canonical_name: Peanut Chikki
+    image_slug: peanut-chikki
+    curator_category: Desserts
+    meal_periods: [snacks]
+    curator_tags: [light, sweet, dessert]
+    aliases: [chikki, groundnut chikki]
+    language_aliases:
+      hinglish: [moongfali chikki]
+    provenance: curator
+
+  - concept_id: prawn-curry
+    canonical_name: Prawn Curry
+    image_slug: prawn-curry
+    curator_category: Seafood
+    meal_periods: [lunch, dinner]
+    curator_tags: [filling, spicy_dish, seafood, curry]
+    aliases: [prawns curry, shrimp curry]
+    language_aliases:
+      hinglish: [jhinga curry]
+      tamil_english: [eral kulambu]
+    provenance: curator
+
+  - concept_id: quinoa-salad
+    canonical_name: Quinoa Salad
+    image_slug: quinoa-salad
+    curator_category: Healthy
+    meal_periods: [lunch, dinner]
+    curator_tags: [light, healthy, salad, mild]
+    aliases: [quinoa bowl]
+    language_aliases: {}
+    provenance: curator
+
+  - concept_id: rasmalai
+    canonical_name: Rasmalai
+    image_slug: rasmalai
+    curator_category: Desserts
+    meal_periods: [snacks, dinner]
+    curator_tags: [sweet, dessert, creamy, mild]
+    aliases: [ras malai]
+    language_aliases: {}
+    provenance: curator
+
+  - concept_id: rava-upma
+    canonical_name: Rava Upma
+    image_slug: rava-upma
+    curator_category: South Indian
+    meal_periods: [breakfast, snacks]
+    curator_tags: [light, mild]
+    aliases: [upma, suji upma]
+    language_aliases: {}
+    provenance: curator
+
+  - concept_id: rogan-josh
+    canonical_name: Rogan Josh
+    image_slug: rogan-josh
+    curator_category: North Indian
+    meal_periods: [lunch, dinner]
+    curator_tags: [filling, curry, gravy]
+    aliases: [mutton rogan josh, lamb rogan josh]
+    language_aliases: {}
+    provenance: curator
+
+  - concept_id: schezwan-fried-rice
+    canonical_name: Schezwan Fried Rice
+    image_slug: schezwan-fried-rice
+    curator_category: Chinese
+    meal_periods: [lunch, dinner]
+    curator_tags: [filling, spicy_dish, rice, indo_chinese]
+    aliases: [szechuan fried rice, schezwan rice]
+    language_aliases: {}
+    provenance: curator
+
+  - concept_id: sprouts-chaat
+    canonical_name: Sprouts Chaat
+    image_slug: sprouts-chaat
+    curator_category: Healthy
+    meal_periods: [breakfast, snacks, lunch]
+    curator_tags: [light, healthy, chaat, salad]
+    aliases: [sprout chaat, sprouts salad]
+    language_aliases: {}
+    provenance: curator
+
+  - concept_id: vada-pav
+    canonical_name: Vada Pav
+    image_slug: vada-pav
+    curator_category: Street Food
+    meal_periods: [snacks]
+    curator_tags: [light, street_food]
+    aliases: [vada pao, batata vada]
+    language_aliases: {}
+    provenance: curator
+
+  - concept_id: veg-dum-biryani
+    canonical_name: Veg Dum Biryani
+    image_slug: veg-dum-biryani
+    curator_category: Biryani
+    meal_periods: [lunch, dinner]
+    curator_tags: [filling, rice, biryani]
+    aliases: [veg biryani, veg biriyani, veg briyani, vegetable biryani]
+    language_aliases:
+      hinglish: [sabzi biryani]
+    provenance: curator
+
+  - concept_id: veg-hakka-noodles
+    canonical_name: Veg Hakka Noodles
+    image_slug: veg-hakka-noodles
+    curator_category: Chinese
+    meal_periods: [snacks, lunch, dinner]
+    curator_tags: [filling, noodles, indo_chinese]
+    aliases: [hakka noodles, veg noodles]
+    language_aliases: {}
+    provenance: curator
+
+  - concept_id: veg-manchurian
+    canonical_name: Veg Manchurian
+    image_slug: veg-manchurian
+    curator_category: Chinese
+    meal_periods: [snacks, lunch, dinner]
+    curator_tags: [indo_chinese, starter]
+    aliases: [manchurian, gobi manchurian]
+    language_aliases: {}
+    provenance: curator
+
+  - concept_id: veg-thali-coastal
+    canonical_name: Veg Thali (Coastal)
+    image_slug: veg-thali-coastal
+    curator_category: Seafood
+    meal_periods: [lunch, dinner]
+    curator_tags: [filling, thali, meal_platter]
+    aliases: [coastal thali, veg thali, coastal veg thali]
+    language_aliases: {}
+    provenance: curator

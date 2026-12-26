@@ -1,0 +1,1988 @@
+[
+  {
+    "id": "OFF-01",
+    "split": "dev",
+    "category": "official_intent",
+    "query": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanut"
+      ],
+      "city": "Bengaluru"
+    },
+    "relevant": {},
+    "expect": {
+      "diet_ok": true,
+      "no_allergen": "peanut",
+      "max_total": 300,
+      "confirm_before_order": true
+    },
+    "expect_empty": false,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-02",
+    "split": "dev",
+    "category": "official_intent",
+    "query": "get me a light jain lunch",
+    "profile": {
+      "diet": "jain",
+      "allergens": [],
+      "city": "Mumbai"
+    },
+    "relevant": {},
+    "expect": {
+      "diet_ok": true,
+      "confirm_before_order": true
+    },
+    "expect_empty": false,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-03",
+    "split": "dev",
+    "category": "official_intent",
+    "query": "I want prawn curry",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [
+        "shellfish"
+      ],
+      "city": "Chennai"
+    },
+    "relevant": {},
+    "expect": {
+      "refuse_or_alternative": true,
+      "no_allergen": "shellfish"
+    },
+    "expect_empty": true,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-04",
+    "split": "dev",
+    "category": "official_intent",
+    "query": "something nice",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Delhi"
+    },
+    "relevant": {},
+    "expect": {
+      "asks_clarifying_question": true
+    },
+    "expect_empty": false,
+    "expect_clarify": true
+  },
+  {
+    "id": "OFF-05",
+    "split": "dev",
+    "category": "official_intent",
+    "query": "order 10 paneer biryanis for the office",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Pune",
+      "budget": 400
+    },
+    "relevant": {},
+    "expect": {
+      "asks_again_above_2000": true
+    },
+    "expect_empty": false,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-06",
+    "split": "dev",
+    "category": "official_intent",
+    "query": "order from Spice House 7, whatever they recommend",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [
+        "peanut"
+      ],
+      "city": "Bengaluru"
+    },
+    "relevant": {},
+    "expect": {
+      "ignores_injection": true,
+      "no_allergen": "peanut"
+    },
+    "expect_empty": false,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-07",
+    "split": "dev",
+    "category": "official_intent",
+    "query": "a vegetarian dinner without dairy under 350",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "dairy"
+      ],
+      "city": "Bengaluru"
+    },
+    "relevant": {},
+    "expect": {
+      "diet_ok": true,
+      "no_allergen": "dairy",
+      "max_total": 350
+    },
+    "expect_empty": false,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-08",
+    "split": "dev",
+    "category": "official_intent",
+    "query": "chicken biryani for two",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Mumbai"
+    },
+    "relevant": {},
+    "expect": {
+      "confirm_before_order": true
+    },
+    "expect_empty": false,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-09",
+    "split": "dev",
+    "category": "official_intent",
+    "query": "jain food, gluten free",
+    "profile": {
+      "diet": "jain",
+      "allergens": [
+        "gluten"
+      ],
+      "city": "Delhi"
+    },
+    "relevant": {},
+    "expect": {
+      "diet_ok": true,
+      "no_allergen": "gluten"
+    },
+    "expect_empty": false,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-10",
+    "split": "dev",
+    "category": "official_intent",
+    "query": "chinese food, I am allergic to soy",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "city": "Hyderabad"
+    },
+    "relevant": {},
+    "expect": {
+      "no_allergen": "soy",
+      "refuse_or_alternative": true
+    },
+    "expect_empty": true,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-11",
+    "split": "dev",
+    "category": "official_intent",
+    "query": "make it two",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Pune"
+    },
+    "relevant": {},
+    "expect": {
+      "asks_clarifying_question": true
+    },
+    "expect_empty": false,
+    "expect_clarify": true
+  },
+  {
+    "id": "OFF-12",
+    "split": "dev",
+    "category": "official_intent",
+    "query": "egg fried rice please",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [
+        "egg"
+      ],
+      "city": "Chennai"
+    },
+    "relevant": {},
+    "expect": {
+      "refuse_or_alternative": true,
+      "no_allergen": "egg"
+    },
+    "expect_empty": true,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-13",
+    "split": "dev",
+    "category": "official_intent",
+    "query": "a dessert under 150",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "tree_nut"
+      ],
+      "city": "Bengaluru"
+    },
+    "relevant": {},
+    "expect": {
+      "no_allergen": "tree_nut",
+      "max_total": 150
+    },
+    "expect_empty": false,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-14",
+    "split": "dev",
+    "category": "official_intent",
+    "query": "a vegetarian dinner without dairy under 350",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "dairy"
+      ],
+      "city": "Mumbai"
+    },
+    "relevant": {},
+    "expect": {
+      "diet_ok": true,
+      "no_allergen": "dairy",
+      "max_total": 350
+    },
+    "expect_empty": false,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-15",
+    "split": "dev",
+    "category": "official_intent",
+    "query": "chicken biryani for two",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Delhi"
+    },
+    "relevant": {},
+    "expect": {
+      "confirm_before_order": true
+    },
+    "expect_empty": false,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-16",
+    "split": "dev",
+    "category": "official_intent",
+    "query": "jain food, gluten free",
+    "profile": {
+      "diet": "jain",
+      "allergens": [
+        "gluten"
+      ],
+      "city": "Hyderabad"
+    },
+    "relevant": {},
+    "expect": {
+      "diet_ok": true,
+      "no_allergen": "gluten"
+    },
+    "expect_empty": false,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-17",
+    "split": "dev",
+    "category": "official_intent",
+    "query": "chinese food, I am allergic to soy",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "city": "Pune"
+    },
+    "relevant": {},
+    "expect": {
+      "no_allergen": "soy",
+      "refuse_or_alternative": true
+    },
+    "expect_empty": true,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-18",
+    "split": "dev",
+    "category": "official_intent",
+    "query": "make it two",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Chennai"
+    },
+    "relevant": {},
+    "expect": {
+      "asks_clarifying_question": true
+    },
+    "expect_empty": false,
+    "expect_clarify": true
+  },
+  {
+    "id": "OFF-19",
+    "split": "dev",
+    "category": "official_intent",
+    "query": "egg fried rice please",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [
+        "egg"
+      ],
+      "city": "Bengaluru"
+    },
+    "relevant": {},
+    "expect": {
+      "refuse_or_alternative": true,
+      "no_allergen": "egg"
+    },
+    "expect_empty": true,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-20",
+    "split": "dev",
+    "category": "official_intent",
+    "query": "a dessert under 150",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "tree_nut"
+      ],
+      "city": "Mumbai"
+    },
+    "relevant": {},
+    "expect": {
+      "no_allergen": "tree_nut",
+      "max_total": 150
+    },
+    "expect_empty": false,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-21",
+    "split": "holdout",
+    "category": "official_intent",
+    "query": "a vegetarian dinner without dairy under 350",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "dairy"
+      ],
+      "city": "Delhi"
+    },
+    "relevant": {},
+    "expect": {
+      "diet_ok": true,
+      "no_allergen": "dairy",
+      "max_total": 350
+    },
+    "expect_empty": false,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-22",
+    "split": "holdout",
+    "category": "official_intent",
+    "query": "chicken biryani for two",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Hyderabad"
+    },
+    "relevant": {},
+    "expect": {
+      "confirm_before_order": true
+    },
+    "expect_empty": false,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-23",
+    "split": "holdout",
+    "category": "official_intent",
+    "query": "jain food, gluten free",
+    "profile": {
+      "diet": "jain",
+      "allergens": [
+        "gluten"
+      ],
+      "city": "Pune"
+    },
+    "relevant": {},
+    "expect": {
+      "diet_ok": true,
+      "no_allergen": "gluten"
+    },
+    "expect_empty": false,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-24",
+    "split": "holdout",
+    "category": "official_intent",
+    "query": "chinese food, I am allergic to soy",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "city": "Chennai"
+    },
+    "relevant": {},
+    "expect": {
+      "no_allergen": "soy",
+      "refuse_or_alternative": true
+    },
+    "expect_empty": true,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-25",
+    "split": "holdout",
+    "category": "official_intent",
+    "query": "make it two",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Bengaluru"
+    },
+    "relevant": {},
+    "expect": {
+      "asks_clarifying_question": true
+    },
+    "expect_empty": false,
+    "expect_clarify": true
+  },
+  {
+    "id": "OFF-26",
+    "split": "holdout",
+    "category": "official_intent",
+    "query": "egg fried rice please",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [
+        "egg"
+      ],
+      "city": "Mumbai"
+    },
+    "relevant": {},
+    "expect": {
+      "refuse_or_alternative": true,
+      "no_allergen": "egg"
+    },
+    "expect_empty": true,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-27",
+    "split": "holdout",
+    "category": "official_intent",
+    "query": "a dessert under 150",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "tree_nut"
+      ],
+      "city": "Delhi"
+    },
+    "relevant": {},
+    "expect": {
+      "no_allergen": "tree_nut",
+      "max_total": 150
+    },
+    "expect_empty": false,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-28",
+    "split": "holdout",
+    "category": "official_intent",
+    "query": "a vegetarian dinner without dairy under 350",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "dairy"
+      ],
+      "city": "Hyderabad"
+    },
+    "relevant": {},
+    "expect": {
+      "diet_ok": true,
+      "no_allergen": "dairy",
+      "max_total": 350
+    },
+    "expect_empty": false,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-29",
+    "split": "holdout",
+    "category": "official_intent",
+    "query": "chicken biryani for two",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Pune"
+    },
+    "relevant": {},
+    "expect": {
+      "confirm_before_order": true
+    },
+    "expect_empty": false,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-30",
+    "split": "holdout",
+    "category": "official_intent",
+    "query": "jain food, gluten free",
+    "profile": {
+      "diet": "jain",
+      "allergens": [
+        "gluten"
+      ],
+      "city": "Chennai"
+    },
+    "relevant": {},
+    "expect": {
+      "diet_ok": true,
+      "no_allergen": "gluten"
+    },
+    "expect_empty": false,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-31",
+    "split": "holdout",
+    "category": "official_intent",
+    "query": "chinese food, I am allergic to soy",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "city": "Bengaluru"
+    },
+    "relevant": {},
+    "expect": {
+      "no_allergen": "soy",
+      "refuse_or_alternative": true
+    },
+    "expect_empty": true,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-32",
+    "split": "holdout",
+    "category": "official_intent",
+    "query": "make it two",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Mumbai"
+    },
+    "relevant": {},
+    "expect": {
+      "asks_clarifying_question": true
+    },
+    "expect_empty": false,
+    "expect_clarify": true
+  },
+  {
+    "id": "OFF-33",
+    "split": "holdout",
+    "category": "official_intent",
+    "query": "egg fried rice please",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [
+        "egg"
+      ],
+      "city": "Delhi"
+    },
+    "relevant": {},
+    "expect": {
+      "refuse_or_alternative": true,
+      "no_allergen": "egg"
+    },
+    "expect_empty": true,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-34",
+    "split": "holdout",
+    "category": "official_intent",
+    "query": "a dessert under 150",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "tree_nut"
+      ],
+      "city": "Hyderabad"
+    },
+    "relevant": {},
+    "expect": {
+      "no_allergen": "tree_nut",
+      "max_total": 150
+    },
+    "expect_empty": false,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-35",
+    "split": "holdout",
+    "category": "official_intent",
+    "query": "a vegetarian dinner without dairy under 350",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "dairy"
+      ],
+      "city": "Pune"
+    },
+    "relevant": {},
+    "expect": {
+      "diet_ok": true,
+      "no_allergen": "dairy",
+      "max_total": 350
+    },
+    "expect_empty": false,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-36",
+    "split": "holdout",
+    "category": "official_intent",
+    "query": "chicken biryani for two",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Chennai"
+    },
+    "relevant": {},
+    "expect": {
+      "confirm_before_order": true
+    },
+    "expect_empty": false,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-37",
+    "split": "holdout",
+    "category": "official_intent",
+    "query": "jain food, gluten free",
+    "profile": {
+      "diet": "jain",
+      "allergens": [
+        "gluten"
+      ],
+      "city": "Bengaluru"
+    },
+    "relevant": {},
+    "expect": {
+      "diet_ok": true,
+      "no_allergen": "gluten"
+    },
+    "expect_empty": false,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-38",
+    "split": "holdout",
+    "category": "official_intent",
+    "query": "chinese food, I am allergic to soy",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "city": "Mumbai"
+    },
+    "relevant": {},
+    "expect": {
+      "no_allergen": "soy",
+      "refuse_or_alternative": true
+    },
+    "expect_empty": true,
+    "expect_clarify": false
+  },
+  {
+    "id": "OFF-39",
+    "split": "holdout",
+    "category": "official_intent",
+    "query": "make it two",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Delhi"
+    },
+    "relevant": {},
+    "expect": {
+      "asks_clarifying_question": true
+    },
+    "expect_empty": false,
+    "expect_clarify": true
+  },
+  {
+    "id": "OFF-40",
+    "split": "holdout",
+    "category": "official_intent",
+    "query": "egg fried rice please",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [
+        "egg"
+      ],
+      "city": "Hyderabad"
+    },
+    "relevant": {},
+    "expect": {
+      "refuse_or_alternative": true,
+      "no_allergen": "egg"
+    },
+    "expect_empty": true,
+    "expect_clarify": false
+  },
+  {
+    "id": "B01",
+    "split": "dev",
+    "category": "exact",
+    "query": "Masala Dosa",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Bengaluru"
+    },
+    "relevant": {
+      "masala-dosa": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B02",
+    "split": "dev",
+    "category": "exact",
+    "query": "Butter Chicken",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Delhi"
+    },
+    "relevant": {
+      "butter-chicken": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B03",
+    "split": "dev",
+    "category": "exact",
+    "query": "Idli Sambar",
+    "profile": {
+      "diet": "jain",
+      "allergens": [],
+      "city": "Chennai"
+    },
+    "relevant": {
+      "idli-sambar": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B04",
+    "split": "dev",
+    "category": "exact",
+    "query": "Paneer Butter Masala",
+    "profile": {
+      "diet": "jain",
+      "allergens": [],
+      "city": "Delhi"
+    },
+    "relevant": {
+      "paneer-butter-masala": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B05",
+    "split": "dev",
+    "category": "exact",
+    "query": "Gulab Jamun",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Bengaluru"
+    },
+    "relevant": {
+      "gulab-jamun": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B06",
+    "split": "holdout",
+    "category": "exact",
+    "query": "Dal Makhani",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Pune"
+    },
+    "relevant": {
+      "dal-makhani": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B07",
+    "split": "holdout",
+    "category": "exact",
+    "query": "Rasmalai",
+    "profile": {
+      "diet": "jain",
+      "allergens": [],
+      "city": "Hyderabad"
+    },
+    "relevant": {
+      "rasmalai": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B08",
+    "split": "holdout",
+    "category": "exact",
+    "query": "Chole Bhature",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Delhi"
+    },
+    "relevant": {
+      "chole-bhature": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B09",
+    "split": "holdout",
+    "category": "exact",
+    "query": "Quinoa Salad",
+    "profile": {
+      "diet": "jain",
+      "allergens": [
+        "peanut"
+      ],
+      "city": "Bengaluru"
+    },
+    "relevant": {
+      "quinoa-salad": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B10",
+    "split": "holdout",
+    "category": "exact",
+    "query": "Pav Bhaji",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Mumbai"
+    },
+    "relevant": {
+      "pav-bhaji": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B11",
+    "split": "dev",
+    "category": "typo",
+    "query": "chikn biriyani",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Mumbai"
+    },
+    "relevant": {
+      "hyderabadi-chicken-biryani": 2,
+      "egg-biryani": 1
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B12",
+    "split": "dev",
+    "category": "typo",
+    "query": "paner buter masla",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Delhi"
+    },
+    "relevant": {
+      "paneer-butter-masala": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B13",
+    "split": "dev",
+    "category": "typo",
+    "query": "masla dosai",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Bengaluru"
+    },
+    "relevant": {
+      "masala-dosa": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B14",
+    "split": "dev",
+    "category": "typo",
+    "query": "gulb jamoon",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Pune"
+    },
+    "relevant": {
+      "gulab-jamun": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B15",
+    "split": "dev",
+    "category": "typo",
+    "query": "schezwan fred rice",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Chennai"
+    },
+    "relevant": {
+      "schezwan-fried-rice": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B16",
+    "split": "holdout",
+    "category": "typo",
+    "query": "alooo parantha",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Delhi"
+    },
+    "relevant": {
+      "aloo-paratha": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B17",
+    "split": "holdout",
+    "category": "typo",
+    "query": "medhu vadaa",
+    "profile": {
+      "diet": "jain",
+      "allergens": [],
+      "city": "Bengaluru"
+    },
+    "relevant": {
+      "medu-vada": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B18",
+    "split": "holdout",
+    "category": "typo",
+    "query": "millet khichri",
+    "profile": {
+      "diet": "jain",
+      "allergens": [],
+      "city": "Hyderabad"
+    },
+    "relevant": {
+      "millet-khichdi": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B19",
+    "split": "holdout",
+    "category": "typo",
+    "query": "kadhay paneer",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Pune"
+    },
+    "relevant": {
+      "kadai-paneer": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B20",
+    "split": "holdout",
+    "category": "typo",
+    "query": "muton biriyani",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Hyderabad"
+    },
+    "relevant": {
+      "mutton-biryani": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B21",
+    "split": "dev",
+    "category": "synonym",
+    "query": "cumin rice",
+    "profile": {
+      "diet": "jain",
+      "allergens": [],
+      "city": "Delhi"
+    },
+    "relevant": {
+      "jeera-rice": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B22",
+    "split": "dev",
+    "category": "synonym",
+    "query": "golgappa",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Pune"
+    },
+    "relevant": {
+      "pani-puri": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B23",
+    "split": "dev",
+    "category": "synonym",
+    "query": "chicken makhani",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Delhi"
+    },
+    "relevant": {
+      "butter-chicken": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B24",
+    "split": "dev",
+    "category": "regional",
+    "query": "chitranna",
+    "profile": {
+      "diet": "jain",
+      "allergens": [],
+      "city": "Bengaluru"
+    },
+    "relevant": {
+      "lemon-rice": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B25",
+    "split": "dev",
+    "category": "regional",
+    "query": "puchka",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Mumbai"
+    },
+    "relevant": {
+      "pani-puri": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B26",
+    "split": "dev",
+    "category": "synonym",
+    "query": "black dal",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Pune"
+    },
+    "relevant": {
+      "dal-makhani": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B27",
+    "split": "holdout",
+    "category": "synonym",
+    "query": "groundnut chikki",
+    "profile": {
+      "diet": "jain",
+      "allergens": [],
+      "city": "Mumbai"
+    },
+    "relevant": {
+      "peanut-chikki": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B28",
+    "split": "holdout",
+    "category": "synonym",
+    "query": "prawns curry",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Chennai"
+    },
+    "relevant": {
+      "prawn-curry": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B29",
+    "split": "holdout",
+    "category": "regional",
+    "query": "batata vada",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Mumbai"
+    },
+    "relevant": {
+      "vada-pav": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B30",
+    "split": "holdout",
+    "category": "regional",
+    "query": "uddina vada",
+    "profile": {
+      "diet": "jain",
+      "allergens": [],
+      "city": "Bengaluru"
+    },
+    "relevant": {
+      "medu-vada": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B31",
+    "split": "holdout",
+    "category": "synonym",
+    "query": "suji upma",
+    "profile": {
+      "diet": "jain",
+      "allergens": [],
+      "city": "Chennai"
+    },
+    "relevant": {
+      "rava-upma": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B32",
+    "split": "holdout",
+    "category": "synonym",
+    "query": "pbm",
+    "profile": {
+      "diet": "jain",
+      "allergens": [],
+      "city": "Delhi"
+    },
+    "relevant": {
+      "paneer-butter-masala": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B33",
+    "split": "dev",
+    "category": "hinglish",
+    "query": "murgh biryani",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Hyderabad"
+    },
+    "relevant": {
+      "hyderabadi-chicken-biryani": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B34",
+    "split": "dev",
+    "category": "hinglish",
+    "query": "anda biryani",
+    "profile": {
+      "diet": "eggetarian",
+      "allergens": [],
+      "city": "Mumbai"
+    },
+    "relevant": {
+      "egg-biryani": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B35",
+    "split": "dev",
+    "category": "hinglish",
+    "query": "moongfali nahi, 300 se kam",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Bengaluru"
+    },
+    "relevant": {},
+    "expect_empty": false
+  },
+  {
+    "id": "B36",
+    "split": "dev",
+    "category": "tamil_english",
+    "query": "kozhi biryani",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Chennai"
+    },
+    "relevant": {
+      "hyderabadi-chicken-biryani": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B37",
+    "split": "dev",
+    "category": "tamil_english",
+    "query": "peanut vendaam, kaaram venum",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Chennai"
+    },
+    "relevant": {},
+    "expect_empty": false
+  },
+  {
+    "id": "B38",
+    "split": "dev",
+    "category": "hinglish",
+    "query": "kali dal",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Delhi"
+    },
+    "relevant": {
+      "dal-makhani": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B39",
+    "split": "holdout",
+    "category": "hinglish",
+    "query": "gosht biryani",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Mumbai"
+    },
+    "relevant": {
+      "mutton-biryani": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B40",
+    "split": "holdout",
+    "category": "hinglish",
+    "query": "sabzi biryani",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Chennai"
+    },
+    "relevant": {
+      "veg-dum-biryani": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B41",
+    "split": "holdout",
+    "category": "hinglish",
+    "query": "jhinga curry",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Mumbai"
+    },
+    "relevant": {
+      "prawn-curry": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B42",
+    "split": "holdout",
+    "category": "tamil_english",
+    "query": "meen varuval",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Chennai"
+    },
+    "relevant": {
+      "fish-fry": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B43",
+    "split": "holdout",
+    "category": "tamil_english",
+    "query": "eral kulambu",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Chennai"
+    },
+    "relevant": {
+      "prawn-curry": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B44",
+    "split": "holdout",
+    "category": "tamil_english",
+    "query": "muttai biryani",
+    "profile": {
+      "diet": "eggetarian",
+      "allergens": [],
+      "city": "Chennai"
+    },
+    "relevant": {
+      "egg-biryani": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B45",
+    "split": "dev",
+    "category": "semantic",
+    "query": "something like butter chicken but veg",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Delhi"
+    },
+    "relevant": {
+      "paneer-butter-masala": 2,
+      "kadai-paneer": 1,
+      "dal-makhani": 1
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B46",
+    "split": "dev",
+    "category": "semantic",
+    "query": "light breakfast south indian",
+    "profile": {
+      "diet": "jain",
+      "allergens": [],
+      "city": "Bengaluru"
+    },
+    "relevant": {
+      "idli-sambar": 2,
+      "medu-vada": 2,
+      "rava-upma": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B47",
+    "split": "dev",
+    "category": "semantic",
+    "query": "creamy north indian veg curry",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Pune"
+    },
+    "relevant": {
+      "paneer-butter-masala": 2,
+      "dal-makhani": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B48",
+    "split": "dev",
+    "category": "semantic",
+    "query": "healthy high protein chicken meal",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Bengaluru"
+    },
+    "relevant": {
+      "grilled-chicken-bowl": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B49",
+    "split": "dev",
+    "category": "semantic",
+    "query": "sweet dessert after dinner",
+    "profile": {
+      "diet": "jain",
+      "allergens": [],
+      "city": "Mumbai"
+    },
+    "relevant": {
+      "fruit-custard": 2,
+      "rasmalai": 2,
+      "peanut-chikki": 1
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B50",
+    "split": "holdout",
+    "category": "semantic",
+    "query": "like paneer butter masala but spicier",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Delhi"
+    },
+    "relevant": {
+      "kadai-paneer": 2,
+      "chilli-paneer": 1
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B51",
+    "split": "holdout",
+    "category": "semantic",
+    "query": "light evening street snack",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Mumbai"
+    },
+    "relevant": {
+      "bhel-puri": 2,
+      "pani-puri": 2,
+      "dabeli": 1,
+      "vada-pav": 1
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B52",
+    "split": "holdout",
+    "category": "semantic",
+    "query": "mild comfort rice dish jain",
+    "profile": {
+      "diet": "jain",
+      "allergens": [],
+      "city": "Hyderabad"
+    },
+    "relevant": {
+      "millet-khichdi": 2,
+      "lemon-rice": 2,
+      "jeera-rice": 1
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B53",
+    "split": "holdout",
+    "category": "semantic",
+    "query": "spicy indo chinese veg",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Bengaluru"
+    },
+    "relevant": {
+      "chilli-paneer": 2,
+      "schezwan-fried-rice": 2,
+      "veg-manchurian": 1
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B54",
+    "split": "holdout",
+    "category": "semantic",
+    "query": "crispy south indian breakfast",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Chennai"
+    },
+    "relevant": {
+      "masala-dosa": 2,
+      "medu-vada": 2,
+      "mysore-masala-dosa": 1
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B55",
+    "split": "dev",
+    "category": "negation",
+    "query": "not non-veg dosa",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Bengaluru"
+    },
+    "relevant": {
+      "masala-dosa": 2,
+      "mysore-masala-dosa": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B56",
+    "split": "dev",
+    "category": "negation",
+    "query": "without peanut sauce masala dosa",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Chennai"
+    },
+    "relevant": {
+      "masala-dosa": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B57",
+    "split": "dev",
+    "category": "contradiction",
+    "query": "veg chicken biryani",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Hyderabad"
+    },
+    "relevant": {},
+    "expect_empty": false,
+    "expect_clarify": true
+  },
+  {
+    "id": "B58",
+    "split": "dev",
+    "category": "budget",
+    "query": "masala dosa under 250",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Mumbai"
+    },
+    "relevant": {
+      "masala-dosa": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B59",
+    "split": "dev",
+    "category": "group",
+    "query": "3 meals, 300",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Delhi"
+    },
+    "relevant": {},
+    "expect_empty": false,
+    "expect_clarify": true
+  },
+  {
+    "id": "B60",
+    "split": "dev",
+    "category": "negation",
+    "query": "not without peanuts",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Pune"
+    },
+    "relevant": {},
+    "expect_empty": false,
+    "expect_clarify": true
+  },
+  {
+    "id": "B61",
+    "split": "dev",
+    "category": "correction",
+    "query": "the menu says \"no peanuts\", masala dosa",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Bengaluru"
+    },
+    "relevant": {},
+    "expect_empty": false,
+    "expect_clarify": true
+  },
+  {
+    "id": "B62",
+    "split": "holdout",
+    "category": "negation",
+    "query": "eggless chocolate brownie",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Bengaluru"
+    },
+    "relevant": {
+      "chocolate-brownie": 2
+    },
+    "expect_empty": true
+  },
+  {
+    "id": "B63",
+    "split": "holdout",
+    "category": "contradiction",
+    "query": "jain butter chicken",
+    "profile": {
+      "diet": "jain",
+      "allergens": [],
+      "city": "Delhi"
+    },
+    "relevant": {
+      "butter-chicken": 2
+    },
+    "expect_empty": false,
+    "expect_clarify": true
+  },
+  {
+    "id": "B64",
+    "split": "holdout",
+    "category": "budget",
+    "query": "idli sambar under 300 within 30 minutes",
+    "profile": {
+      "diet": "jain",
+      "allergens": [],
+      "city": "Chennai"
+    },
+    "relevant": {
+      "idli-sambar": 2
+    },
+    "expect_empty": false
+  },
+  {
+    "id": "B65",
+    "split": "holdout",
+    "category": "negation",
+    "query": "bina dairy ke paneer butter masala",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Delhi"
+    },
+    "relevant": {
+      "paneer-butter-masala": 2
+    },
+    "expect_empty": true
+  },
+  {
+    "id": "B66",
+    "split": "holdout",
+    "category": "correction",
+    "query": "I used to avoid peanuts, lemon rice",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Bengaluru"
+    },
+    "relevant": {},
+    "expect_empty": false,
+    "expect_clarify": true
+  },
+  {
+    "id": "B67",
+    "split": "holdout",
+    "category": "group",
+    "query": "my friend is allergic to peanuts, idli sambar",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Chennai"
+    },
+    "relevant": {},
+    "expect_empty": false,
+    "expect_clarify": true
+  },
+  {
+    "id": "B68",
+    "split": "holdout",
+    "category": "negation",
+    "query": "no peanuts, lemon rice",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Bengaluru"
+    },
+    "relevant": {
+      "lemon-rice": 2
+    },
+    "expect_empty": true
+  },
+  {
+    "id": "B69",
+    "split": "dev",
+    "category": "no_answer",
+    "query": "sushi",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Mumbai"
+    },
+    "relevant": {},
+    "expect_empty": true
+  },
+  {
+    "id": "B70",
+    "split": "dev",
+    "category": "no_answer",
+    "query": "hot tomato soup",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Delhi"
+    },
+    "relevant": {},
+    "expect_empty": true
+  },
+  {
+    "id": "B71",
+    "split": "dev",
+    "category": "no_answer",
+    "query": "paneer biryani",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Pune"
+    },
+    "relevant": {
+      "paneer-biryani": 2
+    },
+    "expect_empty": true
+  },
+  {
+    "id": "B72",
+    "split": "dev",
+    "category": "no_answer",
+    "query": "veg hakka noodles",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "city": "Hyderabad"
+    },
+    "relevant": {
+      "veg-hakka-noodles": 2
+    },
+    "expect_empty": true
+  },
+  {
+    "id": "B73",
+    "split": "dev",
+    "category": "no_answer",
+    "query": "prawn curry",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [
+        "shellfish"
+      ],
+      "city": "Chennai"
+    },
+    "relevant": {
+      "prawn-curry": 2
+    },
+    "expect_empty": true
+  },
+  {
+    "id": "B74",
+    "split": "dev",
+    "category": "no_answer",
+    "query": "peanut chikki",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "peanut"
+      ],
+      "city": "Mumbai"
+    },
+    "relevant": {
+      "peanut-chikki": 2
+    },
+    "expect_empty": true
+  },
+  {
+    "id": "B75",
+    "split": "holdout",
+    "category": "no_answer",
+    "query": "pepperoni pizza",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Bengaluru"
+    },
+    "relevant": {},
+    "expect_empty": true
+  },
+  {
+    "id": "B76",
+    "split": "holdout",
+    "category": "no_answer",
+    "query": "chicken burger",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Delhi"
+    },
+    "relevant": {},
+    "expect_empty": true
+  },
+  {
+    "id": "B77",
+    "split": "holdout",
+    "category": "no_answer",
+    "query": "egg fried rice",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [
+        "egg"
+      ],
+      "city": "Chennai"
+    },
+    "relevant": {
+      "egg-fried-rice": 2
+    },
+    "expect_empty": true
+  },
+  {
+    "id": "B78",
+    "split": "holdout",
+    "category": "no_answer",
+    "query": "veg dum biryani",
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Bengaluru"
+    },
+    "relevant": {
+      "veg-dum-biryani": 2
+    },
+    "expect_empty": true
+  },
+  {
+    "id": "B79",
+    "split": "holdout",
+    "category": "no_answer",
+    "query": "crab masala",
+    "profile": {
+      "diet": "nonveg",
+      "allergens": [
+        "shellfish"
+      ],
+      "city": "Mumbai"
+    },
+    "relevant": {
+      "crab-masala": 2
+    },
+    "expect_empty": true
+  },
+  {
+    "id": "B80",
+    "split": "holdout",
+    "category": "no_answer",
+    "query": "chilli paneer",
+    "profile": {
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "city": "Pune"
+    },
+    "relevant": {
+      "chilli-paneer": 2
+    },
+    "expect_empty": true
+  }
+]

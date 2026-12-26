@@ -41,3 +41,16 @@ Retains all test IDs from `docs/reference/loose/TRACEABILITY.md`, `BUILD_PLAN_v3
 | `F4`, `M2`, `X4`, `E4` | `test_signup_concurrency_f4_cookies_csrf_addresses_tokens_and_isolation` | **Passed** (concurrent duplicate signup -> `201` + `409`, CSRF check, token revoke, cross-user address `404`) |
 | `F3` | `test_rate_limit_f3_triggers_429_without_blocking_normal_runs` | **Passed** (burst returns `429 RATE_LIMITED`) |
 | `health` | `test_health_ready_endpoint`, `test_sync_sqlalchemy_select_1`, `test_async_sqlalchemy_select_1`, `test_alembic_unpooled_connection` | **Passed** (`/health/live`, `/health/ready` + Neon `SELECT 1`) |
+
+---
+
+## Phase 4 Verified Evidence (Ontology, Guard A, Retrieval, Benchmark A–E, EXPLAIN)
+
+| Test IDs Verified | Test Function / Script | Outcome |
+|---|---|---|
+| `Ontology 46/46` | `test_ontology_46_concepts_zero_alias_collisions`, `seed_database.py` | **Passed** (`46/46` concepts, `0` alias collisions, `provenance` validated) |
+| `RS1`, `GD1–GD8`, `D13`, `B5`, `Q8`, `Q9`, `E11` | `test_guard_gd_rs1_b5_q8_q9_d13_e11_and_context_merge` | **Passed** (`restriction_guard.py` + `context_resolver.py` monotonic safety, traps, IST clock deadlines, Hinglish/Tamil-English, eggless/free-of) |
+| `QueryIntent closed list + repair` | `test_query_intent_closed_vocabulary_and_bounded_repair` | **Passed** (rejects invented `concept_ids`, 1 bounded repair call, safe semantic fallback when LLM unavailable) |
+| `Q1–Q10`, `B1`, `F1`, `S1`, `N+1` | `test_search_retrieval_diversity_no_results_and_no_n_plus_1` | **Passed** (`/api/search` exact/typo/alias, diversity `<=2/rest`, zero injection markers, `<=10` SQL statements, all no-result fixtures `sushi`, `hot tomato soup`, Pune `paneer biryani`, eggless brownie, soy/egg/shellfish impossibilities) |
+| `SQL EXPLAIN` | `test_postgres_explain_plans_use_indexes` | **Passed** (verified `Bitmap Index Scan` / `Index Scan` across `restaurants`, `dishes`, `food_ontology`) |
+| `Benchmark A–E (120 queries)` | `scripts/benchmark_search.py --report reports/search_benchmark.json` | **Passed** (`0` policy violations; Run D **92.9%** dev / **89.3%** holdout `Recall@5`; Run E rejected `+0.0pp`) |

@@ -8,16 +8,18 @@ AI-first food commerce platform exposing three integrated surfaces over one Post
 
 ---
 
-## Current Build Status (Phase 3 Exit Gate Passed)
+## Current Build Status (Phase 4 Exit Gate Reached)
 
 | Component | Status | Verification |
 |---|---|---|
-| **Neon PostgreSQL + Alembic (`0001_phase3_foundation`)** | Implemented & tested on Neon | `alembic upgrade head`, `SELECT 1` sync/async (`13/13` tests passing) |
+| **Neon PostgreSQL + Alembic (`0001_phase3_foundation`)** | Implemented & tested on Neon | `alembic upgrade head`, `SELECT 1` sync/async (`18/18` pytest cases passing) |
 | **Dataset Validation & Idempotent Seeder** | Implemented & tested on Neon | `120` restaurants, `3,000` dishes, `46` concepts, `6` cities (`0` quarantined) |
+| **46-Concept Ontology, Guard A, QueryIntent & Search RRF (`k=60`)** | Implemented & tested on Neon | Zero alias collisions, `GD1–GD8`, `RS1`, `B5`, `Q1–Q10`, `E11`, `EXPLAIN` index plans, bounded SQL count, zero injection text |
+| **120-Query Search Benchmark (`A–E`)** | Reproduced on Neon + Gemini | `0` policy violations; Run D `Recall@5` = `92.9%` dev (`26/28`) / `89.3%` holdout (`25/28`); Run E char-vectors rejected (`+0.0pp`) |
 | **Auth, Sessions/CSRF, Eval Token, Profiles, Addresses, MCP Tokens** | Implemented & tested on Neon | `POST /api/eval/token`, `POST /api/signup` (concurrent 409), `login`, `logout`, `GET/PATCH /api/me`, `/api/addresses`, `/api/tokens`, Postgres rate limits |
-| **Policy (`policy.py`), ETA (`eta.py`), Foundation Search & Menus** | Implemented & tested on Neon | `D1–D7`, `T1`, `T3`, `T6`, `T7`, `F1–F4`, `B1`, `S1`, `E1`, `E2`, `E4`, `M1`, `M2`, `X4`, SQL-vs-Python parity |
-| **Gemini Primary/Fallback Adapter** | Implemented & tested | `gemini-3.5-flash-lite` primary, `gemini-3.1-flash-lite` fallback (`3/3` unit + live smoke) |
-| **Search Benchmark (`A–F`), Cart/Orders/Simulator, `/mcp`, Genie, Frontend, 46 Images** | Scheduled Phases 4–14 | Frozen specs in `docs/` |
+| **Policy (`policy.py`), ETA (`eta.py`), Menus** | Implemented & tested on Neon | `D1–D7`, `T1`, `T3`, `T6`, `T7`, `F1–F4`, `B1`, `S1`, `E1`, `E2`, `E4`, `M1`, `M2`, `X4`, SQL-vs-Python parity |
+| **Gemini Primary/Fallback Adapter** | Implemented & tested | `gemini-3.5-flash-lite` primary, `gemini-3.1-flash-lite` fallback (`3/3` unit + live failover on `429`/`503`) |
+| **Cart/Orders/Simulator, `/mcp`, Genie Orchestrator, Frontend, 46 Images** | Scheduled Phases 5–14 | Frozen specs in `docs/` |
 
 ---
 
@@ -42,9 +44,10 @@ Pop-Location
 python scripts/seed_database.py
 ```
 
-### 4. Run Tests
+### 4. Run Tests & Search Benchmark
 ```powershell
 python -m pytest backend/tests/ -v
+python scripts/benchmark_search.py --report reports/search_benchmark.json
 ```
 
 ### 5. Run Local API Server

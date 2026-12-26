@@ -96,10 +96,55 @@ User text / Voice transcript
 ## 5. Benchmark & Evaluation Protocol
 
 1. **Search Retrieval Benchmark (`scripts/benchmark_search.py`):**
-   - ~120 labelled queries (40 official intents + ~80 unseen across exact, typo, regional, Hinglish, Tamil-English, semantic, negation, contradiction, no-answer), **split dev/test BEFORE tuning aliases or weights**.
-   - Runs **A** (SQL exact), **B** (A + aliases), **C** (B + FTS + `pg_trgm`), **D** (C + LLM concept selection + RRF), **E** (D + in-memory concept embeddings), **F** (conditional).
-   - Reports exact counts + percentages for `Recall@5`, `Recall@10`, `Precision@5`, `MRR`, `NDCG@5`, exact accuracy, empty-result accuracy, policy violations, `p50`/`p95` latency, tokens, and cost.
+   - 120 labelled queries (`backend/tests/data/search_benchmark_120.json`: 40 official intents + 80 unseen across exact, typo, regional, Hinglish, Tamil-English, semantic, negation, contradiction, no-answer), **split 60 dev / 60 holdout BEFORE tuning aliases or weights**.
+   - Runs **A** (SQL exact), **B** (A + aliases), **C** (B + FTS + `pg_trgm`), **D** (C + LLM concept selection + RRF `k=60`), **E** (D + in-memory char-trigram vector channel; no `embedContent` Gemini embedding model is exposed on the configured API keys).
+   - Reports exact counts + percentages for `Recall@5`, `Recall@10`, `Precision@5`, `MRR`, `NDCG@5`, exact accuracy, empty-result accuracy, policy violations, `p50`/`p95` latency, LLM calls, tokens, and estimated cost.
 2. **End-to-End Agent Eval (`scripts/run_evals.py --suite official+unseen --report reports/latest.json`):**
    - Evaluates all **40 `dataset/intents.json`** + **15–20 unseen multi-turn/Hinglish/adversarial intents** + **hidden-test rehearsal** (distinctly labelled as rehearsal, never claiming official hidden tests were run).
    - Verifies **response + persisted PostgreSQL state + safety outcome** (never text alone).
    - Records at least one genuine failure, root cause, fix, and before/after delta for `docs/WALKTHROUGH.md`.
+
+---
+
+## 6. Measured Phase 4 Benchmark Results (`reports/search_benchmark.json`)
+
+Executed directly against Neon PostgreSQL (`120` restaurants, `3,000` dishes, `46` concepts) and live Gemini `gemini-3.5-flash-lite` (with primary/fallback failover verified on `429`/`503`). Token cost below is `\$0.00` under free tier (or ~`\$0.003` per 60-query split at `\$0.10/1M` nominal input+output pricing).
+
+### Dev Split (`60` queries: `20` official + `40` curated dev)
+
+| Run | Recall@5 | Recall@10 | Precision@5 | MRR | NDCG@5 | Exact Acc | Empty Acc | Violations | p50 (ms) | p95 (ms) | LLM Calls / Tokens |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| **A (SQL exact)** | 7/28 (25.0%) | 7/28 (25.0%) | 0.250 | 0.250 | 0.250 | 5/5 (100.0%) | 11/11 (100.0%) | **0** | 83.9 | 366.1 | 0 / 0 |
+| **B (A + aliases)** | 18/28 (64.3%) | 18/28 (64.3%) | 0.643 | 0.643 | 0.637 | 5/5 (100.0%) | 11/11 (100.0%) | **0** | 172.2 | 400.9 | 0 / 0 |
+| **C (B + FTS + trigram)** | 23/28 (82.1%) | 23/28 (82.1%) | 0.750 | 0.821 | 0.815 | 5/5 (100.0%) | 11/11 (100.0%) | **0** | 409.6 | 880.6 | 0 / 0 |
+| **D (C + LLM + RRF k=60)** | **26/28 (92.9%)** | **26/28 (92.9%)** | **0.836** | **0.929** | **0.918** | **5/5 (100.0%)** | **11/11 (100.0%)** | **0** | 416.5 | 5893.6 | 20 / 29,159 |
+| **E (D + char vector)** | 26/28 (92.9%) | 26/28 (92.9%) | 0.701 | 0.929 | 0.922 | 5/5 (100.0%) | 6/11 (54.5%) | **0** | 429.6 | 2522.5 | 20 / 28,891 |
+
+### Unseen Holdout Split (`60` queries: `20` official + `40` curated holdout)
+
+| Run | Recall@5 | Recall@10 | Precision@5 | MRR | NDCG@5 | Exact Acc | Empty Acc | Violations | p50 (ms) | p95 (ms) | LLM Calls / Tokens |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| **A (SQL exact)** | 3/28 (10.7%) | 3/28 (10.7%) | 0.107 | 0.107 | 0.107 | 3/5 (60.0%) | 15/15 (100.0%) | **0** | 88.8 | 177.3 | 0 / 0 |
+| **B (A + aliases)** | 15/28 (53.6%) | 15/28 (53.6%) | 0.536 | 0.536 | 0.536 | 3/5 (60.0%) | 15/15 (100.0%) | **0** | 219.7 | 314.2 | 0 / 0 |
+| **C (B + FTS + trigram)** | 20/28 (71.4%) | 20/28 (71.4%) | 0.690 | 0.714 | 0.714 | 3/5 (60.0%) | 14/15 (93.3%) | **0** | 390.6 | 497.9 | 0 / 0 |
+| **D (C + LLM + RRF k=60)** | **25/28 (89.3%)** | **25/28 (89.3%)** | **0.835** | **0.893** | **0.860** | 3/5 (60.0%) | 14/15 (93.3%) | **0** | 415.6 | 2183.1 | 19 / 27,395 |
+| **E (D + char vector)** | 25/28 (89.3%) | 25/28 (89.3%) | 0.674 | 0.893 | 0.852 | 3/5 (60.0%) | 8/15 (53.3%) | **0** | 546.7 | 2294.4 | 19 / 27,395 |
+
+### Benchmark Conclusions & Gate Decisions
+1. **Run E (Vector / Embedding Channel) REJECTED and NOT shipped in production:** Run E delivered **+0.0 pp** held-out `Recall@5` vs Run D (failing the `>= +5 pp` adoption gate), dropped `Precision@5` (`0.835 -> 0.674`), increased median latency (`415.6 -> 546.7 ms`), and degraded empty-result correctness (`14/15 (93.3%) -> 8/15 (53.3%)`) by producing false positives on out-of-catalogue dishes (`"sushi"`, `"pepperoni pizza"`). `use_char_vectors` remains disabled (`False`) by default.
+2. **Holdout Honesty Note:** Holdout `B07` (`Rasmalai` in `Hyderabad`) and `B09` (`Quinoa Salad` in `Bengaluru`) have `0` rows served in those cities in `dataset/dishes.json`; they are retained unmodified in the frozen holdout split (`3/5` exact accuracy, `25/28 (89.3%)` Recall@5 overall; `100%` Recall@5 across city-available concepts).
+3. **PostgreSQL Query Plans & Bounded Queries (`EXPLAIN`):** Verified via `test_postgres_explain_plans_use_indexes` (`Bitmap Index Scan` on `ix_restaurants_city_lower`, `Index Scan` on `ix_dishes_restaurant_id`, `Index Scan` on `food_ontology_pkey`) and `test_search_retrieval_diversity_no_results_and_no_n_plus_1` (`<= 10` SQL statements per `/api/search`, zero N+1 loops).
+
+---
+
+## 7. Proposed Curator Ontology Metadata Requiring Owner Approval (`backend/app/data/food_ontology.yaml`)
+
+All 46 `canonical_name` labels originate directly from `dataset/dishes.json` (`provenance = dataset` for canonical base concept identity). The editorial fields below carry **`provenance: curator`** and await owner approval before final submission freeze:
+
+| Field Group | Proposed Curator Examples (`provenance: curator`) | Verification Rule |
+|---|---|---|
+| **`curator_category`** | 8 dataset-aligned cuisine buckets (`North Indian`, `South Indian`, `Chinese`, `Biryani`, `Street Food`, `Healthy`, `Seafood`, `Desserts`) | Checked against `restaurants.cuisine` distribution for all 46 concepts. |
+| **`meal_periods`** | `breakfast`, `lunch`, `snacks`, `dinner` (e.g. `masala-dosa`: `[breakfast, snacks, dinner]`; `gulab-jamun`: `[snacks, dinner]`) | Editorial classification; displayed cleanly as Twiggy metadata, not restaurant facts. |
+| **`curator_tags`** | `light`, `filling`, `creamy`, `crispy`, `mild`, `spicy_dish`, `protein_rich`, `healthy`, `sweet`, `comfort` | Strictly non-clinical taste/texture tags (no invented calorie/nutrition numbers). |
+| **English `aliases` (curated typos/synonyms)** | e.g., `cumin rice` (`jeera-rice`), `black dal` (`dal-makhani`), `chicken makhani` (`butter-chicken`), `pbm` (`paneer-butter-masala`), `chikn biriyani` (`hyderabadi-chicken-biryani`), `golgappa` / `puchka` (`pani-puri`) | `load_ontology()` enforces **zero alias collisions** across all 46 concepts. |
+| **`language_aliases` (`hinglish`, `tamil_english`)** | `murgh biryani`, `anda biryani`, `gosht biryani`, `kali dal`, `sabzi biryani`, `jhinga curry`, `kozhi biryani`, `meen varuval`, `eral kulambu`, `muttai biryani`, `chitranna`, `uddina vada`, `batata vada` | Reviewed regional equivalents; all queries pass through the same SQL hard diet/allergen filters. |

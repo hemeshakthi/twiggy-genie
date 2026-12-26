@@ -80,6 +80,15 @@ erDiagram
 
 ---
 
+## 5. Phase 4 Ontology & Provenance Verification (`backend/app/data/food_ontology.yaml`)
+
+- **Version:** `v1` (`backend/app/services/ontology_service.py` validates `46/46` unique `concept_id` records and **0 alias collisions** on startup and seeding).
+- **Seed Counts in Neon:** `46` concepts in `food_ontology`, `120` restaurants, `3,000` dishes (`0` quarantined rows).
+- **Provenance Separation:** Canonical base concept names come directly from `dataset/dishes.json`; `curator_category`, `meal_periods`, `curator_tags`, `aliases`, and `language_aliases` (`hinglish`, `tamil_english`) carry explicit `provenance = "curator"` in both YAML and the PostgreSQL `food_ontology` table.
+- **No Unaudited Attributes:** `restaurants.description_quarantined` is never queried in search, menus, or LLM prompts; unsupported attributes (`onion`, `garlic`, `protein`, `calories`, `oil`, `ghee`, `sugar`, `salt`) emit explicit cannot-verify warnings via `restriction_guard.py`.
+
+---
+
 ## 5. Food Image Manifest Contract (`images/manifest.json`)
 
 - **Coverage:** Exactly **46 concepts**, mapping all **3,000 `dish_ids`** (`D0001`–`D3000`) with **0 duplicates** and **0 orphans**.
