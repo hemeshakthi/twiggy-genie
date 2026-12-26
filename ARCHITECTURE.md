@@ -84,6 +84,15 @@ Per the updated deployment decision:
 
 ## 3. Modular Monolith Package Boundaries
 
+### Implemented Phase 3 Core Modules
+- `backend/app/main.py` — FastAPI factory, CORS/Origin, `RequestContextMiddleware`, error handlers, routers.
+- `backend/app/core/` — `config.py`, `security.py` (scrypt + SHA-256 tokens + cookies/CSRF), `rate_limit.py` (Postgres sliding-bucket limiter), `errors.py`, `logging.py`.
+- `backend/app/db/` & `backend/migrations/` — `base.py`, `session.py`, Alembic `0001_phase3_foundation`.
+- `backend/app/models/` — `catalogue.py` (`FoodOntology`, `Restaurant`, `Dish`), `users.py` (`User`, `Profile`, `Address`, `ApiToken`, `RateLimitBucket`).
+- `backend/app/services/` — `catalogue_service.py` (strict JSON/CSV validator + idempotent seeder), `policy.py`, `eta.py`, `auth_service.py`, `search_service.py`.
+- `backend/app/agent/llm_adapter.py` — `GeminiAdapter` (`gemini-3.5-flash-lite` primary / `gemini-3.1-flash-lite` fallback).
+- `backend/app/api/` — `health.py`, `auth.py`, `eval.py`, `profile.py`, `addresses.py`, `tokens.py`, `restaurants.py`, `search.py`, `deps.py`.
+
 ```text
 backend/
   alembic.ini

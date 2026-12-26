@@ -28,3 +28,16 @@ Retains all test IDs from `docs/reference/loose/TRACEABILITY.md`, `BUILD_PLAN_v3
 | `IM1–IM4` | `REQ-IMG` | 46/46 assets >=600x450 valid WebP; 3,000/3,000 dish IDs mapped once; manual review + provenance recorded; missing image placeholder without CLS | `scripts/check_images.py`, `DishImage` | `S03`–`S11`, `S17` | `A4`, `A7`–`A13` | Phase 9 |
 | `UE1–UE24` | `REQ-ENG` | All 24 UI recovery cases from `UI_EDGE_CASE_REGISTER.md` (empty search, closed restaurant, timer expiry, offline, stream drop, mobile keyboard, slow DB, order-saved timeout check) | `frontend/` | `S01`–`S21` | `A1`–`A24` | Phase 8, 13 |
 | `EX1–EX9` | `REQ-X1..X9` | Favourites/recent searches (`EX1`), saved meals revalidated (`EX2`), restaurant comparison (`EX3`), group budget split (`EX4`), notices from events (`EX5`), app approval (`AP1`), optional OAuth (`M8`), Tamil-English (`Q4`), optional PWA offline guard (`EX9`) | `services/`, `frontend/` | `S03`, `S12`, `S15`–`S20` | `A20`–`A24` | Phase 11–12 |
+
+---
+
+## Phase 3 Verified Evidence (Local + Hosted Neon PostgreSQL)
+
+| Test IDs Verified | Test Function / Command | Outcome |
+|---|---|---|
+| `P1`, `E1`, `seed 120/3000/46` | `alembic upgrade head`, `python scripts/seed_database.py` (×2), `test_dataset_seeded_counts_and_bad_copy_fails_loudly` | **Passed** (`120`/`3,000`/`46` idempotent; corrupt copy raises `DatasetValidationError`) |
+| `D1–D7`, `T1`, `T3` | `test_policy_matrix_and_overnight_hours`, `test_sql_to_python_policy_parity_all_diets` | **Passed** (pure policy + SQL parity across `veg`, `jain`, `eggetarian`, `nonveg`, overnight `18:00-02:00`) |
+| `F1`, `F2`, `B1`, `T6`, `T7`, `E2`, `S1`, `M1` | `test_eval_token_profile_search_f1_f2_s1_t6_b1` | **Passed** (no `description` across all 8 injection restaurants, `chikn biriyani` ranking, `max_eta`, `Mumbai` empty dessert) |
+| `F4`, `M2`, `X4`, `E4` | `test_signup_concurrency_f4_cookies_csrf_addresses_tokens_and_isolation` | **Passed** (concurrent duplicate signup -> `201` + `409`, CSRF check, token revoke, cross-user address `404`) |
+| `F3` | `test_rate_limit_f3_triggers_429_without_blocking_normal_runs` | **Passed** (burst returns `429 RATE_LIMITED`) |
+| `health` | `test_health_ready_endpoint`, `test_sync_sqlalchemy_select_1`, `test_async_sqlalchemy_select_1`, `test_alembic_unpooled_connection` | **Passed** (`/health/live`, `/health/ready` + Neon `SELECT 1`) |

@@ -1,7 +1,7 @@
 """Application configuration for Twiggy Genie.
 
-Credentials (API keys, database URLs) come from environment variables / `.env`.
-Model IDs live here as application configuration so callers do not supply them.
+Credentials (API keys, database URLs, app secrets) come from environment variables / `.env`.
+Model IDs and commerce constants live here as application configuration.
 """
 
 from __future__ import annotations
@@ -33,8 +33,6 @@ def normalize_postgres_url(raw_url: str, *, driver: str = "psycopg") -> str:
 
     parsed = urlparse(url)
     query = dict(parse_qsl(parsed.query, keep_blank_values=True))
-    # psycopg v3 supports sslmode=require; channel_binding can fail on some proxies/poolers if unsupported,
-    # so keep sslmode=require and drop channel_binding only if empty/unsupported — test directly with Neon.
     if "sslmode" not in query and parsed.hostname and "neon.tech" in parsed.hostname:
         query["sslmode"] = "require"
     return urlunparse(parsed._replace(query=urlencode(query)))
@@ -49,7 +47,6 @@ def resolve_connect_args(database_url: str) -> dict[str, Any]:
         socket.getaddrinfo(host, 5432)
         return {}
     except socket.gaierror:
-        # Local DNS resolver refused lookup; resolve A record via DoH while keeping TLS SNI host intact.
         try:
             with urllib.request.urlopen(
                 f"https://dns.google/resolve?name={host}&type=A",
@@ -75,6 +72,9 @@ class Settings(BaseSettings):
 
     app_name: str = "Twiggy Genie"
     environment: str = "development"
+    app_base_url: str = "http://localhost:8000"
+    cors_origins: str = "http://localhost:5173,http://localhost:8000"
+    cookie_secure: bool = False
 
     # Credentials (supplied via .env / environment)
     gemini_api_key_primary: SecretStr | None = Field(default=None)
@@ -90,6 +90,22 @@ class Settings(BaseSettings):
     db_max_overflow: int = 5
     db_pool_recycle_seconds: int = 300
 
+    # Commerce policy & ETA configuration
+    eta_speed_kmh: float = 20.0
+    strict_hours_enforcement: bool = False
+    token_ttl_days: int = 45
+    web_session_ttl_days: int = 14
+    order_confirmation_ttl_seconds: int = 300
+
+    # Rate limiting (configurable; eval limit kept high for normal grading traffic)
+    eval_rate_limit_per_min: int = 120
+    login_rate_limit_per_min: int = 10
+    signup_rate_limit_per_min: int = 30
+    chat_rate_limit_per_user_hour: int = 30
+    chat_rate_limit_per_ip_hour: int = 60
+    chat_daily_cap_per_user: int = 100
+    chat_max_message_chars: int = 4000
+
     # Application-managed Gemini model configuration (verified across both projects)
     gemini_primary_model: str = "gemini-3.5-flash-lite"
     gemini_fallback_model: str = "gemini-3.1-flash-lite"
@@ -97,11 +113,9 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 15.0
     llm_primary_cooldown_seconds: float = 60.0
 
-    # /api/chat quota protection (independent of /api/eval/token & /mcp)
-    chat_rate_limit_per_user_hour: int = 30
-    chat_rate_limit_per_ip_hour: int = 60
-    chat_daily_cap_per_user: int = 100
-    chat_max_message_chars: int = 4000
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
 
     def sqlalchemy_database_url(self, *, unpooled: bool = False) -> str:
         """Return SQLAlchemy-ready Postgres URL without logging or exposing secrets."""

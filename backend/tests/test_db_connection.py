@@ -8,6 +8,7 @@ from pathlib import Path
 
 from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
+from alembic.script import ScriptDirectory
 from sqlalchemy import create_engine, pool, text
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -49,7 +50,9 @@ def test_alembic_unpooled_connection() -> None:
     backend_dir = Path(__file__).resolve().parents[1]
     alembic_cfg = Config(str(backend_dir / "alembic.ini"))
     assert alembic_cfg.get_main_option("script_location") == "migrations"
+    alembic_cfg.set_main_option("script_location", str(backend_dir / "migrations"))
 
+    expected_heads = tuple(ScriptDirectory.from_config(alembic_cfg).get_heads())
     unpooled_url = get_settings().sqlalchemy_database_url(unpooled=True)
     engine = create_engine(
         unpooled_url,
@@ -60,6 +63,6 @@ def test_alembic_unpooled_connection() -> None:
         with engine.connect() as conn:
             assert conn.execute(text("SELECT 1")).scalar_one() == 1
             ctx = MigrationContext.configure(conn)
-            assert ctx.get_current_heads() == ()
+            assert ctx.get_current_heads() == expected_heads
     finally:
         engine.dispose()
