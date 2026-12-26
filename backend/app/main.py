@@ -6,8 +6,12 @@ import asyncio
 import sys
 from contextlib import asynccontextmanager
 
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.routing import Route
 
 from app.api import addresses, auth, cart, chat, eval as eval_api, health, orders, profile, restaurants, search, tokens
@@ -77,6 +81,41 @@ def create_app() -> FastAPI:
         )
         route.app = mcp_endpoint
         app.router.routes.append(route)
+
+    # Optional static asset & SPA fallback when frontend/dist exists (single-host deployment/preview)
+    repo_root = Path(__file__).resolve().parents[2]
+    dist_dir = repo_root / "frontend" / "dist"
+    assets_dir = dist_dir / "assets"
+    if assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="frontend-assets")
+
+    images_dir = repo_root / "frontend" / "public" / "images"
+    if images_dir.is_dir():
+        app.mount("/images", StaticFiles(directory=str(images_dir)), name="dish-images")
+
+    if dist_dir.is_dir() and (dist_dir / "index.html").is_file():
+        index_html = dist_dir / "index.html"
+
+        @app.get("/{full_path:path}", include_in_schema=False)
+        async def spa_fallback(full_path: str):
+            """Serve built SPA index.html for client routes without shadowing /api, /mcp, or /health."""
+            normalized = full_path.lstrip("/")
+            if (
+                normalized == "api"
+                or normalized.startswith("api/")
+                or normalized == "mcp"
+                or normalized.startswith("mcp/")
+                or normalized == "health"
+                or normalized.startswith("health/")
+            ):
+                return JSONResponse(
+                    status_code=404,
+                    content={"error": {"code": "NOT_FOUND", "message": "Endpoint not found"}},
+                )
+            candidate = (dist_dir / normalized).resolve()
+            if normalized and candidate.is_file() and str(candidate).startswith(str(dist_dir.resolve())):
+                return FileResponse(str(candidate))
+            return FileResponse(str(index_html))
 
     return app
 

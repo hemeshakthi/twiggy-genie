@@ -115,6 +115,10 @@ def validate_csrf_and_origin(request: Request, settings: Settings) -> None:
         allowed = set(settings.cors_origin_list)
         base = urlparse(settings.app_base_url)
         allowed.add(f"{base.scheme}://{base.netloc}")
+        req_host = request.headers.get("x-forwarded-host") or request.headers.get("host")
+        if req_host:
+            proto = request.headers.get("x-forwarded-proto") or request.url.scheme
+            allowed.add(f"{proto}://{req_host}")
         if origin not in allowed:
             raise AppError(
                 403,

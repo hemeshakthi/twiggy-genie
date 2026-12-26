@@ -1,0 +1,296 @@
+export type DietType = "veg" | "jain" | "eggetarian" | "nonveg";
+export type AllergenType =
+  | "dairy"
+  | "gluten"
+  | "peanut"
+  | "tree_nut"
+  | "soy"
+  | "egg"
+  | "shellfish";
+
+export const SUPPORTED_CITIES = [
+  "Bengaluru",
+  "Mumbai",
+  "Delhi",
+  "Hyderabad",
+  "Chennai",
+  "Pune",
+] as const;
+
+export const ALL_ALLERGENS: readonly AllergenType[] = [
+  "dairy",
+  "gluten",
+  "peanut",
+  "tree_nut",
+  "soy",
+  "egg",
+  "shellfish",
+] as const;
+
+export interface ApiErrorPayload {
+  code: string;
+  message: string;
+  field?: string | null;
+  suggestion?: string | null;
+  request_id?: string;
+  details?: Record<string, unknown>;
+}
+
+export interface ProfileOut {
+  user_id: string;
+  email: string | null;
+  is_eval: boolean;
+  diet: DietType;
+  allergens: AllergenType[];
+  city: string;
+  lat: number;
+  lng: number;
+  budget: number;
+  default_address_id: string | null;
+  require_app_approval: boolean;
+  timezone: string;
+  eta_basis: string;
+  preview_revoked?: boolean;
+}
+
+export interface AddressOut {
+  id: string;
+  label: string;
+  address_text: string;
+  city: string;
+  lat: number;
+  lng: number;
+  is_default: boolean;
+  created_at: string;
+  preview_revoked?: boolean;
+}
+
+export interface TokenCreatedResponse {
+  id: string;
+  label: string;
+  prefix: string;
+  expires_at: string;
+  token_once: string;
+}
+
+export interface TokenListItem {
+  id: string;
+  label: string;
+  prefix: string;
+  created_at: string;
+  expires_at: string;
+  revoked_at: string | null;
+  last_used_at: string | null;
+  active: boolean;
+}
+
+export interface RestaurantOut {
+  id: string;
+  name: string;
+  city: string;
+  cuisine: string;
+  lat: number;
+  lng: number;
+  rating: number | null;
+  open_hours: string;
+  is_open: boolean;
+  price_band: number;
+  eta_minutes: number | null;
+  eta_basis: string | null;
+  hours_warning: string | null;
+}
+
+export interface ComparedRestaurantOut {
+  id: string;
+  name: string;
+  city: string;
+  cuisine: string;
+  rating: number | null;
+  eta_minutes: number;
+  eta_basis: string;
+  price_band: number;
+  open_hours: string;
+  is_open: boolean;
+  eligible_dish_count: number;
+}
+
+export interface DishOut {
+  id: string;
+  restaurant_id: string;
+  restaurant_name: string | null;
+  concept_id: string;
+  name: string;
+  variant_label: string;
+  veg_type: "veg" | "egg" | "nonveg";
+  jain_friendly: boolean;
+  spice_level: number;
+  allergens: string[];
+  price: number;
+  prep_minutes: number;
+  rating: number | null;
+  is_available: boolean;
+  image_url: string;
+  image_alt: string;
+  eta_minutes: number | null;
+  allowed: boolean;
+  blocked_reasons: string[];
+  matched_by: string[];
+}
+
+export interface MenuResponse {
+  restaurant: RestaurantOut;
+  eta_basis: string;
+  hours_warning: string | null;
+  dishes: DishOut[];
+}
+
+export interface SearchResponse {
+  results: DishOut[];
+  total: number;
+  eta_basis: string;
+  concepts_matched: string[];
+  empty_reason: string | null;
+  relaxable_soft_filters: string[];
+  fallback_step: string | null;
+  alternatives: DishOut[];
+  warnings: string[];
+}
+
+export interface CartRestaurantOut {
+  id: string;
+  name: string;
+  city: string;
+  cuisine: string;
+  is_open: boolean;
+  open_hours: string;
+  hours_warning: string | null;
+  eta_minutes: number;
+  eta_basis: string;
+}
+
+export interface CartItemOut {
+  dish_id: string;
+  name: string;
+  variant_label: string;
+  concept_id: string;
+  unit_price: number;
+  quantity: number;
+  line_total: number;
+  veg_type: "veg" | "egg" | "nonveg";
+  jain_friendly: boolean;
+  allergens: string[];
+  is_available: boolean;
+  image_url: string;
+  image_alt: string;
+  eligible: boolean;
+  blocked_reasons: string[];
+}
+
+export interface CartOut {
+  cart_id: string;
+  restaurant: CartRestaurantOut | null;
+  version: number;
+  items: CartItemOut[];
+  subtotal: number;
+  total: number;
+  item_count: number;
+  budget: number;
+  over_budget: boolean;
+  order_exclude_allergens: string[];
+  order_diet_override: string | null;
+  warnings: string[];
+}
+
+export interface OrderPreviewResponse {
+  valid: boolean;
+  confirmation_id: string;
+  expires_at: string;
+  cart_version: number;
+  snapshot_hash: string;
+  restaurant: CartRestaurantOut;
+  items: CartItemOut[];
+  subtotal: number;
+  total: number;
+  eta_minutes: number;
+  eta_basis: string;
+  address_summary: {
+    id?: string;
+    label?: string;
+    address_text?: string;
+    city?: string;
+    eta_basis?: string;
+  };
+  diet_allergen_summary: {
+    effective_diet: string;
+    profile_allergens: string[];
+    order_exclude_allergens: string[];
+  };
+  cross_contact_warning: string;
+  requires_ack: string[];
+  warnings: string[];
+}
+
+export type OrderStatus =
+  | "PLACED"
+  | "ACCEPTED"
+  | "PREPARING"
+  | "OUT_FOR_DELIVERY"
+  | "DELIVERED"
+  | "CANCELLED";
+
+export interface OrderItemOut {
+  dish_id: string;
+  dish_name: string;
+  concept_id: string;
+  unit_price: number;
+  quantity: number;
+  line_total: number;
+  veg_type: string;
+  allergens: string[];
+  participant_name: string | null;
+}
+
+export interface OrderEventOut {
+  status: OrderStatus;
+  occurred_at: string;
+  note: string;
+}
+
+export interface OrderOut {
+  order_id: string;
+  order_number: string;
+  status: OrderStatus;
+  awaiting_app_approval: boolean;
+  restaurant_id: string;
+  restaurant_name: string;
+  subtotal: number;
+  total: number;
+  eta_minutes: number;
+  eta_basis: string;
+  address_snapshot: Record<string, unknown>;
+  items: OrderItemOut[];
+  events: OrderEventOut[];
+  placed_at: string;
+  cancelled_at: string | null;
+  cancel_reason: string | null;
+  simulated: boolean;
+}
+
+export interface ChatMessageOut {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  client_message_id: string | null;
+  trace_events: Array<{ event: string; data: Record<string, unknown> }>;
+  cards: Array<Record<string, unknown>>;
+  metadata: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface ConversationStateOut {
+  conversation_id: string;
+  messages: ChatMessageOut[];
+  pending_confirmation_id: string | null;
+  last_shown_dish_ids: Array<Record<string, unknown>>;
+  active_constraints: Record<string, unknown>;
+}

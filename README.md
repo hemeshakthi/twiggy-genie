@@ -53,10 +53,15 @@ python -m pytest backend/tests/ -v
 python scripts/benchmark_search.py --report reports/search_benchmark.json
 ```
 
-### 5. Run Local API Server
+### 5. Build Frontend & Run Local App Server
 ```powershell
+cd frontend
+npm install
+npm run build
+cd ..
 uvicorn app.main:app --app-dir backend --reload --port 8000 --loop app.main:selector_loop_factory
 ```
+For frontend hot-reload dev (`http://localhost:5173` proxying `/api`, `/mcp`, `/health` to `:8000`), run `cd frontend && npm run dev`.
 Health checks: `GET /health/live` and `GET /health/ready`.
 
 ---
@@ -77,5 +82,6 @@ Returns `200 {"token": "<bearer_token>"}` backed by a fresh persisted user/profi
 ---
 
 ## Honest Current Limitations
-- React + Vite frontend (`S01–S21`), preference memory/SSE live order tracking UI (`G2`/`G3`), voice/group/weather/extras, 46 food photographs, and public production deployment are scheduled in Phases 8–14.
-- Food photography manifest maps `3,000/3,000` dish IDs across `46` base concepts, with `0` generated/reviewed image files present until Phase 9.
+- Full `S01–S21` React + Vite frontend (`frontend/`), real commerce/Genie/MCP flows, WCAG 2.2 AA (`@axe-core/playwright`), and desktop/tablet/`360px` mobile Playwright E2E are built and verified locally.
+- Food photography manifest maps `3,000/3,000` dish IDs across `46` base concepts with clean monogram placeholders in the UI; generated `.webp` dish photo files are scheduled in **Phase 9**.
+- Preference memory (`G2`), SSE `/events` order tracking upgrade (`G3`), group carts (`BG`), Open-Meteo weather layer (`BW`), saved meals/favourites/persisted notices, final eval harness (`M6`), and public Vercel production deployment are scheduled in **Phases 9–14**.

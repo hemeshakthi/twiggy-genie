@@ -86,3 +86,13 @@ Retains all test IDs from `docs/reference/loose/TRACEABILITY.md`, `BUILD_PLAN_v3
 | `C2`, `C5–C8`, `EV3`, `UE10` | `test_genie_multiturn_edits_approval_replay_and_persistence` | **Passed** (search -> ordinal add -> preview -> `"yes, but make it two"` edit revokes preview without ordering -> `"don't order yet"` -> explicit `"yes"` places order -> `message_id` replay deduplication -> `GET/DELETE /api/chat` persistence/reset keeping orders) |
 | `C1`, `C3–C4`, `GD1–GD2`, `RS1`, `S5`, `B3`, `Q6` | `test_genie_guards_retraction_multiaction_high_value_and_wrong_restaurant` | **Passed** (`"make it two"` empty clarify, `"something nice"` clarify, `"Spice House 7"` honest not-found, `"no peanuts"` -> `"actually peanuts are fine"` repeat-back retraction, `>₹2,000` 2-step ack, multi-action add+cancel, profile allergy `RS1` lock) |
 | `R2`, `UE9`, quota caps | `test_genie_llm_down_degradation_and_chat_rate_limits` | **Passed** (`422` >4000 chars, simulated total LLM outage emits `LLM_UNAVAILABLE` while Search/Cart/Order continue with `0` LLM calls, hourly `429 RATE_LIMITED`) |
+
+---
+
+## Phase 8 Verified Evidence (React + Vite Frontend `S01–S21`, Accessibility & Responsive E2E)
+
+| Check Scope | Tool / File | Outcome |
+|---|---|---|
+| TypeScript & Vite Bundle | `cd frontend && npm run build` (`tsc -b && vite build`) | **Passed** (`1731` modules -> `frontend/dist/`) |
+| Compare API, Same-Origin CSRF & SPA Fallback | `backend/tests/test_phase8_compare.py` + `test_phase3_foundation.py` | **8 passed** (live Neon PostgreSQL) |
+| Full E2E + `@axe-core/playwright` + Responsive (`1280px`, `768px`, `360px`) | `frontend/tests/e2e.mjs` | **Passed** (`S01–S21` navigation, cookie+CSRF signup/setup, Compare `R001/R007`, Search, Dish Detail Modal, 409 Replace Cart, Cart, Preview + Order + Cancel, Reorder, Genie SSE + Tool Trace, Profile Address CRUD, Connect MCP copy-once token + revoke, Suggestions, Notices, `0` critical/serious axe violations, `0px` horizontal overflow across desktop/tablet/360px mobile) |
