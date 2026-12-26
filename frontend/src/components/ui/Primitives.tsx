@@ -74,6 +74,10 @@ export function DishImage({
     .slice(0, 2)
     .map((w) => w[0]?.toUpperCase() || "")
     .join("");
+  const srcSet = src.endsWith(".webp")
+    ? `${src.replace(/\.webp$/, "-480w.webp")} 480w, ${src} 1200w`
+    : undefined;
+  const sizes = square ? "96px" : "(max-width: 640px) 100vw, 400px";
 
   return (
     <div
@@ -82,8 +86,11 @@ export function DishImage({
       {!failed ? (
         <img
           src={src}
+          srcSet={srcSet}
+          sizes={sizes}
           alt={alt}
           loading="lazy"
+          decoding="async"
           onError={() => setFailed(true)}
           className="h-full w-full object-cover"
         />
