@@ -103,6 +103,7 @@ class Settings(BaseSettings):
 
     # Rate limiting (configurable; eval limit kept high for normal grading traffic)
     eval_rate_limit_per_min: int = 120
+    mcp_rate_limit_per_min: int = 120
     login_rate_limit_per_min: int = 10
     signup_rate_limit_per_min: int = 30
     chat_rate_limit_per_user_hour: int = 30

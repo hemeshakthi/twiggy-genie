@@ -66,3 +66,12 @@ Retains all test IDs from `docs/reference/loose/TRACEABILITY.md`, `BUILD_PLAN_v3
 | `K2`, `K3`, `X5`, `X6` | `test_concurrency_cart_adds_and_20_parallel_place_orders` | **Passed** (`5` concurrent cart increments = `5`; `20` parallel `place_order` calls -> `1` `201` order + `19` `409 CONFIRMATION_USED` with `order_id`; idempotency key `200` replay) |
 | `X1–X4`, `X8`, `E3`, `T2`, `T5`, `B1–B3` | `test_confirmation_traps_stale_price_closed_ack_and_address_change` | **Passed** (unknown/cross-user `404`, address-change revoke `preview_revoked: true`, expired `409`, `max_total` hard cap `422 BUDGET_EXCEEDED`, `> ₹2,000` `422 ACK_REQUIRED`, DB price change `409 CONFIRMATION_STALE`, post-preview close `422 RESTAURANT_CLOSED`) |
 | `SIM1`, `O1`, `O3`, `AP1` | `test_simulator_catchup_cancel_race_isolation_and_app_approval` | **Passed** (restart/idle catch-up with `0` duplicate events across parallel reads, `O1` late cancel -> `409 ORDER_NOT_CANCELLABLE` once `PREPARING`, cross-user `404`, `CANCELLED` stays terminal, `require_app_approval` pauses progression until `POST /api/orders/{id}/approve`) |
+
+---
+
+## Phase 6 Verified Evidence (Streamable HTTP `/mcp` Server & Security Suite)
+
+| Test IDs Verified | Test Function / Script | Outcome |
+|---|---|---|
+| `M1–M3`, `M5` | `test_mcp_auth_origin_rate_limit_and_personal_token_lifecycle` | **Passed** (`401 AUTH_REQUIRED` missing/invalid, `403 ORIGIN_DENIED` untrusted origin, Inspector origin allowed, `POST /api/tokens` copy-once secret + `DELETE /api/tokens/{id}` -> `401 TOKEN_REVOKED`, expired -> `401 TOKEN_EXPIRED`, `429 RATE_LIMITED` burst) |
+| `M1–M4`, `S1`, `K1`, `X4`, `O1`, `O3` | `test_mcp_full_client_session_flow_policy_isolation_and_injection_defense` | **Passed** via official MCP SDK `ClientSession` (`8/8` tools discovered, zero `user_id` args, search/menu/cart-conflict/allergen/qty/preview/place/reuse `order_id`/catch-up track/cancel + cross-user `404` & `0` injection leaks on `R007`) |
