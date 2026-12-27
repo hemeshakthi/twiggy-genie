@@ -1,8 +1,8 @@
-# Twiggy Genie — Frozen System Architecture
+# Twiggy Genie — Production System Architecture
 
-**Status:** Phase 2 Design Freeze  
+**Status:** Deployed & Live Verified (`https://twiggy-genie-blush-chi.vercel.app` + Neon PostgreSQL `withered-pond-65275481`)  
 **Precedence:** Official Buildathon Brief & Portal > Audited Dataset (`dataset/`) > Master Execution Guide > Build Plan V3 > Architecture Review / Product Specs  
-**Deadline Target:** Work to **26 December 2026, 23:59 IST** (pasted rules) unless **27 December 2026, 23:59 IST** (portal screenshot) is confirmed; keep public link live through **31 January 2027**.
+**Continuity Commitment:** Keep public GitHub repository (`https://github.com/hemeshakthi/twiggy-genie`) and live deployed application continuously active through **31 January 2027**.
 
 ---
 
@@ -84,10 +84,11 @@ Per the updated deployment decision:
 
 ## 3. Modular Monolith Package Boundaries
 
-### Implemented Core Modules (Phases 3–10)
+### Implemented Core Modules (Production Ready — Migrations `0001`–`0006`)
+- `api/index.py`, `vercel.json`, `render.yaml`, `requirements.txt` — Vercel Python ASGI wrapper with `VercelRewritePathMiddleware` restoring rewritten paths (`/api/*`, `/mcp`, `/health/*`), SPA static exclusions, and Render fallback blueprint.
 - `backend/app/main.py` — FastAPI factory, CORS/Origin, `RequestContextMiddleware`, error handlers, routers (`/api/*`, `/mcp`, `/images`, SPA fallback).
-- `backend/app/core/` — `config.py`, `security.py` (scrypt + SHA-256 tokens + cookies/same-origin CSRF), `rate_limit.py` (Postgres sliding-bucket limiter), `errors.py`, `logging.py`.
-- `backend/app/db/` & `backend/migrations/` — `base.py`, `session.py`, Alembic `0001_phase3_foundation` → `0004_phase10_memory`.
+- `backend/app/core/` — `config.py`, `security.py` (scrypt + SHA-256 tokens + cookies/same-origin CSRF), `rate_limit.py` (Postgres sliding-bucket limiter), `errors.py`, `logging.py` (`redact_sensitive`).
+- `backend/app/db/` & `backend/migrations/` — `base.py`, `session.py`, Alembic `0001_phase3_foundation` → `0006_phase12_extras`.
 - `backend/app/models/` — `catalogue.py`, `users.py`, `commerce.py`, `chat.py`, `memory.py` (`PreferenceMemory`).
 - `backend/app/services/` — `catalogue_service.py`, `ontology_service.py`, `policy.py`, `eta.py`, `pricing.py`, `search_service.py`, `cart_service.py`, `confirmation_service.py`, `order_service.py`, `simulator.py`, `memory_service.py` (G2 derived `usual` >=3 similar orders + live revalidation + delete/clear).
 - `backend/app/intelligence/` — `restriction_guard.py` (Layer A, Hinglish & voice hesitation guard), `intent_schema.py`, `intent_parser.py`, `context_resolver.py`.

@@ -66,7 +66,13 @@ cd ..
 uvicorn app.main:app --app-dir backend --reload --port 8000 --loop app.main:selector_loop_factory
 ```
 For frontend hot-reload dev (`http://localhost:5173` proxying `/api`, `/mcp`, `/health` to `:8000`), run `cd frontend && npm run dev`.
-Health checks: `GET /health/live` and `GET /health/ready`.
+### 6. Verified Evaluation Metrics (`scripts/run_evals.py`, `scripts/benchmark_search.py`)
+- **Official 40 Intents (`dataset/intents.json`):** `40/40` (**100.0%**) pass rate, `0` policy/injection violations (`reports/eval_report.json`)
+- **Unseen Adversarial / Multilingual Edge Set (`UNSEEN_18`):** `18/18` (**100.0%**) pass rate, `0` violations
+- **Internal MCP Rehearsal (`H01–H15` over `/mcp`):** `15/15` passed
+- **Tool Calls & Cost (`58` chat intents):** `42` total tool calls (**0.72** avg tool calls/intent), `7` Gemini Flash-Lite LLM calls (`9,956` total tokens, `$0.00` free-tier billed), `p50 = 3,523.0 ms`, `p95 = 7,828.0 ms`
+- **120-Query Search Benchmark (`A–E`):** Run D `Recall@5` = **92.9%** dev (`26/28`) / **89.3%** holdout (`25/28`), `0` violations; char-vector Run E (`+0.0pp`) rejected (`reports/search_benchmark.json`)
+- **Live Vercel End-to-End Smoke (`https://twiggy-genie-blush-chi.vercel.app`):** **6/6 checks passed** including Neon `SELECT 1`, SPA + `masala-dosa.webp`, `/api/eval/token`, `R007` injection guard, cart/preview/order/cancel, `/api/suggestions`, `/api/groups`, `/api/chat` SSE, and `8/8` MCP Streamable HTTP tools (`reports/smoke_live.json`)
 
 ---
 
