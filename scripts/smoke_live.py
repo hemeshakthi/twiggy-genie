@@ -65,7 +65,12 @@ async def run_smoke(*, base_url: str, skip_chat: bool = False) -> dict[str, Any]
         checks.append({"check": name, "status": "pass", "latency_ms": ms, "detail": detail})
         print(f"  [PASS] {name} ({ms} ms) - {detail}")
 
-    async with httpx.AsyncClient(base_url=base, timeout=30.0, follow_redirects=True) as client:
+    async with httpx.AsyncClient(
+        base_url=base,
+        timeout=60.0,
+        follow_redirects=True,
+        limits=httpx.Limits(max_keepalive_connections=0),
+    ) as client:
         # 1. Health endpoints
         t = time.perf_counter()
         r_live = await client.get("/health/live")
@@ -197,7 +202,7 @@ async def run_smoke(*, base_url: str, skip_chat: bool = False) -> dict[str, Any]
     async with streamablehttp_client(
         mcp_url,
         headers={"Authorization": f"Bearer {eval_token}"},
-        timeout=30.0,
+        timeout=60.0,
     ) as (read_stream, write_stream, _):
         async with ClientSession(read_stream, write_stream) as session:
             await session.initialize()
@@ -241,13 +246,16 @@ async def run_smoke(*, base_url: str, skip_chat: bool = False) -> dict[str, Any]
             )
             mcp_order_id = placed_data["order_id"]
 
-            tracked_data = _parse_mcp_json(await session.call_tool("track_order", {"order_id": mcp_order_id}))
-            _assert(tracked_data.get("order_id") == mcp_order_id, "MCP track_order mismatch")
-
             cancelled_data = _parse_mcp_json(
                 await session.call_tool("cancel_order", {"order_id": mcp_order_id, "reason": "MCP smoke cleanup"})
             )
             _assert(cancelled_data.get("status") == "CANCELLED", f"MCP cancel_order unexpected status: {cancelled_data}")
+
+            tracked_data = _parse_mcp_json(await session.call_tool("track_order", {"order_id": mcp_order_id}))
+            _assert(
+                tracked_data.get("order_id") == mcp_order_id and tracked_data.get("status") == "CANCELLED",
+                f"MCP track_order mismatch: {tracked_data}",
+            )
     record("mcp_all_8_tools_streamable_http", t, f"8/8 tools ok (order={mcp_order_id[:8]} cancelled)")
 
     total_ms = round((time.perf_counter() - started_all) * 1000, 1)
