@@ -84,7 +84,7 @@ def _match_concepts_from_ontology(low: str) -> list[str]:
     for cid, entry in ontology.items():
         names = [entry.canonical_name.lower(), *entry.all_search_aliases]
         for term in names:
-            if re.search(rf"\b{re.escape(term)}\b", low):
+            if re.search(rf"\b{re.escape(term)}s?\b", low):
                 hits.append((len(term), cid))
                 break
     hits.sort(key=lambda x: (-x[0], x[1]))

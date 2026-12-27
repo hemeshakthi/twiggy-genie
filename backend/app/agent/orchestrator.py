@@ -888,10 +888,18 @@ async def stream_chat_turn(
                     {"tool": "add_to_cart", "ok": True, "summary": f"Cart total ₹{updated_cart.total}"},
                 )
                 cards_out.append({"type": "cart", "cart": updated_cart.model_dump(mode="json")})
+                hv_note = (
+                    f" High-value order (₹{updated_cart.total} > ₹2,000) will require an extra confirmation step."
+                    if updated_cart.total > 2000
+                    else ""
+                )
                 reply_parts.append(
-                    f"{updated_cart.restaurant.name} se item cart mein add ho gaya hai. Total ₹{updated_cart.total} ({updated_cart.item_count} item)."
-                    if hinglish_mode
-                    else f"Added to your cart at {updated_cart.restaurant.name}. Total is ₹{updated_cart.total} ({updated_cart.item_count} item(s))."
+                    (
+                        f"{updated_cart.restaurant.name} se item cart mein add ho gaya hai. Total ₹{updated_cart.total} ({updated_cart.item_count} item)."
+                        if hinglish_mode
+                        else f"Added to your cart at {updated_cart.restaurant.name}. Total is ₹{updated_cart.total} ({updated_cart.item_count} item(s))."
+                    )
+                    + hv_note
                 )
             except AppError as exc:
                 yield _rec_trace("tool_result", {"tool": "add_to_cart", "ok": False, "summary": exc.code})

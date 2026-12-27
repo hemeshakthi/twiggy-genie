@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import time
 import uuid
 
@@ -10,8 +11,26 @@ from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 
 logger = logging.getLogger("twiggy.http")
+# Prevent third-party HTTP client INFO logs from echoing upstream query/endpoint details
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
 
-_SENSITIVE_HEADERS = frozenset({"authorization", "cookie", "set-cookie", "x-csrf-token"})
+_SENSITIVE_HEADERS = frozenset({"authorization", "cookie", "set-cookie", "x-csrf-token", "x-goog-api-key", "x-group-token"})
+_SECRET_PATTERNS = (
+    (re.compile(r"(Bearer\s+)[A-Za-z0-9._-]+", re.IGNORECASE), r"\1[REDACTED]"),
+    (re.compile(r"(twg_[a-z]+_)[A-Za-z0-9_-]+"), r"\1[REDACTED]"),
+    (re.compile(r"AQ\.[A-Za-z0-9_-]{8,}"), "[REDACTED_API_KEY]"),
+    (re.compile(r"(postgresql(?:\+\w+)?://[^:\s]+:)[^@\s]+(@)"), r"\1[REDACTED]\2"),
+    (re.compile(r"([?&]key=)[^&\s]+", re.IGNORECASE), r"\1[REDACTED]"),
+)
+
+
+def redact_sensitive(text: str) -> str:
+    """Scrub bearer tokens, API keys, and DB passwords from log/diagnostic strings."""
+    cleaned = text
+    for pat, repl in _SECRET_PATTERNS:
+        cleaned = pat.sub(repl, cleaned)
+    return cleaned
 
 
 def redact_header_value(name: str, value: str) -> str:

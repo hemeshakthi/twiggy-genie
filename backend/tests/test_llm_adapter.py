@@ -33,7 +33,7 @@ def test_primary_used_first_then_fallback_on_quota_and_errors() -> None:
     seen_keys: list[str] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
-        key = request.url.params.get("key")
+        key = request.headers.get("x-goog-api-key") or request.url.params.get("key")
         seen_keys.append(key or "")
         if key == "primary-secret-key":
             return httpx.Response(429, json={"error": {"code": 429, "message": "quota exceeded"}})
@@ -73,7 +73,7 @@ def test_primary_used_first_then_fallback_on_quota_and_errors() -> None:
 
 def test_failover_on_timeout_and_all_failed_error() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
-        key = request.url.params.get("key")
+        key = request.headers.get("x-goog-api-key") or request.url.params.get("key")
         if key == "primary-secret-key":
             raise httpx.ReadTimeout("timed out", request=request)
         return httpx.Response(503, json={"error": {"code": 503, "message": "unavailable"}})

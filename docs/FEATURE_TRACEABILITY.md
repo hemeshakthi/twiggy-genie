@@ -135,3 +135,14 @@ Retains all test IDs from `docs/reference/loose/TRACEABILITY.md`, `BUILD_PLAN_v3
 | Phase 12 + Regression Re-checks | `python -m pytest backend/tests/test_phase12_extras.py -v` (`2 passed` in `97.53s`) + `test_phase4_search_and_guard.py` + `test_phase10_features.py` (`8 passed` in `163.87s`, search `sql_count <= 10` preserved) | **Passed** on live Neon PostgreSQL |
 | Frontend Build + Full E2E (`S01–S21`, `EX1–EX9`, `UX`, WCAG 2.2 AA `target-size`) | `cd frontend && npm run build` + `node frontend/tests/e2e.mjs` | **Passed** (`0` page errors, `0` critical/serious axe violations including WCAG 2.2 `target-size` on recent-search chips, `0px` overflow across desktop/`768px` tablet/`360px` mobile `/saved`, `/notices`, `/groups`, `/suggestions`) |
 | `M8` / `REQ-X7` ChatGPT OAuth 2.1 | — | **Not implemented** (no eligible Business/Enterprise/Edu workspace approval; standard bearer `/mcp` preserved intact) |
+
+---
+
+## Phase 13 Verified Evidence (Evaluation Harness, Security & Hidden-Test Rehearsal)
+
+| Check / Suite | Script / Test | Outcome |
+|---|---|---|
+| Official 40 Intents + Unseen 18 + 15-Task `/mcp` Rehearsal | `python scripts/run_evals.py --report reports/eval_report.json` | **Passed** (`40/40` official `100.0%`, `18/18` unseen `100.0%`, `15/15` `/mcp` rehearsal `H01–H15`, `0` policy/injection violations, `p50=4218.5ms`, `p95=8531.0ms`) |
+| All 8 Injected Restaurants, Log Redaction, Auth/CSRF/Origin, Soak | `backend/tests/test_phase13_security_and_rehearsal.py` + `test_phase4/7/10/12` | **15 passed** in `469.09s` on Neon (`0` leaks across `R007..R118`, `x-goog-api-key` header hardening, `10`-parallel double-order soak = `1` order + `9` `409`) |
+| Dependency & Asset Integrity Audit | `npm audit --omit=dev --audit-level=high` + `python scripts/check_images.py` + `requirements.txt` AST audit | **Passed** (`0` npm prod vulnerabilities, `46/46` images `COMPLETE`, all runtime imports present) |
+| Hardening & Failure Walkthrough Report | [`docs/PHASE13_EVAL_AND_HARDENING.md`](PHASE13_EVAL_AND_HARDENING.md) | Documented trace, root cause, code diff & before/after verification (`be85fae` rollback anchor) |

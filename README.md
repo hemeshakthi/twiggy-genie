@@ -8,7 +8,7 @@ AI-first food commerce platform exposing three integrated surfaces over one Post
 
 ---
 
-## Current Build Status (Phase 12 Exit Gate Reached — Extras, Tamil-English, Group, Context & Images Verified)
+## Current Build Status (Phase 13 Exit Gate Reached — Evals, Security Hardening & Rehearsal Verified)
 
 | Component | Status | Verification |
 |---|---|---|
@@ -84,4 +84,4 @@ Returns `200 {"token": "<bearer_token>"}` backed by a fresh persisted user/profi
 ## Honest Current Limitations
 - Full `S01–S21` React + Vite frontend (`frontend/`), **46/46** reviewed dish WebP assets mapped to `3,000` dishes (`frontend/public/images/`), **G1–G3** SSE traces/memory/tracking, **Hinglish** & tested **Tamil-English (`Q4`)**, **Voice (`V1–V4`)**, **Group Ordering (`/groups`, `/g/:invite`)**, **IST Meal + Open-Meteo Context Suggestions (`/suggestions`)**, and **Agreed Extras** (**Favourites**, **Recent Searches**, **Saved Meals**, **Restaurant Compare**, **Persisted Activity Notices**, **`require_app_approval`**, static **`manifest.webmanifest` + offline write guards**) are implemented and verified locally.
 - **Optional ChatGPT OAuth 2.1 (`M8`/`REQ-X7`)** is not enabled (kept disabled pending eligible ChatGPT Business/Enterprise/Edu workspace admin approval; required MCP bearer auth on `/mcp` is preserved intact).
-- Full `M6` agent evaluation suite (`15+` unseen intents & hidden-test rehearsal) and public Vercel/Neon deployment verification are scheduled in **Phases 13–14**.
+- Reproducible `scripts/run_evals.py` (`40/40` official intents, `18/18` unseen intents, `15/15` `/mcp` hidden-test rehearsal, `0` violations) and Phase 13 security/concurrency hardening (`docs/PHASE13_EVAL_AND_HARDENING.md`) are verified locally; public Vercel/Neon production deployment verification is next in **Phase 14**.

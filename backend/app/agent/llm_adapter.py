@@ -167,7 +167,7 @@ class GeminiAdapter:
                 try:
                     resp = await client.post(
                         url,
-                        params={"key": api_key},
+                        headers={"x-goog-api-key": api_key},
                         json=payload,
                     )
                     latency_ms = round((time.perf_counter() - t0) * 1000, 1)
