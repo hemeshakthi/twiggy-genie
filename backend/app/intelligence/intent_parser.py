@@ -112,17 +112,30 @@ def parse_intent_deterministic(text: str, guard: GuardResult) -> QueryIntent:
         actions.append("preview")
     if re.search(r"\b(remove|delete|hatao|hatado|hata\s+do|nikal\s+do)\b", low):
         actions.append("remove")
+
+    swap_from: str | None = None
+    swap_to: str | None = None
+    swap_match = re.search(
+        r"\b(?:swap|replace|exchange)\s+(?:the\s+)?(.+?)\s+(?:for|with|to)\s+(.+)$",
+        low,
+    )
+    if swap_match:
+        actions = ["swap"]
+        swap_from = swap_match.group(1).strip(" .,!?")
+        swap_to = swap_match.group(2).strip(" .,!?")
+
     ref_match = _REFERENT_RE.search(low)
     refers_to = ref_match.group(1).lower() if ref_match else None
 
     if re.search(r"\b(make\s+it|change\s+quantity|set\s+quantity)\b", low) or (
-        guard.quantity is not None and re.search(r"\bkar\s+do\b", low)
+        guard.quantity is not None and re.search(r"\bkar\s+do\b", low) and "swap" not in actions
     ):
         actions.append("set_quantity")
     if (
         re.search(r"\b(add|order|get\s+me|mangwao|mangwa\s+do|bhejo|lagao)\b", low)
         and "set_quantity" not in actions
         and "usual" not in actions
+        and "swap" not in actions
     ):
         if _match_concepts_from_ontology(low) or refers_to is not None:
             actions.append("add")
@@ -135,7 +148,8 @@ def parse_intent_deterministic(text: str, guard: GuardResult) -> QueryIntent:
     cuisine = _match_cuisine(low)
     meal = _match_meal(low)
     is_comparison = bool(re.search(r"\b(like|similar\s+to)\b.*\b(but|spicier|milder|veg|vegetarian)\b", low))
-    concepts = [] if is_comparison else _match_concepts_from_ontology(low)
+    concept_source = swap_to if (swap_to and "swap" in actions) else low
+    concepts = [] if is_comparison else _match_concepts_from_ontology(concept_source)
     soft_prefs = [t for t in _SOFT_TAG_KEYWORDS if re.search(rf"\b{t}\b", low)]
     if re.search(r"\bprotein\b", low) and "protein_rich" not in soft_prefs:
         soft_prefs.append("protein_rich")
@@ -175,6 +189,8 @@ def parse_intent_deterministic(text: str, guard: GuardResult) -> QueryIntent:
         max_spice=guard.max_spice,
         soft_preferences=soft_prefs,
         refers_to=refers_to,
+        swap_from=swap_from,
+        swap_to=swap_to,
         ambiguities=ambiguities,
     )
 

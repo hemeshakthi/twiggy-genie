@@ -62,6 +62,7 @@ ActionType = Literal[
     "menu",
     "add",
     "set_quantity",
+    "swap",
     "remove",
     "view_cart",
     "preview",
@@ -110,5 +111,7 @@ class QueryIntent(BaseModel):
     location_ref: str | None = None
     soft_preferences: list[str] = Field(default_factory=list)
     refers_to: str | None = None
+    swap_from: str | None = None
+    swap_to: str | None = None
     ambiguities: list[str] = Field(default_factory=list)
     confidence: float = Field(default=1.0, ge=0.0, le=1.0)

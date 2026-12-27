@@ -40,7 +40,7 @@ from app.services.cart_service import revoke_active_confirmations, update_cart_i
 from app.services.confirmation_service import preview_order
 from app.services.memory_service import list_memories, load_memory_into_cart
 from app.services.order_service import cancel_order, list_orders, place_order
-from app.services.search_service import search_dishes
+from app.services.search_service import get_restaurant_menu, search_dishes
 
 IST = ZoneInfo("Asia/Kolkata")
 
@@ -221,6 +221,8 @@ def _needs_llm_for_turn(text: str, det, guard, req_food: str) -> bool:
         return False
     if any(act in det.actions for act in ("track", "cancel", "view_cart", "preview", "remove", "set_quantity", "clarify")):
         return False
+    if "swap" in det.actions:
+        return not det.concept_ids and guard.max_spice is None and guard.min_spice is None
     if det.concept_ids:
         return False
     if det.cuisine or det.meal_period:
@@ -809,6 +811,134 @@ async def stream_chat_turn(
             except AppError as exc:
                 yield _rec_trace("tool_result", {"tool": "add_to_cart", "ok": False, "summary": exc.code})
                 reply_parts.append(exc.message)
+
+        elif act == "swap":
+            cur_cart = await view_cart(db, user, profile, settings)
+            if not cur_cart.items or cur_cart.restaurant is None:
+                reply_parts.append("Your cart is currently empty — tell me which dish you would like to add.")
+                continue
+
+            from_q = (intent.swap_from or "").lower()
+            target_item = None
+            if from_q:
+                from_tokens = [tok for tok in re.findall(r"[a-z0-9]+", from_q) if len(tok) >= 3]
+                for it in cur_cart.items:
+                    hay = f"{it.name} {it.concept_id.replace('-', ' ')}".lower()
+                    if from_q in hay or any(tok in hay for tok in from_tokens):
+                        target_item = it
+                        break
+            if target_item is None and len(cur_cart.items) == 1 and from_q in ("", "it", "this", "that"):
+                target_item = cur_cart.items[0]
+
+            if target_item is None:
+                q_txt = "Which item in your cart would you like to swap?"
+                async for frame in _finalize(q_txt, extra_event=("clarify", {"question": q_txt})):
+                    yield frame
+                return
+
+            yield _rec_trace("tool_start", {"tool": "get_menu", "args": {"restaurant_id": cur_cart.restaurant.id}})
+            menu = await get_restaurant_menu(db, cur_cart.restaurant.id, profile, settings)
+            yield _rec_trace("tool_result", {"tool": "get_menu", "ok": True, "summary": f"{len(menu.dishes)} dishes"})
+
+            old_menu_dish = next((d for d in menu.dishes if d.id == target_item.dish_id), None)
+            old_spice = old_menu_dish.spice_level if old_menu_dish is not None else 5
+
+            candidates = [d for d in menu.dishes if d.allowed and d.is_available and d.id != target_item.dish_id]
+            if eff.concept_ids:
+                concept_hits = [d for d in candidates if d.concept_id in eff.concept_ids]
+                if concept_hits:
+                    candidates = concept_hits
+            if eff.max_spice is not None:
+                stricter_milder = [d for d in candidates if d.spice_level < old_spice and d.spice_level <= eff.max_spice]
+                candidates = stricter_milder or [d for d in candidates if d.spice_level <= eff.max_spice]
+            elif eff.min_spice is not None:
+                candidates = [d for d in candidates if d.spice_level >= eff.min_spice]
+            if eff.max_price is not None:
+                candidates = [d for d in candidates if d.price <= eff.max_price]
+
+            if not candidates:
+                sr = await search_dishes(
+                    db,
+                    profile,
+                    settings,
+                    q=intent.swap_to or food_phrase or payload.text,
+                    cuisine=eff.cuisine,
+                    diet=eff.diet,
+                    exclude_allergens=list(eff.all_excluded_allergens),
+                    max_price=eff.max_price,
+                    max_spice=eff.max_spice,
+                    llm_concept_ids=eff.concept_ids,
+                    limit=6,
+                )
+                reply_parts.append(
+                    f"No matching replacement for {target_item.name} is currently eligible at {cur_cart.restaurant.name}."
+                )
+                if sr.results:
+                    last_shown = [
+                        {
+                            "dish_id": d.id,
+                            "restaurant_id": d.restaurant_id,
+                            "restaurant_name": d.restaurant_name,
+                            "name": d.name,
+                            "price": d.price,
+                            "concept_id": d.concept_id,
+                        }
+                        for d in sr.results
+                    ]
+                    cards_out.append({"type": "dishes", "dishes": [d.model_dump(mode="json") for d in sr.results[:4]]})
+                    reply_parts.append("Here are eligible options from other restaurants if you'd like to switch.")
+                continue
+
+            if eff.max_spice is not None:
+                candidates.sort(key=lambda d: (d.spice_level, -d.rating, d.price))
+            else:
+                candidates.sort(key=lambda d: (-d.rating, d.price))
+            replacement = candidates[0]
+
+            yield _rec_trace(
+                "tool_start",
+                {"tool": "add_to_cart", "args": {"dish_id": target_item.dish_id, "quantity": 0, "mode": "set"}},
+            )
+            await update_cart_item(
+                db,
+                user,
+                profile,
+                settings,
+                CartItemRequest(
+                    dish_id=target_item.dish_id,
+                    quantity=0,
+                    mode="set",
+                    order_exclude_allergens=order_excl_list or None,  # type: ignore[arg-type]
+                ),
+            )
+            yield _rec_trace("tool_result", {"tool": "add_to_cart", "ok": True, "summary": f"Removed {target_item.name}"})
+
+            yield _rec_trace(
+                "tool_start",
+                {"tool": "add_to_cart", "args": {"dish_id": replacement.id, "quantity": target_item.quantity, "mode": "add"}},
+            )
+            updated_cart = await update_cart_item(
+                db,
+                user,
+                profile,
+                settings,
+                CartItemRequest(
+                    dish_id=replacement.id,
+                    quantity=target_item.quantity,
+                    mode="add",
+                    order_exclude_allergens=order_excl_list or None,  # type: ignore[arg-type]
+                ),
+            )
+            cart_changed = True
+            conv.pending_confirmation_id = None
+            state.pop("ack_prompted_for", None)
+            yield _rec_trace("tool_result", {"tool": "add_to_cart", "ok": True, "summary": f"Added {replacement.name}"})
+            cards_out.append({"type": "cart", "cart": updated_cart.model_dump(mode="json")})
+            reply_parts.append(
+                f"Swapped {target_item.name} for {replacement.name} "
+                f"(spice {replacement.spice_level}/5, ₹{replacement.price}) at {cur_cart.restaurant.name}. "
+                f"Cart total is ₹{updated_cart.total}."
+            )
 
         elif act == "add":
             qty = intent.quantity or 1

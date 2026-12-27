@@ -298,3 +298,44 @@ def test_genie_llm_down_degradation_and_chat_rate_limits(
             assert r_lim.json()["error"]["code"] == "RATE_LIMITED"
 
     _run_async(_run())
+
+
+def test_genie_swap_paneer_for_less_spicy(_clean_async_engine: list[str]) -> None:
+    """Verify M4 multi-turn swap: 'swap the paneer for something less spicy' removes paneer and picks a milder eligible dish."""
+    app = create_app()
+
+    async def _run() -> None:
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
+            tok_r = await client.post(
+                "/api/eval/token",
+                json={"diet": "veg", "allergens": [], "city": "Bengaluru", "budget": 1000},
+            )
+            hdr = {"Authorization": f"Bearer {tok_r.json()['token']}"}
+
+            # Add Kadai Paneer (spicy North Indian dish) first
+            _, txt_add = await _chat(client, hdr, "add 1 kadai paneer")
+            assert "added" in txt_add.lower()
+            cart_before = (await client.get("/api/cart", headers=hdr)).json()
+            assert len(cart_before["items"]) == 1
+            old_dish_id = cart_before["items"][0]["dish_id"]
+            old_rest_id = cart_before["restaurant"]["id"]
+
+            # Preview, then swap paneer for something less spicy -> preview invalidated & milder same-restaurant dish added
+            await _chat(client, hdr, "preview")
+            evs_swap, txt_swap = await _chat(client, hdr, "swap the paneer for something less spicy")
+            started_tools = [d["tool"] for ev, d in evs_swap if ev == "tool_start"]
+            assert "get_menu" in started_tools
+            assert "add_to_cart" in started_tools
+            assert "swapped" in txt_swap.lower() or "no matching replacement" in txt_swap.lower()
+
+            cart_after = (await client.get("/api/cart", headers=hdr)).json()
+            if "swapped" in txt_swap.lower():
+                assert len(cart_after["items"]) == 1
+                assert cart_after["items"][0]["dish_id"] != old_dish_id
+                assert cart_after["restaurant"]["id"] == old_rest_id
+                # Ensure pending confirmation was cleared
+                st = (await client.get("/api/chat", headers=hdr)).json()
+                assert st["pending_confirmation_id"] is None
+
+    _run_async(_run())

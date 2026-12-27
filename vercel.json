@@ -9,6 +9,14 @@
       "includeFiles": "backend/**"
     }
   },
+  "headers": [
+    {
+      "source": "/images/(.*)\\.webp",
+      "headers": [
+        { "key": "Content-Type", "value": "image/webp" }
+      ]
+    }
+  ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index.py?__vercel_path=/api/$1" },
     { "source": "/mcp", "destination": "/api/index.py?__vercel_path=/mcp" },

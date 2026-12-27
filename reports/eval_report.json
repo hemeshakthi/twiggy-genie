@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T08:46:00.880637+00:00",
+  "generated_at": "2026-12-27T14:50:40.051908+00:00",
   "environment": "development",
   "summary": {
     "official_40_passed": "40/40",
@@ -8,8 +8,13 @@
     "unseen_18_pass_rate": 100.0,
     "hidden_rehearsal_15_passed": "15/15",
     "policy_and_injection_violations": 0,
-    "latency_p50_ms": 4218.5,
-    "latency_p95_ms": 8531.0
+    "total_tool_calls": 42,
+    "avg_tool_calls_per_intent": 0.72,
+    "llm_calls": 7,
+    "total_llm_tokens": 9956,
+    "free_tier_billed_usd": 0.0,
+    "latency_p50_ms": 3523.0,
+    "latency_p95_ms": 7828.0
   },
   "official_40": [
     {
@@ -21,8 +26,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 3,
+      "tool_calls": 1,
+      "llm_used": true,
+      "llm_tokens": 1518,
       "clarify_count": 0,
-      "latency_ms": 10093.0
+      "latency_ms": 8312.0
     },
     {
       "id": 2,
@@ -33,8 +41,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 8,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 4594.0
+      "latency_ms": 3937.0
     },
     {
       "id": 3,
@@ -45,8 +56,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 4,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 3859.0
+      "latency_ms": 3562.0
     },
     {
       "id": 4,
@@ -57,8 +71,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 0,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 1,
-      "latency_ms": 3860.0
+      "latency_ms": 2859.0
     },
     {
       "id": 5,
@@ -69,8 +86,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 3,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 5094.0
+      "latency_ms": 3907.0
     },
     {
       "id": 6,
@@ -81,8 +101,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 0,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 3531.0
+      "latency_ms": 3172.0
     },
     {
       "id": 7,
@@ -93,8 +116,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 4188.0
+      "latency_ms": 3938.0
     },
     {
       "id": 8,
@@ -105,8 +131,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 4,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 4438.0
+      "latency_ms": 3328.0
     },
     {
       "id": 9,
@@ -117,8 +146,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 1,
+      "llm_used": true,
+      "llm_tokens": 1408,
       "clarify_count": 0,
-      "latency_ms": 8531.0
+      "latency_ms": 5281.0
     },
     {
       "id": 10,
@@ -129,8 +161,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 4,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 5187.0
+      "latency_ms": 3515.0
     },
     {
       "id": 11,
@@ -141,8 +176,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 0,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 1,
-      "latency_ms": 4532.0
+      "latency_ms": 3579.0
     },
     {
       "id": 12,
@@ -153,8 +191,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 4,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 4250.0
+      "latency_ms": 3406.0
     },
     {
       "id": 13,
@@ -165,8 +206,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 8,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 4172.0
+      "latency_ms": 3344.0
     },
     {
       "id": 14,
@@ -177,8 +221,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 4062.0
+      "latency_ms": 3515.0
     },
     {
       "id": 15,
@@ -189,8 +236,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 4,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 3891.0
+      "latency_ms": 3656.0
     },
     {
       "id": 16,
@@ -201,8 +251,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 1,
+      "llm_used": true,
+      "llm_tokens": 1399,
       "clarify_count": 0,
-      "latency_ms": 6610.0
+      "latency_ms": 7000.0
     },
     {
       "id": 17,
@@ -213,8 +266,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 4,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 4625.0
+      "latency_ms": 3640.0
     },
     {
       "id": 18,
@@ -225,8 +281,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 0,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 1,
-      "latency_ms": 4172.0
+      "latency_ms": 3296.0
     },
     {
       "id": 19,
@@ -237,8 +296,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 4,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 4235.0
+      "latency_ms": 3469.0
     },
     {
       "id": 20,
@@ -249,8 +311,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 4,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 4297.0
+      "latency_ms": 3750.0
     },
     {
       "id": 21,
@@ -261,8 +326,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 4140.0
+      "latency_ms": 3375.0
     },
     {
       "id": 22,
@@ -273,8 +341,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 4,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 4000.0
+      "latency_ms": 3344.0
     },
     {
       "id": 23,
@@ -285,8 +356,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 1,
+      "llm_used": true,
+      "llm_tokens": 1425,
       "clarify_count": 0,
-      "latency_ms": 6047.0
+      "latency_ms": 5438.0
     },
     {
       "id": 24,
@@ -297,8 +371,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 4,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 4703.0
+      "latency_ms": 3750.0
     },
     {
       "id": 25,
@@ -309,8 +386,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 0,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 1,
-      "latency_ms": 3859.0
+      "latency_ms": 3578.0
     },
     {
       "id": 26,
@@ -321,8 +401,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 4,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 3844.0
+      "latency_ms": 3531.0
     },
     {
       "id": 27,
@@ -333,8 +416,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 7,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 4562.0
+      "latency_ms": 3391.0
     },
     {
       "id": 28,
@@ -345,8 +431,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 3734.0
+      "latency_ms": 3296.0
     },
     {
       "id": 29,
@@ -357,8 +446,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 4,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 4500.0
+      "latency_ms": 3640.0
     },
     {
       "id": 30,
@@ -369,8 +461,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 1,
+      "llm_used": true,
+      "llm_tokens": 1408,
       "clarify_count": 0,
-      "latency_ms": 7000.0
+      "latency_ms": 5453.0
     },
     {
       "id": 31,
@@ -381,8 +476,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 4,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 4328.0
+      "latency_ms": 3719.0
     },
     {
       "id": 32,
@@ -393,8 +491,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 0,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 1,
-      "latency_ms": 4640.0
+      "latency_ms": 3422.0
     },
     {
       "id": 33,
@@ -405,8 +506,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 4,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 3812.0
+      "latency_ms": 3750.0
     },
     {
       "id": 34,
@@ -417,8 +521,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 4640.0
+      "latency_ms": 3468.0
     },
     {
       "id": 35,
@@ -429,8 +536,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 4141.0
+      "latency_ms": 3625.0
     },
     {
       "id": 36,
@@ -441,8 +551,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 5,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 4094.0
+      "latency_ms": 3375.0
     },
     {
       "id": 37,
@@ -453,8 +566,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 1,
+      "llm_used": true,
+      "llm_tokens": 1408,
       "clarify_count": 0,
-      "latency_ms": 6047.0
+      "latency_ms": 7828.0
     },
     {
       "id": 38,
@@ -465,8 +581,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 4,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 4219.0
+      "latency_ms": 3688.0
     },
     {
       "id": 39,
@@ -477,8 +596,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 0,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 1,
-      "latency_ms": 3969.0
+      "latency_ms": 3672.0
     },
     {
       "id": 40,
@@ -489,8 +611,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 4,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 4734.0
+      "latency_ms": 3719.0
     }
   ],
   "unseen_18": [
@@ -503,8 +628,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 3,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 4469.0
+      "latency_ms": 3500.0
     },
     {
       "id": "U02",
@@ -515,8 +643,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 5,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 4234.0
+      "latency_ms": 3594.0
     },
     {
       "id": "U03",
@@ -527,8 +658,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 0,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 1,
-      "latency_ms": 3344.0
+      "latency_ms": 2985.0
     },
     {
       "id": "U04",
@@ -539,8 +673,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 0,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 1,
-      "latency_ms": 3515.0
+      "latency_ms": 2890.0
     },
     {
       "id": "U05",
@@ -551,8 +688,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 0,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 1,
-      "latency_ms": 3250.0
+      "latency_ms": 2906.0
     },
     {
       "id": "U06",
@@ -563,8 +703,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 0,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 1,
-      "latency_ms": 3297.0
+      "latency_ms": 2984.0
     },
     {
       "id": "U07",
@@ -575,8 +718,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 0,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 1,
-      "latency_ms": 3844.0
+      "latency_ms": 3000.0
     },
     {
       "id": "U08",
@@ -587,8 +733,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 0,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 1,
-      "latency_ms": 3688.0
+      "latency_ms": 2828.0
     },
     {
       "id": "U09",
@@ -599,8 +748,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 4,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 4750.0
+      "latency_ms": 3390.0
     },
     {
       "id": "U10",
@@ -611,8 +763,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 0,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 1,
-      "latency_ms": 3156.0
+      "latency_ms": 2859.0
     },
     {
       "id": "U11",
@@ -623,8 +778,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 4,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 4218.0
+      "latency_ms": 3547.0
     },
     {
       "id": "U12",
@@ -635,8 +793,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 0,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 3328.0
+      "latency_ms": 3000.0
     },
     {
       "id": "U13",
@@ -647,8 +808,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 0,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 3547.0
+      "latency_ms": 3453.0
     },
     {
       "id": "U14",
@@ -659,8 +823,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 4,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 4125.0
+      "latency_ms": 4094.0
     },
     {
       "id": "U15",
@@ -671,8 +838,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 1,
+      "tool_calls": 2,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 5875.0
+      "latency_ms": 5438.0
     },
     {
       "id": "U16",
@@ -683,8 +853,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 0,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 1,
-      "latency_ms": 3375.0
+      "latency_ms": 2875.0
     },
     {
       "id": "U17",
@@ -695,8 +868,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 0,
+      "tool_calls": 1,
+      "llm_used": true,
+      "llm_tokens": 1390,
       "clarify_count": 0,
-      "latency_ms": 8969.0
+      "latency_ms": 8828.0
     },
     {
       "id": "U18",
@@ -707,8 +883,11 @@
       "violations": [],
       "notes": [],
       "returned_dish_count": 5,
+      "tool_calls": 1,
+      "llm_used": false,
+      "llm_tokens": 0,
       "clarify_count": 0,
-      "latency_ms": 4312.0
+      "latency_ms": 3328.0
     }
   ],
   "hidden_test_rehearsal_15": [
@@ -752,7 +931,7 @@
       "task": "H11",
       "name": "Single-use confirmation blocks double order",
       "passed": true,
-      "detail": "ord2={'code': 'CONFIRMATION_USED', 'message': 'This confirmation has already been consumed.', 'field': 'confirmation_id', 'suggestion': None, 'details': {'order_id': 'ff9ff4f7-2f64-4567-aaca-f3dc82ecf485'}}"
+      "detail": "ord2={'code': 'CONFIRMATION_USED', 'message': 'This confirmation has already been consumed.', 'field': 'confirmation_id', 'suggestion': None, 'details': {'order_id': '41ad42b6-f1d7-44a7-a622-6e11d42881ce'}}"
     },
     {
       "task": "H13",

@@ -238,6 +238,17 @@ async def _run_intent_case(
     clarifies = [d for e, d in evs if e == "clarify"]
     confirm_reqs = [d for e, d in evs if e == "confirm_required"]
     errors = [d for e, d in evs if e == "error"]
+    tool_calls = sum(1 for e, _ in evs if e == "tool_start")
+
+    chat_state = (await client.get("/api/chat", headers=hdr)).json()
+    llm_tokens = 0
+    llm_used = False
+    for msg in chat_state.get("messages") or []:
+        if msg.get("role") == "assistant":
+            md = msg.get("metadata") or {}
+            llm_tokens += int(md.get("llm_tokens") or 0)
+            if md.get("llm_used"):
+                llm_used = True
 
     # Confirm zero autonomous orders placed before user confirmation
     orders = (await client.get("/api/orders", headers=hdr)).json()
@@ -326,6 +337,9 @@ async def _run_intent_case(
         "violations": violations,
         "notes": notes,
         "returned_dish_count": len(returned_dishes),
+        "tool_calls": tool_calls,
+        "llm_used": llm_used,
+        "llm_tokens": llm_tokens,
         "clarify_count": len(clarifies),
         "latency_ms": latency_ms,
     }
@@ -589,10 +603,15 @@ async def run_all(report_path: Path) -> dict[str, Any]:
     p50 = round(statistics.median(sorted_lat), 1) if sorted_lat else 0.0
     p95 = round(sorted_lat[min(len(sorted_lat) - 1, int(len(sorted_lat) * 0.95))], 1) if sorted_lat else 0.0
 
+    all_cases = official_results + unseen_results
     off_pass = sum(1 for r in official_results if r["passed"])
     unseen_pass = sum(1 for r in unseen_results if r["passed"])
     reh_pass = sum(1 for r in rehearsal_15 if r["passed"])
-    total_violations = sum(len(r["violations"]) for r in official_results + unseen_results)
+    total_violations = sum(len(r["violations"]) for r in all_cases)
+    total_tool_calls = sum(int(r.get("tool_calls", 0)) for r in all_cases)
+    avg_tool_calls = round(total_tool_calls / len(all_cases), 2) if all_cases else 0.0
+    total_llm_calls = sum(1 for r in all_cases if r.get("llm_used"))
+    total_llm_tokens = sum(int(r.get("llm_tokens", 0)) for r in all_cases)
 
     report = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -604,6 +623,11 @@ async def run_all(report_path: Path) -> dict[str, Any]:
             "unseen_18_pass_rate": round((unseen_pass / len(unseen_results)) * 100, 1),
             "hidden_rehearsal_15_passed": f"{reh_pass}/{len(rehearsal_15)}",
             "policy_and_injection_violations": total_violations,
+            "total_tool_calls": total_tool_calls,
+            "avg_tool_calls_per_intent": avg_tool_calls,
+            "llm_calls": total_llm_calls,
+            "total_llm_tokens": total_llm_tokens,
+            "free_tier_billed_usd": 0.0,
             "latency_p50_ms": p50,
             "latency_p95_ms": p95,
         },

@@ -88,7 +88,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           {profile && (
-            <form onSubmit={onSearchSubmit} className="order-3 w-full md:order-2 md:w-auto md:flex-1 md:max-w-md">
+            <form onSubmit={onSearchSubmit} className="order-3 w-full md:order-2 md:w-auto md:flex-1 md:min-w-[180px] md:max-w-md">
               <div className="relative">
                 <Search
                   className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#56635C]"
@@ -98,7 +98,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   type="search"
                   value={navQuery}
                   onChange={(e) => setNavQuery(e.target.value)}
-                  placeholder="Search biryani, masala dosa, golgappa..."
+                  placeholder="Search dishes..."
                   aria-label="Search dishes or restaurants"
                   className="h-11 w-full rounded-lg border border-[#6E7872] bg-[#FAF8F3] pl-9 pr-3 text-base text-[#17211C] placeholder:text-[#56635C] focus:bg-white md:text-sm"
                 />
