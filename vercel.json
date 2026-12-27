@@ -10,10 +10,13 @@
     }
   },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index.py" },
-    { "source": "/mcp", "destination": "/api/index.py" },
-    { "source": "/mcp/(.*)", "destination": "/api/index.py" },
-    { "source": "/health/(.*)", "destination": "/api/index.py" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/api/(.*)", "destination": "/api/index.py?__vercel_path=/api/$1" },
+    { "source": "/mcp", "destination": "/api/index.py?__vercel_path=/mcp" },
+    { "source": "/mcp/(.*)", "destination": "/api/index.py?__vercel_path=/mcp/$1" },
+    { "source": "/health/(.*)", "destination": "/api/index.py?__vercel_path=/health/$1" },
+    {
+      "source": "/((?!api(?:/|$)|mcp(?:/|$)|health(?:/|$)|assets/|images/|manifest\\.webmanifest$|favicon\\.ico$).*)",
+      "destination": "/index.html"
+    }
   ]
 }
