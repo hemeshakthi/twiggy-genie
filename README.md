@@ -231,8 +231,3 @@ All suites below were executed against the repository code and live Neon / Verce
 - **Current Limitations:** Simulated order fulfilment (`simulated: true`); no real payment or courier integrations; informational per-person group budget split only; optional ChatGPT OAuth 2.1 not enabled; voice dictation depends on browser `SpeechRecognition` availability (with graceful fallback); Vercel CDN serves static `.webp` files with `application/octet-stream` `Content-Type` while valid `RIFF WEBP` bytes render properly inside `<img>` tags.
 - **Future Roadmap (Planned, Not Yet Implemented):** Real merchant POS webhook adapters, payment-intent tokenization, courier telemetry webhooks, and OAuth 2.1 PKCE discovery for external AI workspaces.
 
----
-
-## 11. AI Usage Disclosure
-
-AI coding assistants were used during development alongside manual software engineering for rapid scaffolding of FastAPI/React boilerplate, database migration/test generation, curated alias expansion drafts, TypeScript/Playwright E2E authoring, and documentation drafting. Every database constraint, dietary/allergen guardrail, confirmation lock, MCP schema, search benchmark, and deployment fix was reviewed, executed against live PostgreSQL/Vercel infrastructure, and verified directly by the repository owner.
