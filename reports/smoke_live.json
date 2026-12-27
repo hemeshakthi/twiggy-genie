@@ -1,43 +1,43 @@
 {
   "base_url": "https://twiggy-genie-blush-chi.vercel.app",
   "status": "pass",
-  "total_latency_ms": 181566.0,
+  "total_latency_ms": 185627.7,
   "checks": [
     {
       "check": "health_live_and_ready",
       "status": "pass",
-      "latency_ms": 3152.8,
+      "latency_ms": 5725.9,
       "detail": "DB SELECT 1 ok"
     },
     {
       "check": "spa_and_image_asset",
       "status": "pass",
-      "latency_ms": 2063.4,
+      "latency_ms": 2274.7,
       "detail": "HTML + masala-dosa.webp (282608 bytes)"
     },
     {
       "check": "eval_token_search_and_injection_guard",
       "status": "pass",
-      "latency_ms": 15640.9,
+      "latency_ms": 16162.4,
       "detail": "4 eligible dishes, 0 leaks"
     },
     {
       "check": "web_commerce_suggestions_and_groups",
       "status": "pass",
-      "latency_ms": 55798.6,
-      "detail": "order=208fd4ee cancelled, suggestions+group ok"
+      "latency_ms": 57460.7,
+      "detail": "order=0abb008b cancelled, suggestions+group ok"
     },
     {
       "check": "genie_chat_sse",
       "status": "pass",
-      "latency_ms": 16783.6,
+      "latency_ms": 16467.3,
       "detail": "SSE stream yielded events cleanly"
     },
     {
       "check": "mcp_all_8_tools_streamable_http",
       "status": "pass",
-      "latency_ms": 86516.5,
-      "detail": "8/8 tools ok (order=ec3ec915 cancelled)"
+      "latency_ms": 87052.9,
+      "detail": "8/8 tools ok (order=d6ea4cb5 cancelled)"
     }
   ]
 }
