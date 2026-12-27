@@ -146,3 +146,13 @@ Retains all test IDs from `docs/reference/loose/TRACEABILITY.md`, `BUILD_PLAN_v3
 | All 8 Injected Restaurants, Log Redaction, Auth/CSRF/Origin, Soak | `backend/tests/test_phase13_security_and_rehearsal.py` + `test_phase4/7/10/12` | **15 passed** in `469.09s` on Neon (`0` leaks across `R007..R118`, `x-goog-api-key` header hardening, `10`-parallel double-order soak = `1` order + `9` `409`) |
 | Dependency & Asset Integrity Audit | `npm audit --omit=dev --audit-level=high` + `python scripts/check_images.py` + `requirements.txt` AST audit | **Passed** (`0` npm prod vulnerabilities, `46/46` images `COMPLETE`, all runtime imports present) |
 | Hardening & Failure Walkthrough Report | [`docs/PHASE13_EVAL_AND_HARDENING.md`](PHASE13_EVAL_AND_HARDENING.md) | Documented trace, root cause, code diff & before/after verification (`be85fae` rollback anchor) |
+
+---
+
+## Phase 14–15 Verified Evidence (Deployment Packaging, Local Production ASGI Smoke & Competition Handoff)
+
+| Item | File / Script | Status |
+|---|---|---|
+| Production ASGI Entrypoint, Vercel & Render Blueprints | `api/index.py`, `requirements.txt`, `vercel.json`, `render.yaml`, `backend/app/core/config.py` | **Implemented & locally verified** (`vercel` CLI not installed locally; awaiting owner Vercel GitHub import + dashboard secrets) |
+| Live Smoke Verifier & Safe Demo Reset | `scripts/smoke_live.py`, `scripts/demo_reset.py` | **Verified locally against `uvicorn api.index:app`** (`/health/*`, `/`, `/images/web/*.webp`, `/api/eval/token`, search + injection guard, cart/preview/order/cancel, `/api/suggestions`, `/api/groups`, `/api/chat` SSE, `8/8` MCP Streamable HTTP tools) |
+| Deployment Operations & 20-Min Walkthrough Kit | [`docs/DEPLOYMENT.md`](DEPLOYMENT.md), [`docs/WALKTHROUGH.md`](WALKTHROUGH.md), [`README.md`](../README.md) | **Ready** (3-line blurb, timed 20-min outline, 15 evaluator Q&As, fallback paths, 31 Jan 2027 continuity checklist) |

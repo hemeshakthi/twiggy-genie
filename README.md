@@ -1,14 +1,16 @@
 # Twiggy Genie
 
-AI-first food commerce platform exposing three integrated surfaces over one PostgreSQL database and one deterministic policy/transaction layer:
+> **Twiggy Genie** is an AI-first food ordering platform unifying a deterministic FastAPI commerce backend, a stateless Streamable HTTP MCP server (8 typed tools), and a React/Vite web app over one Neon PostgreSQL database. Dietary, Jain, allergen, closed-restaurant, budget, and single-use confirmation guardrails are enforced strictly server-side with row-level locking, prompt-injection quarantine, and Gemini primary/fallback quota protection. Built with a 46-concept culinary ontology (`0` policy violations across `120` restaurants / `3,000` dishes), live order-tracking SSE, Hinglish/Tamil-English/voice support, group ordering, and time/weather suggestions.
+
+Three integrated surfaces over one PostgreSQL database and one deterministic policy/transaction layer:
 
 1. **Twiggy Commerce API (`/api/*`)** — Auth, profiles, saved addresses, restaurant & dish search, menus, carts, order preview/confirmation, simulated lifecycle tracking, preference memory, and group ordering.
-2. **Twiggy MCP Server (`/mcp`)** — Stateless Streamable HTTP MCP endpoint with 8 typed tools and per-user bearer auth *(Phase 6)*.
-3. **Twiggy Genie Web App (`/`)** — Responsive React + TypeScript + Vite UI with conversational ordering, voice, Hinglish, and 46-concept food photography *(Phases 7–11)*.
+2. **Twiggy MCP Server (`/mcp`)** — Stateless Streamable HTTP MCP endpoint with 8 typed tools and per-user bearer auth.
+3. **Twiggy Genie Web App (`/`)** — Responsive React + TypeScript + Vite UI with conversational ordering, voice, Hinglish/Tamil-English, 46-concept food photography, group ordering, and time/weather context.
 
 ---
 
-## Current Build Status (Phase 13 Exit Gate Reached — Evals, Security Hardening & Rehearsal Verified)
+## Current Build Status (Phase 14–15 Deployment Packaging & Competition Handoff Ready; Live Public Deploy Pending Owner Connect)
 
 | Component | Status | Verification |
 |---|---|---|
@@ -81,7 +83,8 @@ Returns `200 {"token": "<bearer_token>"}` backed by a fresh persisted user/profi
 
 ---
 
-## Honest Current Limitations
+## Honest Current Limitations & Deployment Operations
 - Full `S01–S21` React + Vite frontend (`frontend/`), **46/46** reviewed dish WebP assets mapped to `3,000` dishes (`frontend/public/images/`), **G1–G3** SSE traces/memory/tracking, **Hinglish** & tested **Tamil-English (`Q4`)**, **Voice (`V1–V4`)**, **Group Ordering (`/groups`, `/g/:invite`)**, **IST Meal + Open-Meteo Context Suggestions (`/suggestions`)**, and **Agreed Extras** (**Favourites**, **Recent Searches**, **Saved Meals**, **Restaurant Compare**, **Persisted Activity Notices**, **`require_app_approval`**, static **`manifest.webmanifest` + offline write guards**) are implemented and verified locally.
 - **Optional ChatGPT OAuth 2.1 (`M8`/`REQ-X7`)** is not enabled (kept disabled pending eligible ChatGPT Business/Enterprise/Edu workspace admin approval; required MCP bearer auth on `/mcp` is preserved intact).
-- Reproducible `scripts/run_evals.py` (`40/40` official intents, `18/18` unseen intents, `15/15` `/mcp` hidden-test rehearsal, `0` violations) and Phase 13 security/concurrency hardening (`docs/PHASE13_EVAL_AND_HARDENING.md`) are verified locally; public Vercel/Neon production deployment verification is next in **Phase 14**.
+- Reproducible `scripts/run_evals.py` (`40/40` official intents, `18/18` unseen intents, `15/15` `/mcp` hidden-test rehearsal, `0` violations) and Phase 13 security/concurrency hardening ([`docs/PHASE13_EVAL_AND_HARDENING.md`](docs/PHASE13_EVAL_AND_HARDENING.md)) are verified locally.
+- **Deployment & Live Walkthrough Kit:** Production entrypoints ([`api/index.py`](api/index.py), [`vercel.json`](vercel.json), [`render.yaml`](render.yaml)), live smoke verifier ([`scripts/smoke_live.py`](scripts/smoke_live.py)), safe demo reset ([`scripts/demo_reset.py`](scripts/demo_reset.py)), [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md), and 20-minute AI walkthrough sheet ([`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md)) are ready; live public HTTPS verification awaits connecting `hemeshakthi/twiggy-genie` + dashboard secrets in Vercel (or Render fallback) and keeping it live through **31 January 2027**.

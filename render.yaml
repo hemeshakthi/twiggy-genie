@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: twiggy-genie-api
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r backend/requirements.txt && cd frontend && npm ci && npm run build
+    startCommand: uvicorn api.index:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health/ready
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: STRICT_HOURS_ENFORCEMENT
+        value: "false"
+      - key: WEATHER_PROVIDER
+        value: open_meteo
+      - key: DATABASE_URL
+        sync: false
+      - key: GEMINI_API_KEY_PRIMARY
+        sync: false
+      - key: GEMINI_API_KEY_FALLBACK
+        sync: false

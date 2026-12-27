@@ -71,10 +71,20 @@ class Settings(BaseSettings):
     )
 
     app_name: str = "Twiggy Genie"
-    environment: str = "development"
-    app_base_url: str = "http://localhost:8000"
+    environment: str = Field(
+        default_factory=lambda: "production" if os.getenv("VERCEL_ENV") == "production" else "development"
+    )
+    app_base_url: str = Field(
+        default_factory=lambda: (
+            f"https://{os.getenv('VERCEL_PROJECT_PRODUCTION_URL') or os.getenv('VERCEL_URL')}"
+            if (os.getenv("VERCEL_PROJECT_PRODUCTION_URL") or os.getenv("VERCEL_URL"))
+            else "http://localhost:8000"
+        )
+    )
     cors_origins: str = "http://localhost:5173,http://localhost:8000"
-    cookie_secure: bool = False
+    cookie_secure: bool = Field(
+        default_factory=lambda: bool(os.getenv("VERCEL") or os.getenv("RENDER"))
+    )
 
     # Credentials (supplied via .env / environment)
     gemini_api_key_primary: SecretStr | None = Field(default=None)
@@ -128,7 +138,13 @@ class Settings(BaseSettings):
 
     @property
     def cors_origin_list(self) -> list[str]:
-        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+        origins = [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+        for env_host in (os.getenv("VERCEL_URL"), os.getenv("VERCEL_PROJECT_PRODUCTION_URL"), os.getenv("RENDER_EXTERNAL_HOSTNAME")):
+            if env_host:
+                cand = f"https://{env_host.strip()}"
+                if cand not in origins:
+                    origins.append(cand)
+        return origins
 
     def sqlalchemy_database_url(self, *, unpooled: bool = False) -> str:
         """Return SQLAlchemy-ready Postgres URL without logging or exposing secrets."""
