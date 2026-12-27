@@ -320,7 +320,7 @@ export function SavedPage() {
         Saved Meals, Favourites & Reorder
       </h1>
 
-      {/* EX2: Saved Meal Combinations */}
+      {/* Saved Meal Combinations */}
       <section className="rounded-2xl border border-[#D7DDD9] bg-white p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#17211C]">
@@ -390,7 +390,7 @@ export function SavedPage() {
         )}
       </section>
 
-      {/* EX1: Favourite Restaurants */}
+      {/* Favourite Restaurants */}
       <section className="rounded-2xl border border-[#D7DDD9] bg-white p-5 space-y-3">
         <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#17211C]">
           <Store className="h-4 w-4 text-[#1F6B4A]" aria-hidden="true" />
@@ -435,7 +435,7 @@ export function SavedPage() {
         )}
       </section>
 
-      {/* EX1: Favourite Dishes */}
+      {/* Favourite Dishes */}
       <section className="rounded-2xl border border-[#D7DDD9] bg-white p-5 space-y-3">
         <h2 className="text-sm font-extrabold text-[#17211C]">
           Favourite Dishes ({favDishes.length})

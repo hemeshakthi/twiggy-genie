@@ -392,7 +392,7 @@ async def approve_order(
     order_id: uuid.UUID,
     settings: Settings,
 ) -> OrderOut:
-    """Clear awaiting_app_approval flag and start simulated lifecycle timers (AP1)."""
+    """Clear awaiting_app_approval flag and start simulated lifecycle timers."""
     now = datetime.now(timezone.utc)
     res = await db.execute(
         update(Order)

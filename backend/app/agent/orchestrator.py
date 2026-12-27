@@ -400,7 +400,7 @@ async def stream_chat_turn(
     order_excl_list: list[str] = list(constraints.get("order_exclude_allergens") or [])
     order_diet: str | None = constraints.get("order_diet")
 
-    # 1. Pending GD2 allergen retraction repeat-back confirmation
+    # 1. Pending allergen retraction repeat-back confirmation
     pending_retract = state.get("pending_retraction_allergen")
     if pending_retract:
         if _AFFIRMATIVE_RE.match(low):

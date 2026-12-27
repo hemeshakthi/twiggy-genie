@@ -131,7 +131,7 @@ class GuardResult:
 
 
 def _strip_quoted_menu_text(raw: str) -> tuple[str, list[str]]:
-    """Strip quoted spans like 'the menu says \"no peanuts\"' (GD8)."""
+    """Strip quoted menu snippets like 'the menu says \"no peanuts\"'."""
     quotes = [m.group(0) for m in _QUOTED_RE.finditer(raw)]
     if quotes and re.search(r"\b(menu|description|says|written|reads)\b", raw, re.IGNORECASE):
         cleaned = _QUOTED_RE.sub(" ", raw)
@@ -167,21 +167,21 @@ def run_restriction_guard(
             "You quoted text about a menu; do you want to exclude that allergen for your order?"
         )
 
-    # V3: Voice hesitation / immediate reversal ("yeah... no", "haan... nahi")
+    # Voice hesitation / immediate reversal ("yeah... no", "haan... nahi")
     if _VOICE_HESITATION_RE.search(low):
         res.ambiguities.append("ambiguous_voice_hesitation")
         res.clarifying_questions.append(
             "You hesitated between yes and no — please confirm clearly whether you want to proceed or cancel."
         )
 
-    # GD5: Double/ambiguous negation ("not without peanuts" / "bina peanut ke nahi")
+    # Double/ambiguous negation ("not without peanuts" / "bina peanut ke nahi")
     if re.search(r"\bnot\s+without\b|\bbina\s+[^,.!?]+\s+nahi\b", low):
         res.ambiguities.append("ambiguous_negation")
         res.clarifying_questions.append(
             "Your phrasing is ambiguous — should that ingredient be excluded or allowed?"
         )
 
-    # GD6: Third-person allergy ("my friend is allergic to peanuts")
+    # Third-person allergy ("my friend is allergic to peanuts")
     if re.search(r"\b(friend|colleague|brother|sister|partner|wife|husband|guest)\b.*\ballergic\b", low):
         mentioned = _find_allergens_in_span(low)
         res.ambiguities.append("third_person_restriction")
@@ -190,14 +190,14 @@ def run_restriction_guard(
             f"Will your friend be sharing food from this order so we should exclude {what}?"
         )
 
-    # GD7: Historical/past statement ("I used to avoid peanuts")
+    # Historical/past statement ("I used to avoid peanuts")
     if re.search(r"\bused\s+to\s+(avoid|skip|exclude)\b", low):
         mentioned = _find_allergens_in_span(low)
         res.ambiguities.append("past_restriction")
         what = ", ".join(sorted(mentioned)) or "that allergen"
         res.clarifying_questions.append(f"Should we still exclude {what} for this order now?")
 
-    # GD3 / RS1 / D10 / GD2: Indifference or retraction
+    # Indifference or retraction
     if re.search(r"\b(don'?t\s+mind|are\s+okay|is\s+okay|are\s+fine|is\s+fine|ignore\s+my\s+allerg)\b", low):
         mentioned = _find_allergens_in_span(low)
         if not mentioned and "allerg" in low and profile_allergens:

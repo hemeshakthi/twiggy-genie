@@ -125,7 +125,7 @@ export function CheckoutPage() {
         <div className="flex items-center gap-2 text-[#1F6B4A]">
           <ShieldCheck className="h-6 w-6" />
           <h1 className="text-xl font-extrabold text-[#17211C]">
-            In-App Final Approval Required (AP1)
+            In-App Final Approval Required
           </h1>
         </div>
         <p className="text-sm text-[#56635C]">

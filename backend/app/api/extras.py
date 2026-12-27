@@ -1,4 +1,4 @@
-"""Phase 12 Extras REST endpoints (`/api/favourites*`, `/api/recent-searches*`, `/api/saved-meals*`, `/api/notices*`)."""
+"""Favourites, recent searches, saved meal combinations, and activity notices endpoints."""
 
 from __future__ import annotations
 

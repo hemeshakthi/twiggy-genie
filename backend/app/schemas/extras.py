@@ -1,4 +1,4 @@
-"""Pydantic schemas for Phase 12 Extras: favourites, recent searches, saved meals, notices."""
+"""Pydantic schemas for favourites, recent searches, saved meals, and activity notices."""
 
 from __future__ import annotations
 

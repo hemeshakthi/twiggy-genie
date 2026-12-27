@@ -1,4 +1,4 @@
-"""ORM models for Phase 12 Extras: UserFavourite, RecentSearch, SavedMeal, DismissedNotice."""
+"""ORM models for UserFavourite, RecentSearch, SavedMeal, and DismissedNotice."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from app.db.base import Base
 
 
 class UserFavourite(Base):
-    """Per-user bookmarked dish or restaurant (`EX1`)."""
+    """Per-user bookmarked dish or restaurant."""
 
     __tablename__ = "user_favourites"
     __table_args__ = (
@@ -46,7 +46,7 @@ class UserFavourite(Base):
 
 
 class RecentSearch(Base):
-    """Per-user recent search history (`EX1`)."""
+    """Per-user recent search history."""
 
     __tablename__ = "recent_searches"
     __table_args__ = (
@@ -71,7 +71,7 @@ class RecentSearch(Base):
 
 
 class SavedMeal(Base):
-    """Per-user saved meal combination tied to actual DB dish IDs and quantities (`EX2`)."""
+    """Per-user saved meal combination tied to actual DB dish IDs and quantities."""
 
     __tablename__ = "saved_meals"
     __table_args__ = (
@@ -106,7 +106,7 @@ class SavedMeal(Base):
 
 
 class DismissedNotice(Base):
-    """Persisted dismissal records for derived in-app order/group activity notices (`EX5`)."""
+    """Persisted dismissal records for derived in-app order/group activity notices."""
 
     __tablename__ = "dismissed_notices"
     __table_args__ = (

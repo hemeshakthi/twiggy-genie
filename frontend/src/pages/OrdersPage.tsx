@@ -356,7 +356,7 @@ export function OrderDetailPage() {
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1F6B4A] bg-[#EEF7F2] p-4 text-sm">
                 <div className="flex items-center gap-2 font-semibold text-[#17211C]">
                   <ShieldCheck className="h-5 w-5 text-[#1F6B4A]" />
-                  <span>This order is awaiting your in-app approval (AP1).</span>
+                  <span>This order is awaiting your in-app approval.</span>
                 </div>
                 <button
                   type="button"

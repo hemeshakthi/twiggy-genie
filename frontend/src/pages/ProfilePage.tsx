@@ -272,7 +272,7 @@ export function ProfilePage() {
           <div>
             <span className="flex items-center gap-1.5 font-bold text-[#17211C]">
               <ShieldCheck className="h-4 w-4 text-[#1F6B4A]" />
-              Require in-app final approval (AP1)
+              Require in-app final approval
             </span>
             <p className="text-xs text-[#56635C]">
               Hold confirmed orders in <code>awaiting_app_approval</code> until you approve

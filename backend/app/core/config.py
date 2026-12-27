@@ -128,7 +128,7 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 15.0
     llm_primary_cooldown_seconds: float = 60.0
 
-    # Group ordering & Time/Weather context configuration (Phase 11)
+    # Group ordering & Time/Weather context configuration
     group_join_rate_limit_per_min: int = 20
     group_default_expiry_minutes: int = 120
     group_max_participants: int = 12

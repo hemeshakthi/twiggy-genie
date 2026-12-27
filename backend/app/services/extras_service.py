@@ -1,4 +1,4 @@
-"""Phase 12 Extras service: favourites, recent searches, saved meal combinations, and persisted notices."""
+"""Favourites, recent searches, saved meal combinations, and persisted notices service."""
 
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ def _eta_basis(profile: Profile) -> str:
 
 
 # ---------------------------------------------------------------------------
-# EX1: Favourites
+# Favourites
 # ---------------------------------------------------------------------------
 
 
@@ -262,7 +262,7 @@ async def clear_favourites(db: AsyncSession, user: User) -> dict[str, bool]:
 
 
 # ---------------------------------------------------------------------------
-# EX1: Recent Searches
+# Recent Searches
 # ---------------------------------------------------------------------------
 
 
@@ -333,7 +333,7 @@ async def clear_recent_searches(db: AsyncSession, user: User) -> dict[str, bool]
 
 
 # ---------------------------------------------------------------------------
-# EX2: Saved Meal Combinations (actual dish IDs, strictly revalidated)
+# Saved Meal Combinations (actual dish IDs, strictly revalidated)
 # ---------------------------------------------------------------------------
 
 
@@ -605,7 +605,7 @@ async def load_saved_meal_into_cart(
 
 
 # ---------------------------------------------------------------------------
-# EX5: In-App Activity Notices (derived strictly from persisted events)
+# In-App Activity Notices (derived strictly from persisted events)
 # ---------------------------------------------------------------------------
 
 
