@@ -31,7 +31,6 @@ from app.services.order_service import (
 )
 from app.services.search_service import get_restaurant_menu, search_dishes
 
-
 def _raise_tool_error(
     *,
     code: str,
@@ -52,7 +51,6 @@ def _raise_tool_error(
         )
     )
 
-
 def _from_app_error(exc: AppError) -> ToolError:
     return ToolError(
         json.dumps(
@@ -65,7 +63,6 @@ def _from_app_error(exc: AppError) -> ToolError:
             }
         )
     )
-
 
 async def _load_current_user_and_profile(db: AsyncSession) -> tuple[User, Profile]:
     uid = current_mcp_user_id.get()
@@ -81,7 +78,6 @@ async def _load_current_user_and_profile(db: AsyncSession) -> tuple[User, Profil
     if row is None:
         _raise_tool_error(code="AUTH_REQUIRED", message="Authenticated user profile not found.")
     return row[0], row[1]
-
 
 def build_mcp_server() -> FastMCP:
     """Create the FastMCP instance with the 8 mandatory commerce tools."""

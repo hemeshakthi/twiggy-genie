@@ -19,7 +19,6 @@ ALLOWED_DIETS: dict[str, tuple[str, ...]] = {
     "jain": ("veg",),
 }
 
-
 def blocked_reasons(
     *,
     diet: str,
@@ -47,7 +46,6 @@ def blocked_reasons(
         reasons.append(f"ALLERGEN_BLOCKED:{allergen}")
     return reasons
 
-
 def sql_eligibility_params(
     *,
     diet: str,
@@ -59,7 +57,6 @@ def sql_eligibility_params(
     require_jain = diet == "jain"
     excluded = sorted(set(profile_allergens) | set(extra_exclude_allergens))
     return allowed, require_jain, excluded
-
 
 def parse_open_hours_ist(
     open_hours: str,
@@ -82,7 +79,6 @@ def parse_open_hours_ist(
     if start_t <= end_t:
         within = start_t <= current < end_t
     else:
-        # Overnight window such as 18:00-02:00
         within = current >= start_t or current < end_t
 
     warning = (

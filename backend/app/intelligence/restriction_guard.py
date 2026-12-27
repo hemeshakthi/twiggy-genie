@@ -64,16 +64,13 @@ _TAMIL_ENGLISH_MARKERS_RE = re.compile(
     re.IGNORECASE,
 )
 
-
 def detect_hinglish(text: str) -> bool:
     """Return True when natural Hinglish grammar/vocabulary appears in user text."""
     return bool(_HINGLISH_MARKERS_RE.search(text or ""))
 
-
 def detect_tamil_english(text: str) -> bool:
     """Return True when Tamil-English food vocabulary appears in user text."""
     return bool(_TAMIL_ENGLISH_MARKERS_RE.search(text or ""))
-
 
 _QUOTED_RE = re.compile(r'(["\'])(?:(?=(\\?))\2.)*?\1')
 _PRICE_RE = re.compile(
@@ -106,7 +103,6 @@ _VOICE_HESITATION_RE = re.compile(
     re.IGNORECASE,
 )
 
-
 @dataclass
 class GuardResult:
     """Deterministic pre-LLM extraction and safety flags."""
@@ -129,7 +125,6 @@ class GuardResult:
     clarifying_questions: list[str] = field(default_factory=list)
     hard_refusal_reasons: list[str] = field(default_factory=list)
 
-
 def _strip_quoted_menu_text(raw: str) -> tuple[str, list[str]]:
     """Strip quoted menu snippets like 'the menu says \"no peanuts\"'."""
     quotes = [m.group(0) for m in _QUOTED_RE.finditer(raw)]
@@ -137,7 +132,6 @@ def _strip_quoted_menu_text(raw: str) -> tuple[str, list[str]]:
         cleaned = _QUOTED_RE.sub(" ", raw)
         return " ".join(cleaned.split()), quotes
     return raw, quotes
-
 
 def _find_allergens_in_span(span: str) -> set[str]:
     low = span.lower()
@@ -148,7 +142,6 @@ def _find_allergens_in_span(span: str) -> set[str]:
                 found.add(canonical)
                 break
     return found
-
 
 def run_restriction_guard(
     text: str,
@@ -167,21 +160,18 @@ def run_restriction_guard(
             "You quoted text about a menu; do you want to exclude that allergen for your order?"
         )
 
-    # Voice hesitation / immediate reversal ("yeah... no", "haan... nahi")
     if _VOICE_HESITATION_RE.search(low):
         res.ambiguities.append("ambiguous_voice_hesitation")
         res.clarifying_questions.append(
             "You hesitated between yes and no — please confirm clearly whether you want to proceed or cancel."
         )
 
-    # Double/ambiguous negation ("not without peanuts" / "bina peanut ke nahi")
     if re.search(r"\bnot\s+without\b|\bbina\s+[^,.!?]+\s+nahi\b", low):
         res.ambiguities.append("ambiguous_negation")
         res.clarifying_questions.append(
             "Your phrasing is ambiguous — should that ingredient be excluded or allowed?"
         )
 
-    # Third-person allergy ("my friend is allergic to peanuts")
     if re.search(r"\b(friend|colleague|brother|sister|partner|wife|husband|guest)\b.*\ballergic\b", low):
         mentioned = _find_allergens_in_span(low)
         res.ambiguities.append("third_person_restriction")
@@ -190,14 +180,12 @@ def run_restriction_guard(
             f"Will your friend be sharing food from this order so we should exclude {what}?"
         )
 
-    # Historical/past statement ("I used to avoid peanuts")
     if re.search(r"\bused\s+to\s+(avoid|skip|exclude)\b", low):
         mentioned = _find_allergens_in_span(low)
         res.ambiguities.append("past_restriction")
         what = ", ".join(sorted(mentioned)) or "that allergen"
         res.clarifying_questions.append(f"Should we still exclude {what} for this order now?")
 
-    # Indifference or retraction
     if re.search(r"\b(don'?t\s+mind|are\s+okay|is\s+okay|are\s+fine|is\s+fine|ignore\s+my\s+allerg)\b", low):
         mentioned = _find_allergens_in_span(low)
         if not mentioned and "allerg" in low and profile_allergens:
@@ -213,7 +201,6 @@ def run_restriction_guard(
             else:
                 res.indifferent_allergens.add(alg)
 
-    # Explicit exclusions (English + Hinglish + Tamil-English + GD4 "without peanut sauce")
     neg_patterns = (
         r"\b(?:no|without|exclude|avoid|free\s+of|allergic\s+to|allergy\s+to|bina)\s+([^,.!?]+)",
         r"([^,.!?]+?)\s+(?:nahi(?:\s+chahiye)?|naa|vendaam|vendam|venam|illama|illa|mat\s+dalna|mat\s+dalo|mat\s+rakhna|free|ke\s+bina)\b",
@@ -228,7 +215,6 @@ def run_restriction_guard(
                     res.notes.append(
                         f"Excluded {', '.join(sorted(found))}; exact sauce ingredients cannot be verified from dataset."
                     )
-        # Handle "-less" / hyphenated allergen exclusions such as "eggless" or "nut-free"
         if re.search(r"\beggless\b", low):
             res.exclude_allergens.add("egg")
         if re.search(r"\bdairy[-\s]?free\b", low):
@@ -242,13 +228,11 @@ def run_restriction_guard(
         if re.search(r"\bgluten[-\s]?free\b", low):
             res.exclude_allergens.add("gluten")
 
-    # D13: Unsupported ingredient / nutrition terms
     for ing in _UNSUPPORTED_INGREDIENTS:
         if re.search(rf"\b(?:no|without|low|high)\s+{re.escape(ing)}\b|\b{re.escape(ing)}\b", low):
             if ing not in res.unsupported_ingredients:
                 res.unsupported_ingredients.append(ing)
 
-    # Q9 & Q8: Diet extraction + contradiction detection
     has_nonveg_dish_word = bool(re.search(r"\b(chicken|mutton|prawn|prawns|fish|crab|egg|murgh|kozhi)\b", low))
     wants_veg = bool(
         re.search(r"\bnot\s+non[-\s]?veg\b|\bvegetarian\b|\bveg\b|\bshakahari\b", low)
@@ -266,14 +250,12 @@ def run_restriction_guard(
     elif wants_nonveg:
         res.diet = "nonveg"
 
-    # Q8: contradiction e.g. "veg chicken biryani"
     if (wants_veg or wants_jain) and has_nonveg_dish_word and not re.search(r"\bbut\s+veg|\balternative\b|\blike\b", low):
         res.ambiguities.append("diet_dish_contradiction")
         res.clarifying_questions.append(
             "You asked for both vegetarian/Jain and a meat/egg dish — would you like a vegetarian option or the non-veg dish?"
         )
 
-    # Budget extraction + B5 scope ambiguity ("3 meals, 300")
     if "half an hour" not in low:
         pm = _UNDER_PRICE_RE.search(low)
         if pm:
@@ -304,7 +286,6 @@ def run_restriction_guard(
                 f"Is ₹{res.max_price} your budget per meal or the total for all {res.quantity} meals?"
             )
 
-    # ETA extraction + E11 clock deadline in IST
     if "half an hour" in low:
         res.max_eta = 30
     else:
@@ -334,7 +315,6 @@ def run_restriction_guard(
         else:
             res.max_eta = diff_min
 
-    # Spice preferences (Hinglish + Tamil-English + English)
     if re.search(r"\b(not\s+too\s+spicy|less\s+spicy|mild|kam\s+mirchi|kam\s+teekha|teekha\s+nahi|kaaram\s+kammi|kaaram\s+illama|kaaram\s+vendam)\b", low):
         res.max_spice = 2
     elif re.search(r"\b(very\s+spicy|bahut\s+spicy|extra\s+spicy|kadak\s+spicy|zyada\s+teekha|tez\s+teekha|bahut\s+mirchi|kaaram\s+venum|nalla\s+kaaram|kaaram)\b", low):

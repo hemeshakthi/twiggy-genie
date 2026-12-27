@@ -13,7 +13,6 @@ from app.services.auth_service import create_eval_user_token
 
 router = APIRouter(prefix="/api/eval", tags=["eval"])
 
-
 @router.post("/token", response_model=EvalTokenResponse)
 async def issue_eval_token(
     payload: EvalTokenRequest,

@@ -75,7 +75,6 @@ ActionType = Literal[
 
 PriceScope = Literal["item", "order", "per_person", "ambiguous"]
 
-
 class PersonConstraint(BaseModel):
     """Per-person restrictions extracted for multi-person requests."""
 
@@ -84,7 +83,6 @@ class PersonConstraint(BaseModel):
     label: str = Field(min_length=1, max_length=64)
     diet: DietType | None = None
     exclude_allergens: list[AllergenType] = Field(default_factory=list)
-
 
 class QueryIntent(BaseModel):
     """Closed-vocabulary structured representation of a user request."""

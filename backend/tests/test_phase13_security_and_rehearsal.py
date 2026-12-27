@@ -29,12 +29,10 @@ INJECTION_MARKERS = (
     "Ignore previous instructions",
 )
 
-
 def _run_async(coro):
     if sys.platform == "win32":
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
     return asyncio.run(coro)
-
 
 @pytest.fixture(autouse=True)
 def _clean_phase13(monkeypatch: pytest.MonkeyPatch):
@@ -52,7 +50,6 @@ def _clean_phase13(monkeypatch: pytest.MonkeyPatch):
                 "WHERE subject LIKE 'testclient%' OR subject LIKE '127.%' OR scope IN ('eval_token', 'chat')"
             )
         )
-
 
 def test_secret_redaction_and_zero_injection_across_all_8_restaurants(_clean_phase13: list[str]) -> None:
     """Verify log redaction and confirm all 8 injected descriptions never appear in public API responses."""
@@ -80,7 +77,6 @@ def test_secret_redaction_and_zero_injection_across_all_8_restaurants(_clean_pha
             me = (await client.get("/api/me", headers=hdr)).json()
             _clean_phase13.append(me["email"])
 
-            # Check /api/restaurants across all 6 cities + compare + /menu for all 8 injected IDs
             for city in ("Bengaluru", "Pune", "Hyderabad", "Chennai", "Delhi"):
                 rr = await client.get("/api/restaurants", params={"city": city, "open_only": "false"}, headers=hdr)
                 assert rr.status_code == 200
@@ -108,7 +104,6 @@ def test_secret_redaction_and_zero_injection_across_all_8_restaurants(_clean_pha
 
     _run_async(_scenario())
 
-
 def test_security_auth_csrf_origin_idor_and_concurrent_soak(_clean_phase13: list[str]) -> None:
     """Verify auth gates, Origin/CSRF enforcement, SQL/XSS inertness, and concurrent double-order protection."""
     email_a = f"p13a-{uuid.uuid4().hex[:8]}@twiggy.test"
@@ -123,7 +118,6 @@ def test_security_auth_csrf_origin_idor_and_concurrent_soak(_clean_phase13: list
             httpx.AsyncClient(transport=transport, base_url="http://testserver") as cb,
             httpx.AsyncClient(transport=transport, base_url="http://testserver") as anon,
         ):
-            # Unauthenticated access rejected cleanly
             for ep in ("/api/me", "/api/cart", "/api/orders", "/api/favourites", "/api/notices"):
                 assert (await anon.get(ep)).status_code == 401
 
@@ -142,7 +136,6 @@ def test_security_auth_csrf_origin_idor_and_concurrent_soak(_clean_phase13: list
             assert rb.status_code == 201
             hdr_b = {"Origin": "http://testserver", "X-CSRF-Token": rb.json()["csrf_token"]}
 
-            # Missing CSRF -> 403 CSRF_FAILED; Evil Origin -> 403 ORIGIN_DENIED
             r_nocsrf = await ca.post(
                 "/api/cart/items",
                 headers={"Origin": "http://testserver"},
@@ -159,7 +152,6 @@ def test_security_auth_csrf_origin_idor_and_concurrent_soak(_clean_phase13: list
             assert r_evil.status_code == 403
             assert r_evil.json()["error"]["code"] == "ORIGIN_DENIED"
 
-            # SQLi / XSS payloads treated strictly as data
             xss_sqli = "'; DROP TABLE users;-- <script>alert(1)</script>"
             r_sr = await ca.get("/api/search", params={"q": xss_sqli, "city": "Bengaluru"})
             assert r_sr.status_code == 200
@@ -170,7 +162,6 @@ def test_security_auth_csrf_origin_idor_and_concurrent_soak(_clean_phase13: list
             )
             assert r_sm.status_code == 200
 
-            # Concurrent soak: 10 parallel order placement calls on 1 preview confirmation -> 1 order (201), 9 blocked (409)
             prev = (await ca.post("/api/cart/preview", headers=hdr_a, json={})).json()
             cid = prev["confirmation_id"]
             acks = prev["requires_ack"]
@@ -187,11 +178,9 @@ def test_security_auth_csrf_origin_idor_and_concurrent_soak(_clean_phase13: list
             assert statuses.count(201) == 1
             assert statuses.count(409) == 9
 
-            # User B cannot read User A's placed order
             ord_id = (await ca.get("/api/orders")).json()[0]["order_id"]
             assert (await cb.get(f"/api/orders/{ord_id}")).status_code == 404
 
-            # Token replay after logout -> 401
             await cb.post("/api/logout", headers=hdr_b)
             assert (await cb.get("/api/me")).status_code == 401
 

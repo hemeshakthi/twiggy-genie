@@ -10,14 +10,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import AppError
 
-
 def client_ip(request: Request) -> str:
     """Extract client IP safely from direct connection or X-Forwarded-For."""
     forwarded = request.headers.get("X-Forwarded-For")
     if forwarded:
         return forwarded.split(",")[0].strip()
     return request.client.host if request.client else "unknown"
-
 
 async def enforce_rate_limit(
     db: AsyncSession,

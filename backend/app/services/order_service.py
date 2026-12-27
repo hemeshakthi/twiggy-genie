@@ -27,7 +27,6 @@ from app.services.policy import ALLERGENS, blocked_reasons
 from app.services.pricing import compute_cart_totals, compute_line_total, compute_snapshot_hash
 from app.services.simulator import catch_up_order, catch_up_user_orders
 
-
 _EVENT_SORT_ORDER = {
     "PLACED": 0,
     "ACCEPTED": 1,
@@ -37,14 +36,13 @@ _EVENT_SORT_ORDER = {
     "CANCELLED": 5,
 }
 
-
 def _order_to_out(order: Order) -> OrderOut:
     sorted_events = sorted(order.events, key=lambda e: (_EVENT_SORT_ORDER.get(e.status, 9), e.occurred_at))
     sorted_items = sorted(order.items, key=lambda i: i.dish_id)
     return OrderOut(
         order_id=order.id,
         order_number=order.order_number,
-        status=order.status,  # type: ignore[arg-type]
+        status=order.status,
         awaiting_app_approval=order.awaiting_app_approval,
         restaurant_id=order.restaurant_id,
         restaurant_name=order.restaurant_name,
@@ -69,7 +67,7 @@ def _order_to_out(order: Order) -> OrderOut:
         ],
         events=[
             OrderEventOut(
-                status=ev.status,  # type: ignore[arg-type]
+                status=ev.status,
                 occurred_at=ev.occurred_at,
                 note=ev.note,
             )
@@ -81,7 +79,6 @@ def _order_to_out(order: Order) -> OrderOut:
         simulated=True,
     )
 
-
 async def _load_order(db: AsyncSession, order_id: uuid.UUID, user_id: uuid.UUID) -> Order | None:
     return (
         await db.execute(
@@ -90,7 +87,6 @@ async def _load_order(db: AsyncSession, order_id: uuid.UUID, user_id: uuid.UUID)
             .where(Order.id == order_id, Order.user_id == user_id)
         )
     ).scalar_one_or_none()
-
 
 async def place_order(
     db: AsyncSession,
@@ -103,7 +99,6 @@ async def place_order(
 
     Returns `(order_out, created_now)` so callers can return 201 on create and 200 on idempotent replay.
     """
-    # Fast idempotency-key replay check (X6 / lost-response recovery)
     if payload.idempotency_key:
         existing_idem = (
             await db.execute(
@@ -118,10 +113,8 @@ async def place_order(
         if existing_idem is not None:
             return _order_to_out(existing_idem), False
 
-    # Serialize concurrent place_order and cart edits for this user via Cart FOR UPDATE
     cart = await get_or_lock_cart(db, user.id)
 
-    # Re-check idempotency key under row lock in case two identical requests raced
     if payload.idempotency_key:
         existing_idem_locked = (
             await db.execute(
@@ -167,7 +160,6 @@ async def place_order(
             field="confirmation_id",
         )
 
-    # Check required acknowledgements (e.g. >Rs 2000 high_value, over_budget)
     missing_ack = [req for req in conf.requires_ack if req not in payload.acknowledge]
     if missing_ack:
         raise AppError(
@@ -178,7 +170,6 @@ async def place_order(
             details={"requires_ack": list(conf.requires_ack), "missing_ack": missing_ack},
         )
 
-    # Revalidate live DB state of cart items, restaurant status, policy, and snapshot hash
     rows = (
         await db.execute(
             select(CartItem, Dish, Restaurant)
@@ -357,7 +348,6 @@ async def place_order(
     assert created_order is not None
     return _order_to_out(created_order), True
 
-
 async def list_orders(db: AsyncSession, user: User) -> list[OrderOut]:
     """Catch up active orders for current user and return history ordered newest-first."""
     await catch_up_user_orders(db, user.id)
@@ -371,7 +361,6 @@ async def list_orders(db: AsyncSession, user: User) -> list[OrderOut]:
     ).scalars().all()
     return [_order_to_out(o) for o in rows]
 
-
 async def get_order(db: AsyncSession, user: User, order_id: uuid.UUID) -> OrderOut:
     """Catch up overdue simulated events and return owned order or 404."""
     order = (
@@ -384,7 +373,6 @@ async def get_order(db: AsyncSession, user: User, order_id: uuid.UUID) -> OrderO
     refreshed = await _load_order(db, order.id, user.id)
     assert refreshed is not None
     return _order_to_out(refreshed)
-
 
 async def approve_order(
     db: AsyncSession,
@@ -426,7 +414,6 @@ async def approve_order(
     refreshed = await _load_order(db, order_id, user.id)
     assert refreshed is not None
     return _order_to_out(refreshed)
-
 
 async def cancel_order(
     db: AsyncSession,

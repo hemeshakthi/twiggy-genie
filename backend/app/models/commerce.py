@@ -22,7 +22,6 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
 
-
 class Cart(Base):
     """Per-user locked single-restaurant shopping cart with monotonic version counter."""
 
@@ -67,7 +66,6 @@ class Cart(Base):
         order_by="CartItem.dish_id",
     )
 
-
 class CartItem(Base):
     """Line item belonging to a user's cart."""
 
@@ -92,7 +90,6 @@ class CartItem(Base):
     quantity: Mapped[int] = mapped_column(Integer, nullable=False)
 
     cart: Mapped[Cart] = relationship(back_populates="items")
-
 
 class Confirmation(Base):
     """Short-lived, single-use, hash-bound order confirmation token created by preview."""
@@ -141,7 +138,6 @@ class Confirmation(Base):
         nullable=False,
         server_default=func.now(),
     )
-
 
 class Order(Base):
     """Confirmed food order with persisted simulated lifecycle schedule timestamps."""
@@ -216,7 +212,6 @@ class Order(Base):
         order_by="OrderEvent.occurred_at",
     )
 
-
 class OrderItem(Base):
     """Immutable dish price/metadata snapshot captured at order placement."""
 
@@ -240,7 +235,6 @@ class OrderItem(Base):
     participant_name: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     order: Mapped[Order] = relationship(back_populates="items")
-
 
 class OrderEvent(Base):
     """Idempotent persisted order status transition timeline."""

@@ -22,7 +22,6 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
 
-
 class Group(Base):
     """Owner-led group order session accessible via expiring invite token."""
 
@@ -76,7 +75,6 @@ class Group(Base):
         cascade="all, delete-orphan",
     )
 
-
 class GroupParticipant(Base):
     """Owner or joined guest participant inside a group session with per-person restrictions."""
 
@@ -118,7 +116,6 @@ class GroupParticipant(Base):
         cascade="all, delete-orphan",
     )
 
-
 class GroupItem(Base):
     """Participant-owned dish selection inside a group order."""
 
@@ -155,7 +152,6 @@ class GroupItem(Base):
 
     group: Mapped[Group] = relationship(back_populates="items")
     participant: Mapped[GroupParticipant] = relationship(back_populates="items")
-
 
 class WeatherCache(Base):
     """Cached real weather snapshot per city for context suggestions with explicit attribution."""

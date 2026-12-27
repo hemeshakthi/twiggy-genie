@@ -24,13 +24,11 @@ from app.mcp.server import create_mcp_endpoint
 if sys.platform == "win32":
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
-
 def selector_loop_factory() -> asyncio.AbstractEventLoop:
     """Return SelectorEventLoop instance for uvicorn `--loop app.main:selector_loop_factory` on Windows."""
     if sys.platform == "win32":
         return asyncio.SelectorEventLoop()
     return asyncio.new_event_loop()
-
 
 def create_app() -> FastAPI:
     """Create and configure the FastAPI modular-monolith application."""
@@ -76,17 +74,15 @@ def create_app() -> FastAPI:
     app.include_router(suggestions.router)
     app.include_router(extras.router)
 
-    # Register /mcp (and /mcp/) directly as ASGI routes so POST /mcp never triggers a 307 redirect
     for mcp_path in ("/mcp", "/mcp/"):
         route = Route(
             mcp_path,
-            endpoint=lambda _req: None,  # replaced below with direct ASGI endpoint
+            endpoint=lambda _req: None,
             methods=["GET", "POST", "DELETE", "OPTIONS"],
         )
         route.app = mcp_endpoint
         app.router.routes.append(route)
 
-    # Optional static asset & SPA fallback when frontend/dist exists (single-host deployment/preview)
     repo_root = Path(__file__).resolve().parents[2]
     dist_dir = repo_root / "frontend" / "dist"
     assets_dir = dist_dir / "assets"
@@ -122,6 +118,5 @@ def create_app() -> FastAPI:
             return FileResponse(str(index_html))
 
     return app
-
 
 app = create_app()

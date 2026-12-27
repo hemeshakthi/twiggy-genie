@@ -115,7 +115,6 @@ export function ConnectMcpPage() {
         </p>
       </div>
 
-      {/* Endpoint & Health Test */}
       <section className="rounded-2xl border border-[#D7DDD9] bg-white p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -152,7 +151,6 @@ export function ConnectMcpPage() {
         )}
       </section>
 
-      {/* Mint Bearer Token */}
       <section className="rounded-2xl border border-[#D7DDD9] bg-white p-5 space-y-4">
         <h2 className="flex items-center gap-2 text-lg font-bold text-[#17211C]">
           <KeyRound className="h-5 w-5 text-[#1F6B4A]" />
@@ -247,7 +245,6 @@ export function ConnectMcpPage() {
         </ul>
       </section>
 
-      {/* Client Snippets */}
       <section className="rounded-2xl border border-[#D7DDD9] bg-white p-5 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-bold text-[#17211C]">
@@ -267,7 +264,6 @@ export function ConnectMcpPage() {
         </pre>
       </section>
 
-      {/* Copy-once modal */}
       <Dialog.Root open={Boolean(minted)} onOpenChange={(open) => !open && setMinted(null)}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />

@@ -16,7 +16,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.agent.llm_adapter import GeminiAdapter, LLMUnavailableError
 from app.core.config import Settings, get_settings
 
-
 def test_model_ids_live_in_app_config_without_user_credentials(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("GEMINI_API_KEY_PRIMARY", "test-primary")
     monkeypatch.setenv("GEMINI_API_KEY_FALLBACK", "test-fallback")
@@ -27,7 +26,6 @@ def test_model_ids_live_in_app_config_without_user_credentials(monkeypatch: pyte
     assert settings.gemini_fallback_model == "gemini-3.1-flash-lite"
     assert settings.gemini_api_key_primary.get_secret_value() == "test-primary"
     assert settings.gemini_api_key_fallback.get_secret_value() == "test-fallback"
-
 
 def test_primary_used_first_then_fallback_on_quota_and_errors() -> None:
     seen_keys: list[str] = []
@@ -63,13 +61,11 @@ def test_primary_used_first_then_fallback_on_quota_and_errors() -> None:
             assert json.loads(res.text) == {"diet": "veg"}
             assert seen_keys == ["primary-secret-key", "fallback-secret-key"]
 
-            # Second call should skip cooling-down primary route on primary model and go straight to fallback
             res2 = await adapter.generate("veg food")
             assert res2.key_slot == "fallback"
             assert seen_keys == ["primary-secret-key", "fallback-secret-key", "fallback-secret-key"]
 
     asyncio.run(run())
-
 
 def test_failover_on_timeout_and_all_failed_error() -> None:
     def handler(request: httpx.Request) -> httpx.Response:

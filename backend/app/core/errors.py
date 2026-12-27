@@ -8,7 +8,6 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-
 class AppError(Exception):
     """Structured domain or HTTP error with stable machine code."""
 
@@ -32,7 +31,6 @@ class AppError(Exception):
         self.details = details or {}
         self.headers = headers or {}
 
-
 def error_payload(
     request: Request,
     *,
@@ -54,7 +52,6 @@ def error_payload(
             "details": details or {},
         }
     }
-
 
 def register_exception_handlers(app: FastAPI) -> None:
     """Attach consistent JSON error handlers to FastAPI app."""

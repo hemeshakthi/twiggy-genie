@@ -12,13 +12,11 @@ from app.schemas.auth import AllergenType, DietType
 from app.schemas.commerce import CartRestaurantOut, OrderPreviewResponse
 from app.schemas.catalogue import DishOut
 
-
 class CreateGroupRequest(BaseModel):
     title: str = Field(min_length=2, max_length=80)
     restaurant_id: str | None = Field(default=None, max_length=32)
     expires_in_minutes: int = Field(default=120, ge=15, le=480)
     per_person_budget: int | None = Field(default=None, gt=0, le=50000)
-
 
 class JoinGroupRequest(BaseModel):
     display_name: str = Field(min_length=1, max_length=48)
@@ -33,18 +31,15 @@ class JoinGroupRequest(BaseModel):
             raise ValueError("Display name cannot be blank")
         return clean
 
-
 class GroupItemMutationRequest(BaseModel):
     dish_id: str = Field(min_length=1, max_length=32)
     quantity: int = Field(ge=0, le=50)
     mode: Literal["add", "set"] = "add"
 
-
 class GroupPlaceOrderRequest(BaseModel):
     confirmation_id: str = Field(min_length=8, max_length=128)
     acknowledge: list[str] = Field(default_factory=list)
     idempotency_key: str = Field(min_length=4, max_length=128)
-
 
 class GroupParticipantOut(BaseModel):
     id: uuid.UUID
@@ -56,7 +51,6 @@ class GroupParticipantOut(BaseModel):
     subtotal: int
     budget_status: str | None = None
     joined_at: datetime
-
 
 class GroupItemOut(BaseModel):
     id: uuid.UUID
@@ -75,7 +69,6 @@ class GroupItemOut(BaseModel):
     image_alt: str
     eligible: bool
     blocked_reasons: list[str]
-
 
 class GroupStateOut(BaseModel):
     id: uuid.UUID
@@ -96,17 +89,14 @@ class GroupStateOut(BaseModel):
     items: list[GroupItemOut]
     warnings: list[str] = Field(default_factory=list)
 
-
 class CreateGroupResponse(BaseModel):
     group: GroupStateOut
     invite_token: str
     invite_path: str
 
-
 class JoinGroupResponse(BaseModel):
     group: GroupStateOut
     participant_token: str
-
 
 class GroupListItemOut(BaseModel):
     id: uuid.UUID
@@ -118,7 +108,6 @@ class GroupListItemOut(BaseModel):
     expires_at: datetime
     my_role: Literal["owner", "guest"]
 
-
 class WeatherSnapshotOut(BaseModel):
     city: str
     provider: str
@@ -129,11 +118,9 @@ class WeatherSnapshotOut(BaseModel):
     weather_code: int | None
     fetched_at: datetime
 
-
 class SuggestionDishOut(BaseModel):
     dish: DishOut
     why_suggested: str
-
 
 class SuggestionsResponse(BaseModel):
     meal_period: Literal["breakfast", "lunch", "snacks", "dinner"]
@@ -145,7 +132,6 @@ class SuggestionsResponse(BaseModel):
     weather_unavailable_reason: str | None
     suggestions: list[SuggestionDishOut]
     disclaimer: str
-
 
 class SuggestionsOptOutRequest(BaseModel):
     opt_out: bool

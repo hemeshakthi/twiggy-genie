@@ -170,7 +170,6 @@ export function ProfilePage() {
         </button>
       </div>
 
-      {/* Preferences */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -292,7 +291,6 @@ export function ProfilePage() {
         </div>
       </form>
 
-      {/* Saved Addresses */}
       <section className="rounded-2xl border border-[#D7DDD9] bg-white p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-lg font-bold text-[#17211C]">
@@ -407,7 +405,6 @@ export function ProfilePage() {
         </form>
       </section>
 
-      {/* Quick links to secondary screens */}
       <section className="grid gap-3 sm:grid-cols-4">
         <Link
           to="/connect"

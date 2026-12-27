@@ -19,7 +19,6 @@ OrderStatusType = Literal[
     "CANCELLED",
 ]
 
-
 class CartItemRequest(BaseModel):
     """Add, increment, set quantity, remove (set 0), or replace restaurant in cart."""
 
@@ -37,7 +36,6 @@ class CartItemRequest(BaseModel):
             raise ValueError("quantity must be between 0 and 50")
         return v
 
-
 class CartRestaurantOut(BaseModel):
     """Restaurant summary embedded inside Cart and OrderPreview."""
 
@@ -50,7 +48,6 @@ class CartRestaurantOut(BaseModel):
     hours_warning: str | None = None
     eta_minutes: int
     eta_basis: str
-
 
 class CartItemOut(BaseModel):
     """Revalidated line item in the active cart."""
@@ -71,7 +68,6 @@ class CartItemOut(BaseModel):
     eligible: bool
     blocked_reasons: list[str] = Field(default_factory=list)
 
-
 class CartOut(BaseModel):
     """Authoritative server-side cart representation."""
 
@@ -88,13 +84,11 @@ class CartOut(BaseModel):
     order_diet_override: str | None = None
     warnings: list[str] = Field(default_factory=list)
 
-
 class OrderPreviewRequest(BaseModel):
     """Request to validate cart and mint a bound confirmation token."""
 
     max_total: StrictInt | None = Field(default=None, gt=0, le=1_000_000)
     order_exclude_allergens: list[AllergenType] | None = None
-
 
 class OrderPreviewResponse(BaseModel):
     """Bound preview snapshot returned before final order placement."""
@@ -116,14 +110,12 @@ class OrderPreviewResponse(BaseModel):
     requires_ack: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
 
-
 class PlaceOrderRequest(BaseModel):
     """Atomic confirmation-consume order placement payload."""
 
     confirmation_id: str = Field(min_length=8, max_length=128)
     acknowledge: list[str] = Field(default_factory=list)
     idempotency_key: str | None = Field(default=None, min_length=1, max_length=128)
-
 
 class OrderItemOut(BaseModel):
     """Immutable placed order line item."""
@@ -138,14 +130,12 @@ class OrderItemOut(BaseModel):
     allergens: list[str]
     participant_name: str | None = None
 
-
 class OrderEventOut(BaseModel):
     """Persisted order status event."""
 
     status: OrderStatusType
     occurred_at: datetime
     note: str
-
 
 class OrderOut(BaseModel):
     """Full order record including persisted simulated lifecycle events."""
@@ -167,7 +157,6 @@ class OrderOut(BaseModel):
     cancelled_at: datetime | None = None
     cancel_reason: str | None = None
     simulated: bool = True
-
 
 class CancelOrderRequest(BaseModel):
     """Optional cancellation reason."""

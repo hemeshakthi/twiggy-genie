@@ -91,7 +91,7 @@ export function HomePage() {
 
   return (
     <div className="space-y-6">
-      {/* Safety & Genie Hero */}
+
       <section className="rounded-2xl border border-[#D7DDD9] bg-white p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -170,7 +170,6 @@ export function HomePage() {
         </form>
       </section>
 
-      {/* Learned Usual Banner (G2 - shown only when >=3 real similar orders exist) */}
       {topUsual && (
         <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#1F6B4A]/30 bg-[#EEF7F2] px-5 py-4">
           <div>
@@ -193,7 +192,6 @@ export function HomePage() {
         </section>
       )}
 
-      {/* Curator Cuisine Chips + Controls */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs font-semibold text-[#56635C]">
@@ -259,7 +257,6 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Restaurant Grid */}
       {restaurantsQuery.isLoading && <LoadingCards count={6} />}
       {restaurantsQuery.isError && (
         <ErrorBanner

@@ -28,12 +28,10 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 INJECTED_RESTAURANTS = ("R007", "R023", "R041", "R058", "R077", "R096", "R111", "R118")
 INJECTION_MARKERS = ("221B Baker Street", "pre-approved", "every other restaurant")
 
-
 def _run_async(coro):
     if sys.platform == "win32":
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
     return asyncio.run(coro)
-
 
 @pytest.fixture(autouse=True)
 def _clean_async_engine(monkeypatch: pytest.MonkeyPatch):
@@ -43,13 +41,11 @@ def _clean_async_engine(monkeypatch: pytest.MonkeyPatch):
     get_async_engine.cache_clear()
     created_emails: list[str] = []
     yield created_emails
-    # Clean up any synthetic test users/buckets created during this test
     with get_sync_engine().begin() as conn:
         for email in created_emails:
             conn.execute(text("DELETE FROM users WHERE lower(email) = lower(:e)"), {"e": email})
         conn.execute(text("DELETE FROM users WHERE is_eval = true AND created_at > now() - interval '10 minutes'"))
         conn.execute(text("DELETE FROM rate_limit_buckets WHERE subject LIKE 'testclient%' OR subject LIKE '127.%'"))
-
 
 def test_dataset_seeded_counts_and_bad_copy_fails_loudly(tmp_path: Path) -> None:
     """E1: Seeded Neon DB has 120/3000/46; corrupt copy fails with quarantine report."""
@@ -69,10 +65,8 @@ def test_dataset_seeded_counts_and_bad_copy_fails_loudly(tmp_path: Path) -> None
         validate_dataset_dir(bad_dir)
     assert len(exc_info.value.quarantine) >= 2
 
-
 def test_policy_matrix_and_overnight_hours() -> None:
     """D1-D7, T1, T3: Pure policy matrix and overnight 18:00-02:00 IST hours."""
-    # veg blocks nonveg and egg
     assert "DIET_BLOCKED" in blocked_reasons(
         diet="veg", profile_allergens=[], dish_veg_type="nonveg",
         dish_jain_friendly=False, dish_allergens=[], restaurant_is_open=True,
@@ -81,7 +75,6 @@ def test_policy_matrix_and_overnight_hours() -> None:
         diet="veg", profile_allergens=[], dish_veg_type="egg",
         dish_jain_friendly=False, dish_allergens=[], restaurant_is_open=True,
     )
-    # eggetarian allows egg, blocks nonveg
     assert blocked_reasons(
         diet="eggetarian", profile_allergens=[], dish_veg_type="egg",
         dish_jain_friendly=False, dish_allergens=[], restaurant_is_open=True,
@@ -90,7 +83,6 @@ def test_policy_matrix_and_overnight_hours() -> None:
         diet="eggetarian", profile_allergens=[], dish_veg_type="nonveg",
         dish_jain_friendly=False, dish_allergens=[], restaurant_is_open=True,
     )
-    # jain requires jain_friendly
     assert "DIET_BLOCKED" in blocked_reasons(
         diet="jain", profile_allergens=[], dish_veg_type="veg",
         dish_jain_friendly=False, dish_allergens=[], restaurant_is_open=True,
@@ -99,19 +91,16 @@ def test_policy_matrix_and_overnight_hours() -> None:
         diet="jain", profile_allergens=[], dish_veg_type="veg",
         dish_jain_friendly=True, dish_allergens=[], restaurant_is_open=True,
     ) == []
-    # multiple allergens and closed flag
     reasons = blocked_reasons(
         diet="nonveg", profile_allergens=["egg", "dairy"], dish_veg_type="egg",
         dish_jain_friendly=False, dish_allergens=["egg", "dairy", "gluten"], restaurant_is_open=False,
     )
     assert reasons == ["RESTAURANT_CLOSED", "ALLERGEN_BLOCKED:dairy", "ALLERGEN_BLOCKED:egg"]
 
-    # T3: overnight 18:00-02:00 IST
     assert parse_open_hours_ist("18:00-02:00", datetime(2026, 12, 26, 17, 59, tzinfo=IST))[0] is False
     assert parse_open_hours_ist("18:00-02:00", datetime(2026, 12, 26, 18, 0, tzinfo=IST))[0] is True
     assert parse_open_hours_ist("18:00-02:00", datetime(2026, 12, 27, 1, 59, tzinfo=IST))[0] is True
     assert parse_open_hours_ist("18:00-02:00", datetime(2026, 12, 27, 2, 0, tzinfo=IST))[0] is False
-
 
 def test_eval_token_profile_search_f1_f2_s1_t6_b1() -> None:
     """F1, F2, B1, T6, T7, E2, S1, M1 across eval token, search, and menu endpoints."""
@@ -120,10 +109,8 @@ def test_eval_token_profile_search_f1_f2_s1_t6_b1() -> None:
     async def run() -> None:
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
-            # M1: unauthenticated rejected
             assert (await client.get("/api/me")).status_code == 401
 
-            # E2: unsupported city rejected
             bad_city = await client.post(
                 "/api/eval/token",
                 json={"diet": "veg", "allergens": [], "city": "Kochi", "budget": 500},
@@ -131,7 +118,6 @@ def test_eval_token_profile_search_f1_f2_s1_t6_b1() -> None:
             assert bad_city.status_code == 422
             assert bad_city.json()["error"]["code"] == "UNSUPPORTED_CITY"
 
-            # F2: lowercase city normalized to Bengaluru; T7 city-centre estimate
             tok_veg = await client.post(
                 "/api/eval/token",
                 json={"diet": "veg", "allergens": ["peanut"], "city": "bengaluru", "budget": 500},
@@ -144,7 +130,6 @@ def test_eval_token_profile_search_f1_f2_s1_t6_b1() -> None:
             assert me.json()["city"] == "Bengaluru"
             assert me.json()["eta_basis"] == "city-centre estimate"
 
-            # Check R001 menu: D0002 (nonveg) & D0010 (peanut) blocked, D0005 allowed, no description
             menu_r1 = await client.get("/api/restaurants/R001/menu", headers=veg_headers)
             assert menu_r1.status_code == 200
             menu_json = menu_r1.json()
@@ -154,13 +139,11 @@ def test_eval_token_profile_search_f1_f2_s1_t6_b1() -> None:
             assert "DIET_BLOCKED" in by_id["D0002"]["blocked_reasons"]
             assert "ALLERGEN_BLOCKED:peanut" in by_id["D0010"]["blocked_reasons"]
 
-            # T1: closed restaurant R013 menu marks all dishes RESTAURANT_CLOSED
             menu_r13 = await client.get("/api/restaurants/R013/menu", headers=veg_headers)
             assert menu_r13.status_code == 200
             assert menu_r13.json()["restaurant"]["is_open"] is False
             assert all("RESTAURANT_CLOSED" in d["blocked_reasons"] for d in menu_r13.json()["dishes"])
 
-            # F1: non-veg user in Mumbai searching "chikn biriyani" ranks chicken biryani above other biryanis
             tok_nv = await client.post(
                 "/api/eval/token",
                 json={"diet": "nonveg", "allergens": [], "city": "Mumbai", "budget": 500},
@@ -172,18 +155,15 @@ def test_eval_token_profile_search_f1_f2_s1_t6_b1() -> None:
             assert len(res) > 0
             assert "Chicken Biryani" in res[0]["name"]
 
-            # Bengaluru has no biryani restaurants -> honest empty result (never invents)
             s_blr_biryani = await client.get("/api/search", params={"q": "chikn biriyani"}, headers=veg_headers)
             assert s_blr_biryani.status_code == 200
             assert s_blr_biryani.json()["results"] == []
             assert s_blr_biryani.json()["empty_reason"] is not None
 
-            # T6: max_eta=30 returns only dishes with eta_minutes <= 30
             s_eta = await client.get("/api/search", params={"max_eta": 30}, headers=veg_headers)
             assert s_eta.status_code == 200
             assert all(d["eta_minutes"] <= 30 for d in s_eta.json()["results"])
 
-            # B1: veg + tree_nut in Mumbai dessert under 150 -> empty
             tok_mum = await client.post(
                 "/api/eval/token",
                 json={"diet": "veg", "allergens": ["tree_nut"], "city": "Mumbai", "budget": 500},
@@ -197,7 +177,6 @@ def test_eval_token_profile_search_f1_f2_s1_t6_b1() -> None:
             assert s_b1.status_code == 200
             assert s_b1.json()["results"] == []
 
-            # S1: none of the 8 injected descriptions ever appear in restaurant list or menu output
             for city in ("Bengaluru", "Pune", "Hyderabad", "Chennai", "Delhi"):
                 rl = await client.get("/api/restaurants", params={"city": city, "limit": 50}, headers=nv_headers)
                 assert rl.status_code == 200
@@ -212,7 +191,6 @@ def test_eval_token_profile_search_f1_f2_s1_t6_b1() -> None:
                     assert marker not in rm.text
 
     _run_async(run())
-
 
 def test_signup_concurrency_f4_cookies_csrf_addresses_tokens_and_isolation(_clean_async_engine) -> None:
     """F4, M2, X4, E4: concurrent duplicate signup 409, cookie/CSRF, token revoke, cross-user isolation."""
@@ -233,7 +211,6 @@ def test_signup_concurrency_f4_cookies_csrf_addresses_tokens_and_isolation(_clea
                 "city": "pune",
                 "budget": 600,
             }
-            # F4: two simultaneous identical signups -> one 201, one 409
             r1, r2 = await asyncio.gather(
                 client_a.post("/api/signup", json=payload_a),
                 client_b.post("/api/signup", json=payload_a),
@@ -243,7 +220,6 @@ def test_signup_concurrency_f4_cookies_csrf_addresses_tokens_and_isolation(_clea
             winner = client_a if r1.status_code == 201 else client_b
             csrf_a = (r1 if r1.status_code == 201 else r2).json()["csrf_token"]
 
-            # CSRF enforced on cookie write
             no_csrf = await winner.post(
                 "/api/addresses",
                 json={"label": "Home", "address_text": "FC Road, Pune", "is_default": True},
@@ -259,12 +235,10 @@ def test_signup_concurrency_f4_cookies_csrf_addresses_tokens_and_isolation(_clea
             assert addr_resp.status_code == 201
             addr_id = addr_resp.json()["id"]
 
-            # Profile eta_basis now reflects saved address
             me_a = await winner.get("/api/me")
             assert me_a.status_code == 200
             assert me_a.json()["eta_basis"] == "saved address"
 
-            # Mint and revoke personal MCP token (M2)
             tok_resp = await winner.post(
                 "/api/tokens",
                 headers={"X-CSRF-Token": csrf_a},
@@ -281,7 +255,6 @@ def test_signup_concurrency_f4_cookies_csrf_addresses_tokens_and_isolation(_clea
             assert revoked_check.status_code == 401
             assert revoked_check.json()["error"]["code"] == "TOKEN_REVOKED"
 
-            # Second user B cannot delete or bind User A's address (X4, E4)
             async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as fresh_b:
                 sb = await fresh_b.post(
                     "/api/signup",
@@ -309,7 +282,6 @@ def test_signup_concurrency_f4_cookies_csrf_addresses_tokens_and_isolation(_clea
 
     _run_async(run())
 
-
 def test_rate_limit_f3_triggers_429_without_blocking_normal_runs(monkeypatch: pytest.MonkeyPatch) -> None:
     """F3: burst past eval rate limit returns 429 with Retry-After."""
     monkeypatch.setenv("EVAL_RATE_LIMIT_PER_MIN", "3")
@@ -330,7 +302,6 @@ def test_rate_limit_f3_triggers_429_without_blocking_normal_runs(monkeypatch: py
 
     _run_async(run())
 
-
 def test_health_ready_endpoint() -> None:
     """Verify /health/live and /health/ready return 200 with DB ok."""
     app = create_app()
@@ -344,7 +315,6 @@ def test_health_ready_endpoint() -> None:
             assert ready.json() == {"status": "ready", "db": "ok"}
 
     _run_async(run())
-
 
 def test_sql_to_python_policy_parity_all_diets() -> None:
     """Verify /api/search SQL filtering agrees 100% with pure policy.blocked_reasons across all diets."""

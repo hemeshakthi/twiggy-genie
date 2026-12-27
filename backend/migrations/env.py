@@ -7,7 +7,7 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
-import app.models  # noqa: F401 - register all ORM models on Base.metadata
+import app.models
 from app.core.config import get_settings, resolve_connect_args
 from app.db.base import Base
 
@@ -18,11 +18,8 @@ if config.config_file_name is not None:
 
 target_metadata = Base.metadata
 
-
 def _migration_url() -> str:
-    # Prefer direct/unpooled Neon endpoint for DDL migrations, fallback to DATABASE_URL.
     return get_settings().sqlalchemy_database_url(unpooled=True)
-
 
 def run_migrations_offline() -> None:
     """Run migrations in 'offline' mode."""
@@ -36,7 +33,6 @@ def run_migrations_offline() -> None:
 
     with context.begin_transaction():
         context.run_migrations()
-
 
 def run_migrations_online() -> None:
     """Run migrations in 'online' mode using NullPool."""
@@ -60,7 +56,6 @@ def run_migrations_online() -> None:
 
         with context.begin_transaction():
             context.run_migrations()
-
 
 if context.is_offline_mode():
     run_migrations_offline()

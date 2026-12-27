@@ -34,10 +34,8 @@ from app.services.policy import (
 
 _DIET_STRICTNESS = {"nonveg": 0, "eggetarian": 1, "veg": 2, "jain": 3}
 
-
 def _eta_basis(profile: Profile) -> str:
     return "saved address" if profile.default_address_id else "city-centre estimate"
-
 
 def _effective_diet(profile_diet: str, requested_diet: str | None) -> str:
     """Allow tightening diet only; query parameters never relax profile diet."""
@@ -49,11 +47,9 @@ def _effective_diet(profile_diet: str, requested_diet: str | None) -> str:
         return requested_diet
     return profile_diet
 
-
 def _concept_char_trigrams(s: str) -> set[str]:
     padded = f"  {s.lower()}  "
     return {padded[i : i + 3] for i in range(max(0, len(padded) - 2))}
-
 
 def _lexical_embedding_channel(query: str, *, top_k: int = 8) -> list[tuple[str, float]]:
     """Lightweight deterministic char-trigram vector cosine similarity (for Run E comparison)."""
@@ -71,7 +67,6 @@ def _lexical_embedding_channel(query: str, *, top_k: int = 8) -> list[tuple[str,
             scored.append((cid, sim))
     scored.sort(key=lambda x: (-x[1], x[0]))
     return scored[:top_k]
-
 
 async def match_concepts(
     db: AsyncSession,
@@ -157,7 +152,6 @@ async def match_concepts(
         for chs in matched_by.values()
     )
     if has_strong_hit:
-        # Preserve exact/alias/text/LLM/vector matches and drop unrelated fuzzy-only false positives
         candidate_cids = [
             cid
             for cid, chs in matched_by.items()
@@ -183,7 +177,6 @@ async def match_concepts(
         ),
     )
     return ordered, matched_by, best_strength
-
 
 async def list_restaurants(
     db: AsyncSession,
@@ -283,7 +276,6 @@ async def list_restaurants(
 
     total = len(items)
     return items[offset : offset + limit], total, eta_basis
-
 
 async def get_restaurant_menu(
     db: AsyncSession,
@@ -406,7 +398,6 @@ async def get_restaurant_menu(
         hours_warning=hours_warn,
         dishes=dishes_out,
     )
-
 
 async def _fetch_filtered_dishes(
     db: AsyncSession,
@@ -543,7 +534,6 @@ async def _fetch_filtered_dishes(
         scored.append((primary_score, eta, dish))
 
     return collapse_variants_and_diversify(scored, limit=limit, max_per_restaurant=2)
-
 
 async def search_dishes(
     db: AsyncSession,
@@ -727,7 +717,6 @@ async def search_dishes(
         if eff_min_spice is not None or eff_max_spice is not None:
             relaxable.append("spice_level")
 
-        # Safe fallback: same curator category (never violating diet, allergens, price, or ETA)
         if concept_ids:
             ontology = get_ontology()
             cats = {
@@ -768,7 +757,6 @@ async def search_dishes(
                 if alternatives:
                     fallback_step = "same_category_safe_alternatives"
 
-        # If still no alternatives (e.g. Chinese + soy allergy), offer safe open dishes from other cuisines
         if not alternatives:
             alternatives = await _fetch_filtered_dishes(
                 db,

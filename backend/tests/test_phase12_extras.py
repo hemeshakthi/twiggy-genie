@@ -19,12 +19,10 @@ from app.db.session import get_async_engine, get_sync_engine
 from app.intelligence.restriction_guard import detect_tamil_english, run_restriction_guard
 from app.main import create_app
 
-
 def _run_async(coro):
     if sys.platform == "win32":
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
     return asyncio.run(coro)
-
 
 def _parse_sse(raw: str) -> list[tuple[str, dict]]:
     events: list[tuple[str, dict]] = []
@@ -42,7 +40,6 @@ def _parse_sse(raw: str) -> list[tuple[str, dict]]:
             events.append((ev_name, json.loads("".join(data_parts))))
     return events
 
-
 @pytest.fixture(autouse=True)
 def _clean_phase12(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("DB_USE_NULL_POOL", "true")
@@ -54,7 +51,6 @@ def _clean_phase12(monkeypatch: pytest.MonkeyPatch):
         for email in created_emails:
             conn.execute(text("DELETE FROM users WHERE lower(email) = lower(:e)"), {"e": email})
         conn.execute(text("DELETE FROM rate_limit_buckets WHERE subject LIKE 'testclient%' OR subject LIKE '127.%'"))
-
 
 def test_tamil_english_q4_unit_guard() -> None:
     """Q4: verify Tamil-English quantity, allergen negation, budget 'kulla', and spice extraction."""
@@ -72,7 +68,6 @@ def test_tamil_english_q4_unit_guard() -> None:
     assert g2.quantity == 1
     assert g2.exclude_allergens == {"egg"}
     assert g2.min_spice == 4
-
 
 def test_extras_favourites_recent_saved_meals_notices_and_tamil_genie(
     _clean_phase12: list[str],
@@ -117,7 +112,6 @@ def test_extras_favourites_recent_saved_meals_notices_and_tamil_genie(
             assert rb.status_code == 201
             hdr_b = {"Origin": "http://localhost:8000", "X-CSRF-Token": rb.json()["csrf_token"]}
 
-            # 1. EX1 Recent Searches recorded automatically on /api/search & user-isolated
             rs = await client_a.get("/api/search", params={"q": "Paneer Butter Masala", "open_only": "true"})
             assert rs.status_code == 200
             dairy_dish = rs.json()["results"][0]
@@ -128,11 +122,9 @@ def test_extras_favourites_recent_saved_meals_notices_and_tamil_genie(
             assert (await client_b.get("/api/recent-searches")).json() == []
             assert (await client_b.delete(f"/api/recent-searches/{rec_a[0]['id']}", headers=hdr_b)).status_code == 404
 
-            # Find another open restaurant in Bengaluru for cart-conflict testing
             other_sr = await client_a.get("/api/search", params={"q": "Masala Dosa", "open_only": "true"})
             other_dish = next(d for d in other_sr.json()["results"] if d["restaurant_id"] != dairy_dish["restaurant_id"])
 
-            # 2. EX1 Favourites (dish + restaurant + unknown 404)
             assert (
                 await client_a.post(
                     "/api/favourites",
@@ -157,7 +149,6 @@ def test_extras_favourites_recent_saved_meals_notices_and_tamil_genie(
             assert len(favs["dishes"]) == 1 and favs["dishes"][0]["dish"]["allowed"] is True
             assert len(favs["restaurants"]) == 1
 
-            # 3. EX2 Saved Meal Combo from cart + duplicate 409 + conflict 409 + load
             assert (
                 await client_a.post(
                     "/api/cart/items",
@@ -174,7 +165,6 @@ def test_extras_favourites_recent_saved_meals_notices_and_tamil_genie(
             meal_id = rsm.json()["id"]
             assert rsm.json()["eligible_all"] is True
 
-            # Duplicate name -> 409
             assert (
                 await client_a.post(
                     "/api/saved-meals",
@@ -183,11 +173,9 @@ def test_extras_favourites_recent_saved_meals_notices_and_tamil_genie(
                 )
             ).status_code == 409
 
-            # User B cannot load or delete User A's saved meal
             assert (await client_b.delete(f"/api/saved-meals/{meal_id}", headers=hdr_b)).status_code == 404
             assert (await client_b.post(f"/api/saved-meals/{meal_id}/load", headers=hdr_b, json={})).status_code == 404
 
-            # Switch User A cart to another restaurant -> load saved meal raises 409 CART_CONFLICT unless replace=True
             assert (
                 await client_a.post(
                     "/api/cart/items",
@@ -205,7 +193,6 @@ def test_extras_favourites_recent_saved_meals_notices_and_tamil_genie(
             assert r_load.status_code == 200
             assert r_load.json()["cart"]["items"][0]["dish_id"] == dairy_dish["id"]
 
-            # 4. Place real order -> EX5 Activity Notices populated & dismissible
             prev = (await client_a.post("/api/cart/preview", headers=hdr_a, json={})).json()
             r_ord = await client_a.post(
                 "/api/orders",
@@ -232,7 +219,6 @@ def test_extras_favourites_recent_saved_meals_notices_and_tamil_genie(
             r_not2 = await client_a.get("/api/notices")
             assert all(n["notice_key"] != matching_notice["notice_key"] for n in r_not2.json()["notices"])
 
-            # 5. Live policy tightening (dairy added to profile) immediately blocks Saved Dish & Saved Meal!
             await client_a.patch("/api/me", headers=hdr_a, json={"allergens": ["peanut", "dairy"]})
             favs_after = (await client_a.get("/api/favourites")).json()
             assert favs_after["dishes"][0]["dish"]["allowed"] is False
@@ -242,13 +228,11 @@ def test_extras_favourites_recent_saved_meals_notices_and_tamil_genie(
                 await client_a.post(f"/api/saved-meals/{meal_id}/load", headers=hdr_a, json={"replace": True})
             ).status_code == 422
 
-            # Clean deletions
             assert (await client_a.delete(f"/api/favourites/dish/{dairy_dish['id']}", headers=hdr_a)).status_code == 200
             assert (await client_a.delete(f"/api/saved-meals/{meal_id}", headers=hdr_a)).status_code == 200
             assert (await client_a.delete("/api/recent-searches", headers=hdr_a)).status_code == 200
             assert (await client_a.get("/api/recent-searches")).json() == []
 
-            # 6. Q4 Tamil-English Genie query over live SSE + persisted metadata check
             r_chat = await client_a.post(
                 "/api/chat",
                 headers=hdr_a,

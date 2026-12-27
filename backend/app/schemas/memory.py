@@ -9,7 +9,6 @@ from pydantic import BaseModel, Field
 
 from app.schemas.commerce import CartOut
 
-
 class MemoryDishStatusOut(BaseModel):
     """Single dish line inside a learned usual memory with live policy/price revalidation."""
 
@@ -24,7 +23,6 @@ class MemoryDishStatusOut(BaseModel):
     blocked_reasons: list[str]
     image_url: str
     image_alt: str
-
 
 class MemoryItemOut(BaseModel):
     """Derived preference memory derived solely from >=3 real non-cancelled orders."""
@@ -46,7 +44,6 @@ class MemoryItemOut(BaseModel):
     total_current_price: int
     updated_at: datetime
 
-
 class MemoryListOut(BaseModel):
     """Response for GET /api/memory."""
 
@@ -54,12 +51,10 @@ class MemoryListOut(BaseModel):
     total_completed_orders: int
     min_orders_required: int = 3
 
-
 class LoadMemoryRequest(BaseModel):
     """Request for POST /api/memory/{id}/load."""
 
     replace: bool = False
-
 
 class LoadMemoryResponse(BaseModel):
     """Result after revalidating and loading eligible memory dishes into cart."""

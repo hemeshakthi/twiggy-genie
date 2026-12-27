@@ -16,7 +16,6 @@ IMG_DIR = ROOT / "images"
 PUBLIC_WEB_DIR = ROOT / "frontend" / "public" / "images" / "web"
 DATASET_DISHES = ROOT / "dataset" / "dishes.json"
 
-
 def build_contact_sheet(
     pairs: list[tuple[str, pathlib.Path]],
     out_path: pathlib.Path,
@@ -46,7 +45,6 @@ def build_contact_sheet(
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(out_path, "PNG", optimize=True)
-
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate Twiggy dish images & build WebPs.")
@@ -167,7 +165,6 @@ def main() -> int:
     complete = not (missing or invalid or unsourced or dup_groups or (unreviewed and not args.allow_unreviewed))
     print("COMPLETE" if complete else "NOT COMPLETE")
     return 0 if complete else 1
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

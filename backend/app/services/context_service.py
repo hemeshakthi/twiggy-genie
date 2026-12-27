@@ -63,7 +63,6 @@ _WARM_WEATHER_LIGHT_CONCEPTS = frozenset({
     "lemon-rice",
 })
 
-
 class WeatherAdapter(Protocol):
     """Pluggable weather adapter returning cached/live snapshot or None + failure reason."""
 
@@ -76,7 +75,6 @@ class WeatherAdapter(Protocol):
         lng: float,
         settings: Settings,
     ) -> tuple[WeatherSnapshotOut | None, str | None]: ...
-
 
 def resolve_ist_meal_period(
     now_ist: datetime | None = None,
@@ -91,7 +89,6 @@ def resolve_ist_meal_period(
     if 16 <= hr < 19:
         return "snacks", "Evening Snacks (16:00–18:59 IST)", formatted_time
     return "dinner", "Dinner (19:00–04:59 IST)", formatted_time
-
 
 class OpenMeteoWeatherAdapter:
     """Open-Meteo non-commercial adapter (CC BY 4.0) with DB caching & clean fallback."""
@@ -188,7 +185,6 @@ class OpenMeteoWeatherAdapter:
         except Exception:
             return None, "Live weather is temporarily unavailable or timed out — showing time-of-day suggestions."
 
-
 async def get_context_suggestions(
     db: AsyncSession,
     user: User,
@@ -217,7 +213,6 @@ async def get_context_suggestions(
             settings=settings,
         )
 
-    # Strict hard filters via search_dishes first (never relaxes diet, allergen, budget, or open rules)
     ontology = get_ontology()
     meal_concepts = sorted(
         cid for cid, entry in ontology.items() if meal_period in entry.meal_periods
@@ -267,7 +262,6 @@ async def get_context_suggestions(
             "No soup concepts exist in the dataset."
         ),
     )
-
 
 async def set_suggestions_opt_out(
     db: AsyncSession,

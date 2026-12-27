@@ -17,7 +17,6 @@ from app.services.search_service import get_restaurant_menu, list_restaurants
 
 router = APIRouter(prefix="/api/restaurants", tags=["restaurants"])
 
-
 @router.get("")
 async def get_restaurants(
     city: str | None = None,
@@ -52,7 +51,6 @@ async def get_restaurants(
         "total": total,
         "eta_basis": eta_basis,
     }
-
 
 @router.get("/compare")
 async def compare_restaurants(
@@ -132,7 +130,6 @@ async def compare_restaurants(
             }
         )
     return {"restaurants": compared}
-
 
 @router.get("/{restaurant_id}/menu", response_model=MenuResponse)
 async def read_restaurant_menu(

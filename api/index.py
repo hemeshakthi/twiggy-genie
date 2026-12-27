@@ -11,8 +11,7 @@ _BACKEND = _ROOT / "backend"
 if str(_BACKEND) not in sys.path:
     sys.path.insert(0, str(_BACKEND))
 
-from app.main import create_app  # noqa: E402
-
+from app.main import create_app
 
 class VercelRewritePathMiddleware:
     """Restore original request path when Vercel rewrites `/api/*`, `/mcp*`, `/health/*` to `/api/index.py`."""
@@ -52,7 +51,6 @@ class VercelRewritePathMiddleware:
                 scope["raw_path"] = restored_path.encode("utf-8")
 
         await self.app(scope, receive, send)
-
 
 app = create_app()
 app.add_middleware(VercelRewritePathMiddleware)

@@ -11,7 +11,6 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
 
-
 class PreferenceMemory(Base):
     """Derived food preference / 'usual' pattern backed by real non-cancelled order IDs."""
 

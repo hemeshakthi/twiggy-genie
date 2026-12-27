@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from pydantic import BaseModel
 
-
 class RestaurantOut(BaseModel):
     """Public restaurant representation (description strictly omitted)."""
 
@@ -21,7 +20,6 @@ class RestaurantOut(BaseModel):
     eta_minutes: int | None = None
     eta_basis: str
     hours_warning: str | None = None
-
 
 class DishOut(BaseModel):
     """Dish output with policy eligibility and concept image metadata."""
@@ -47,7 +45,6 @@ class DishOut(BaseModel):
     blocked_reasons: list[str] = []
     matched_by: list[str] = []
 
-
 class MenuResponse(BaseModel):
     """Restaurant menu response with per-user eligibility."""
 
@@ -55,7 +52,6 @@ class MenuResponse(BaseModel):
     eta_basis: str
     hours_warning: str | None = None
     dishes: list[DishOut]
-
 
 class SearchResponse(BaseModel):
     """Dish search response with hard filters and transparent empty-state guidance."""

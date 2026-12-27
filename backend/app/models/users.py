@@ -21,7 +21,6 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
 
-
 class User(Base):
     """Authenticated user account (web signup or evaluator token)."""
 
@@ -52,7 +51,6 @@ class User(Base):
         back_populates="user",
         cascade="all, delete-orphan",
     )
-
 
 class Profile(Base):
     """Per-user dietary restrictions, allergens, city, default coordinates, and budget."""
@@ -92,7 +90,6 @@ class Profile(Base):
 
     user: Mapped[User] = relationship(back_populates="profile")
 
-
 class Address(Base):
     """User-owned saved delivery addresses."""
 
@@ -119,7 +116,6 @@ class Address(Base):
         back_populates="addresses",
         foreign_keys=[user_id],
     )
-
 
 class ApiToken(Base):
     """Hashed web session, personal MCP, and evaluator bearer tokens."""
@@ -151,7 +147,6 @@ class ApiToken(Base):
     )
 
     user: Mapped[User] = relationship(back_populates="tokens")
-
 
 class RateLimitBucket(Base):
     """Atomic sliding-window counter table for serverless-safe rate limiting."""

@@ -22,12 +22,10 @@ from app.intelligence.restriction_guard import detect_hinglish, run_restriction_
 from app.main import create_app
 from app.models.catalogue import Dish
 
-
 def _run_async(coro):
     if sys.platform == "win32":
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
     return asyncio.run(coro)
-
 
 def _parse_sse(raw: str) -> list[tuple[str, dict]]:
     events: list[tuple[str, dict]] = []
@@ -45,7 +43,6 @@ def _parse_sse(raw: str) -> list[tuple[str, dict]]:
             events.append((ev_name, json.loads("".join(data_parts))))
     return events
 
-
 @pytest.fixture(autouse=True)
 def _clean_phase10(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("DB_USE_NULL_POOL", "true")
@@ -57,7 +54,6 @@ def _clean_phase10(monkeypatch: pytest.MonkeyPatch):
         for email in created_emails:
             conn.execute(text("DELETE FROM users WHERE lower(email) = lower(:e)"), {"e": email})
         conn.execute(text("DELETE FROM rate_limit_buckets WHERE subject LIKE 'testclient%' OR subject LIKE '127.%'"))
-
 
 def test_hinglish_and_voice_hesitation_unit_extraction() -> None:
     """Q2-Q4 & V3: verify Hinglish qty/negation/budget/spice/concept extraction & hesitation clarify."""
@@ -86,13 +82,11 @@ def test_hinglish_and_voice_hesitation_unit_extraction() -> None:
     g_ambig_hi = run_restriction_guard("haan... nahi chahiye", profile_allergens=())
     assert "ambiguous_voice_hesitation" in g_ambig_hi.ambiguities
 
-    # Ensure time numbers never leak into quantity
     g_time = run_restriction_guard("show masala dosa within 30 minutes", profile_allergens=())
     assert g_time.quantity is None
     assert g_time.max_eta == 30
 
     assert "masala dosa" in extract_food_phrase("do masala dosa 300 ke andar mangwao").lower()
-
 
 def test_g2_memory_derivation_revalidation_delete_and_genie_hinglish(
     _clean_phase10: list[str],
@@ -106,7 +100,6 @@ def test_g2_memory_derivation_revalidation_delete_and_genie_hinglish(
         app = create_app()
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(transport=transport, base_url="http://localhost:8000") as client:
-            # Find a guaranteed open pure-veg masala-dosa with known allergen (or dairy-free veg dish)
             async with httpx.AsyncClient(transport=transport, base_url="http://localhost:8000") as helper:
                 r_su = await helper.post(
                     "/api/signup",
@@ -123,20 +116,17 @@ def test_g2_memory_derivation_revalidation_delete_and_genie_hinglish(
                 csrf_a = r_su.json()["csrf_token"]
                 hdr_a = {"Origin": "http://localhost:8000", "X-CSRF-Token": csrf_a}
 
-                # Pick a dish with dairy allergen (e.g. paneer-butter-masala) so we can test E7 profile tightening
                 r_sr = await helper.get("/api/search?q=Paneer+Butter+Masala&open_only=true&limit=1")
                 assert r_sr.status_code == 200
                 dish = r_sr.json()["results"][0]
                 assert "dairy" in dish["allergens"]
                 dish_id = dish["id"]
 
-                # E9 Cold start (<3 orders -> 0 memories)
                 r_mem0 = await helper.get("/api/memory")
                 assert r_mem0.status_code == 200
                 assert r_mem0.json()["memories"] == []
                 assert r_mem0.json()["total_completed_orders"] == 0
 
-                # Place 2 identical orders (<3 threshold still yields 0 memories)
                 for i in range(2):
                     assert (await helper.post("/api/cart/items", json={"dish_id": dish_id, "quantity": 1, "mode": "set"}, headers=hdr_a)).status_code == 200
                     prev = (await helper.post("/api/cart/preview", json={}, headers=hdr_a)).json()
@@ -147,7 +137,6 @@ def test_g2_memory_derivation_revalidation_delete_and_genie_hinglish(
                 assert r_mem2.json()["total_completed_orders"] == 2
                 assert r_mem2.json()["memories"] == []
 
-                # Genie reports honest <3 threshold when asked for usual
                 r_chat_cold = await helper.post(
                     "/api/chat",
                     json={"message_id": f"u-{uuid.uuid4().hex[:8]}", "text": "order my usual", "input_mode": "text"},
@@ -156,7 +145,6 @@ def test_g2_memory_derivation_revalidation_delete_and_genie_hinglish(
                 evs_cold = _parse_sse(r_chat_cold.text)
                 assert any("at least 3 similar orders" in d.get("delta", "") for e, d in evs_cold if e == "text_delta")
 
-                # Place 3rd identical order -> derives Usual memory
                 assert (await helper.post("/api/cart/items", json={"dish_id": dish_id, "quantity": 1, "mode": "set"}, headers=hdr_a)).status_code == 200
                 prev3 = (await helper.post("/api/cart/preview", json={}, headers=hdr_a)).json()
                 ord3 = await helper.post("/api/orders", json={"confirmation_id": prev3["confirmation_id"], "acknowledge": prev3["requires_ack"], "idempotency_key": f"p10-ord-3-{uuid.uuid4().hex[:6]}"}, headers=hdr_a)
@@ -171,7 +159,6 @@ def test_g2_memory_derivation_revalidation_delete_and_genie_hinglish(
                 assert len(mem["source_order_ids"]) == 3
                 assert mem["eligible_all"] is True
 
-                # E7 Conflict: tighten profile with dairy allergen -> usual must NOT bypass or load
                 assert (await helper.patch("/api/me", json={"allergens": ["peanut", "dairy"]}, headers=hdr_a)).status_code == 200
                 r_mem_blocked = await helper.get("/api/memory")
                 assert r_mem_blocked.json()["memories"][0]["eligible_all"] is False
@@ -179,7 +166,6 @@ def test_g2_memory_derivation_revalidation_delete_and_genie_hinglish(
                 assert r_load_blocked.status_code == 422
                 assert r_load_blocked.json()["error"]["code"] == "POLICY_BLOCKED"
 
-                # Restore profile allergens and verify Genie Hinglish + G1 trace correlation
                 assert (await helper.patch("/api/me", json={"allergens": ["peanut"]}, headers=hdr_a)).status_code == 200
                 r_hi = await helper.post(
                     "/api/chat",
@@ -195,7 +181,6 @@ def test_g2_memory_derivation_revalidation_delete_and_genie_hinglish(
                 deltas = "".join(d.get("delta", "") for e, d in evs_hi if e == "text_delta")
                 assert "safe options mile hain" in deltas
 
-                # Voice hesitation V3 triggers clarify cleanly without cart changes
                 r_v3 = await helper.post(
                     "/api/chat",
                     json={"message_id": f"v3-{uuid.uuid4().hex[:8]}", "text": "yeah... no masala dosa", "input_mode": "voice"},
@@ -204,7 +189,6 @@ def test_g2_memory_derivation_revalidation_delete_and_genie_hinglish(
                 evs_v3 = _parse_sse(r_v3.text)
                 assert any(e == "clarify" for e, _ in evs_v3)
 
-                # Cross-user ownership on /api/memory/{id} -> 404
                 r_su_b = await client.post(
                     "/api/signup",
                     json={"email": email_b, "password": "StrongPass!2026", "diet": "veg", "allergens": [], "city": "Bengaluru", "budget": 500},
@@ -213,17 +197,14 @@ def test_g2_memory_derivation_revalidation_delete_and_genie_hinglish(
                 r_cross = await client.delete(f"/api/memory/{mem['id']}", headers=hdr_b)
                 assert r_cross.status_code == 404
 
-                # E8 Delete single memory -> stays suppressed on subsequent GET /api/memory
                 r_del = await helper.delete(f"/api/memory/{mem['id']}", headers=hdr_a)
                 assert r_del.status_code == 200
                 r_after_del = await helper.get("/api/memory")
                 assert r_after_del.json()["memories"] == []
 
-                # Clear all memory resets cleanly
                 assert (await helper.delete("/api/memory", headers=hdr_a)).status_code == 200
 
     _run_async(scenario())
-
 
 def test_g3_live_order_sse_catchup_and_isolation(_clean_phase10: list[str]) -> None:
     """G3 (R3, R4, SIM1, UE11): SSE order stream emits retry/state, catches up overdue events, isolates users."""
@@ -255,7 +236,6 @@ def test_g3_live_order_sse_catchup_and_isolation(_clean_phase10: list[str]) -> N
             assert ord_res.status_code == 201
             order_id = ord_res.json()["order_id"]
 
-            # Fast-forward due_accepted_at & due_preparing_at in DB to verify catch-up over SSE
             past = datetime.now(timezone.utc) - timedelta(seconds=30)
             with get_sync_engine().begin() as conn:
                 conn.execute(
@@ -271,7 +251,6 @@ def test_g3_live_order_sse_catchup_and_isolation(_clean_phase10: list[str]) -> N
             assert state_ev["order"]["status"] == "PREPARING"
             assert state_ev["order"]["simulated"] is True
 
-            # Cross-user SSE access is blocked with 404
             rb = await cb.post(
                 "/api/signup",
                 json={"email": email_b, "password": "StrongPass!2026", "diet": "veg", "allergens": [], "city": "Bengaluru", "budget": 500},

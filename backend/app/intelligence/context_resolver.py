@@ -9,7 +9,6 @@ from app.intelligence.restriction_guard import GuardResult
 
 _DIET_RANK = {"nonveg": 0, "eggetarian": 1, "veg": 2, "jain": 3}
 
-
 @dataclass(frozen=True)
 class EffectiveConstraints:
     """Authoritative merged constraints passed to search/policy (never weakened by LLM)."""
@@ -32,13 +31,11 @@ class EffectiveConstraints:
     warnings: tuple[str, ...] = field(default_factory=tuple)
     unsupported_ingredients: tuple[str, ...] = field(default_factory=tuple)
 
-
 def _stricter_diet(*candidates: str | None) -> str:
     valid = [c for c in candidates if c in _DIET_RANK]
     if not valid:
         return "veg"
     return max(valid, key=lambda d: _DIET_RANK[d])
-
 
 def merge_context(
     *,
@@ -50,7 +47,6 @@ def merge_context(
     intent: QueryIntent,
 ) -> EffectiveConstraints:
     """Combine server profile, order exclusions, Guard A, and QueryIntent deterministically."""
-    # Profile diet and allergens are strictly monotonic (never loosened in chat).
     eff_diet = _stricter_diet(profile_diet, order_diet, guard.diet, intent.diet)
 
     prof_alg = tuple(sorted(set(profile_allergens)))

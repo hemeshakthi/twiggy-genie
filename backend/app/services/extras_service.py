@@ -36,15 +36,8 @@ from app.services.cart_service import update_cart_item, view_cart
 from app.services.eta import calculate_eta_minutes
 from app.services.policy import blocked_reasons, parse_open_hours_ist
 
-
 def _eta_basis(profile: Profile) -> str:
     return "saved address" if profile.default_address_id else "city-centre estimate"
-
-
-# ---------------------------------------------------------------------------
-# Favourites
-# ---------------------------------------------------------------------------
-
 
 async def list_favourites(
     db: AsyncSession,
@@ -92,7 +85,7 @@ async def list_favourites(
                 ).where(Restaurant.id.in_(rest_ids_unique))
             )
         ).all():
-            rests_map[r.id] = r  # RowMapping / Row with safe columns only (zero description)
+            rests_map[r.id] = r
 
     concept_ids = list({d.concept_id for d in dishes_map.values()})
     ont_map: dict[str, FoodOntology] = {}
@@ -200,7 +193,6 @@ async def list_favourites(
 
     return FavouritesListOut(dishes=fav_dishes, restaurants=fav_restaurants)
 
-
 async def add_favourite(
     db: AsyncSession,
     user: User,
@@ -235,7 +227,6 @@ async def add_favourite(
     await db.commit()
     return await list_favourites(db, user, profile, settings)
 
-
 async def remove_favourite(
     db: AsyncSession,
     user: User,
@@ -254,17 +245,10 @@ async def remove_favourite(
     await db.commit()
     return {"ok": True}
 
-
 async def clear_favourites(db: AsyncSession, user: User) -> dict[str, bool]:
     await db.execute(delete(UserFavourite).where(UserFavourite.user_id == user.id))
     await db.commit()
     return {"ok": True}
-
-
-# ---------------------------------------------------------------------------
-# Recent Searches
-# ---------------------------------------------------------------------------
-
 
 async def record_recent_search(
     db: AsyncSession,
@@ -296,7 +280,6 @@ async def record_recent_search(
     )
     await db.commit()
 
-
 async def list_recent_searches(db: AsyncSession, user: User, *, limit: int = 10) -> list[RecentSearchOut]:
     rows = (
         (
@@ -315,7 +298,6 @@ async def list_recent_searches(db: AsyncSession, user: User, *, limit: int = 10)
         for r in rows
     ]
 
-
 async def delete_recent_search(db: AsyncSession, user: User, search_id: uuid.UUID) -> dict[str, bool]:
     res = await db.execute(
         delete(RecentSearch).where(RecentSearch.id == search_id, RecentSearch.user_id == user.id)
@@ -325,17 +307,10 @@ async def delete_recent_search(db: AsyncSession, user: User, search_id: uuid.UUI
     await db.commit()
     return {"ok": True}
 
-
 async def clear_recent_searches(db: AsyncSession, user: User) -> dict[str, bool]:
     await db.execute(delete(RecentSearch).where(RecentSearch.user_id == user.id))
     await db.commit()
     return {"ok": True}
-
-
-# ---------------------------------------------------------------------------
-# Saved Meal Combinations (actual dish IDs, strictly revalidated)
-# ---------------------------------------------------------------------------
-
 
 async def list_saved_meals(
     db: AsyncSession,
@@ -471,7 +446,6 @@ async def list_saved_meals(
         )
     return out
 
-
 async def create_saved_meal(
     db: AsyncSession,
     user: User,
@@ -533,7 +507,6 @@ async def create_saved_meal(
     meals = await list_saved_meals(db, user, profile)
     return next(m for m in meals if m.id == meal.id)
 
-
 async def delete_saved_meal(db: AsyncSession, user: User, meal_id: uuid.UUID) -> dict[str, bool]:
     res = await db.execute(
         delete(SavedMeal).where(SavedMeal.id == meal_id, SavedMeal.user_id == user.id)
@@ -542,7 +515,6 @@ async def delete_saved_meal(db: AsyncSession, user: User, meal_id: uuid.UUID) ->
         raise AppError(404, "SAVED_MEAL_NOT_FOUND", "Saved meal not found.")
     await db.commit()
     return {"ok": True}
-
 
 async def load_saved_meal_into_cart(
     db: AsyncSession,
@@ -602,12 +574,6 @@ async def load_saved_meal_into_cart(
 
     cart = await view_cart(db, user, profile, settings)
     return LoadSavedMealResponse(cart=cart, skipped_items=skipped, warnings=warnings)
-
-
-# ---------------------------------------------------------------------------
-# In-App Activity Notices (derived strictly from persisted events)
-# ---------------------------------------------------------------------------
-
 
 async def list_notices(
     db: AsyncSession,
@@ -716,7 +682,6 @@ async def list_notices(
     notices.sort(key=lambda n: n.occurred_at, reverse=True)
     unread = sum(1 for n in notices if not n.dismissed)
     return NoticesListOut(notices=notices, unread_count=unread)
-
 
 async def dismiss_notice(db: AsyncSession, user: User, notice_key: str) -> dict[str, bool]:
     if not notice_key or len(notice_key) > 128:

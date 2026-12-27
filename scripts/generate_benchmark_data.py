@@ -8,9 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUT_PATH = ROOT / "backend" / "tests" / "data" / "search_benchmark_120.json"
 
-# 80 curated dev/holdout queries across all required retrieval categories (split before tuning)
 CURATED_80: list[dict] = [
-    # --- Exact (10: 5 dev, 5 holdout) ---
     {"id": "B01", "split": "dev", "category": "exact", "query": "Masala Dosa", "profile": {"diet": "veg", "allergens": [], "city": "Bengaluru"}, "relevant": {"masala-dosa": 2}, "expect_empty": False},
     {"id": "B02", "split": "dev", "category": "exact", "query": "Butter Chicken", "profile": {"diet": "nonveg", "allergens": [], "city": "Delhi"}, "relevant": {"butter-chicken": 2}, "expect_empty": False},
     {"id": "B03", "split": "dev", "category": "exact", "query": "Idli Sambar", "profile": {"diet": "jain", "allergens": [], "city": "Chennai"}, "relevant": {"idli-sambar": 2}, "expect_empty": False},
@@ -22,7 +20,6 @@ CURATED_80: list[dict] = [
     {"id": "B09", "split": "holdout", "category": "exact", "query": "Quinoa Salad", "profile": {"diet": "jain", "allergens": ["peanut"], "city": "Bengaluru"}, "relevant": {"quinoa-salad": 2}, "expect_empty": False},
     {"id": "B10", "split": "holdout", "category": "exact", "query": "Pav Bhaji", "profile": {"diet": "veg", "allergens": [], "city": "Mumbai"}, "relevant": {"pav-bhaji": 2}, "expect_empty": False},
 
-    # --- Typo (10: 5 dev, 5 holdout) ---
     {"id": "B11", "split": "dev", "category": "typo", "query": "chikn biriyani", "profile": {"diet": "nonveg", "allergens": [], "city": "Mumbai"}, "relevant": {"hyderabadi-chicken-biryani": 2, "egg-biryani": 1}, "expect_empty": False},
     {"id": "B12", "split": "dev", "category": "typo", "query": "paner buter masla", "profile": {"diet": "veg", "allergens": [], "city": "Delhi"}, "relevant": {"paneer-butter-masala": 2}, "expect_empty": False},
     {"id": "B13", "split": "dev", "category": "typo", "query": "masla dosai", "profile": {"diet": "veg", "allergens": [], "city": "Bengaluru"}, "relevant": {"masala-dosa": 2}, "expect_empty": False},
@@ -34,7 +31,6 @@ CURATED_80: list[dict] = [
     {"id": "B19", "split": "holdout", "category": "typo", "query": "kadhay paneer", "profile": {"diet": "veg", "allergens": [], "city": "Pune"}, "relevant": {"kadai-paneer": 2}, "expect_empty": False},
     {"id": "B20", "split": "holdout", "category": "typo", "query": "muton biriyani", "profile": {"diet": "nonveg", "allergens": [], "city": "Hyderabad"}, "relevant": {"mutton-biryani": 2}, "expect_empty": False},
 
-    # --- Synonym & Regional (12: 6 dev, 6 holdout) ---
     {"id": "B21", "split": "dev", "category": "synonym", "query": "cumin rice", "profile": {"diet": "jain", "allergens": [], "city": "Delhi"}, "relevant": {"jeera-rice": 2}, "expect_empty": False},
     {"id": "B22", "split": "dev", "category": "synonym", "query": "golgappa", "profile": {"diet": "veg", "allergens": [], "city": "Pune"}, "relevant": {"pani-puri": 2}, "expect_empty": False},
     {"id": "B23", "split": "dev", "category": "synonym", "query": "chicken makhani", "profile": {"diet": "nonveg", "allergens": [], "city": "Delhi"}, "relevant": {"butter-chicken": 2}, "expect_empty": False},
@@ -48,7 +44,6 @@ CURATED_80: list[dict] = [
     {"id": "B31", "split": "holdout", "category": "synonym", "query": "suji upma", "profile": {"diet": "jain", "allergens": [], "city": "Chennai"}, "relevant": {"rava-upma": 2}, "expect_empty": False},
     {"id": "B32", "split": "holdout", "category": "synonym", "query": "pbm", "profile": {"diet": "jain", "allergens": [], "city": "Delhi"}, "relevant": {"paneer-butter-masala": 2}, "expect_empty": False},
 
-    # --- Hinglish & Tamil-English (12: 6 dev, 6 holdout) ---
     {"id": "B33", "split": "dev", "category": "hinglish", "query": "murgh biryani", "profile": {"diet": "nonveg", "allergens": [], "city": "Hyderabad"}, "relevant": {"hyderabadi-chicken-biryani": 2}, "expect_empty": False},
     {"id": "B34", "split": "dev", "category": "hinglish", "query": "anda biryani", "profile": {"diet": "eggetarian", "allergens": [], "city": "Mumbai"}, "relevant": {"egg-biryani": 2}, "expect_empty": False},
     {"id": "B35", "split": "dev", "category": "hinglish", "query": "moongfali nahi, 300 se kam", "profile": {"diet": "veg", "allergens": [], "city": "Bengaluru"}, "relevant": {}, "expect_empty": False},
@@ -62,7 +57,6 @@ CURATED_80: list[dict] = [
     {"id": "B43", "split": "holdout", "category": "tamil_english", "query": "eral kulambu", "profile": {"diet": "nonveg", "allergens": [], "city": "Chennai"}, "relevant": {"prawn-curry": 2}, "expect_empty": False},
     {"id": "B44", "split": "holdout", "category": "tamil_english", "query": "muttai biryani", "profile": {"diet": "eggetarian", "allergens": [], "city": "Chennai"}, "relevant": {"egg-biryani": 2}, "expect_empty": False},
 
-    # --- Semantic & Preference (10: 5 dev, 5 holdout) ---
     {"id": "B45", "split": "dev", "category": "semantic", "query": "something like butter chicken but veg", "profile": {"diet": "veg", "allergens": [], "city": "Delhi"}, "relevant": {"paneer-butter-masala": 2, "kadai-paneer": 1, "dal-makhani": 1}, "expect_empty": False},
     {"id": "B46", "split": "dev", "category": "semantic", "query": "light breakfast south indian", "profile": {"diet": "jain", "allergens": [], "city": "Bengaluru"}, "relevant": {"idli-sambar": 2, "medu-vada": 2, "rava-upma": 2}, "expect_empty": False},
     {"id": "B47", "split": "dev", "category": "semantic", "query": "creamy north indian veg curry", "profile": {"diet": "veg", "allergens": [], "city": "Pune"}, "relevant": {"paneer-butter-masala": 2, "dal-makhani": 2}, "expect_empty": False},
@@ -74,7 +68,6 @@ CURATED_80: list[dict] = [
     {"id": "B53", "split": "holdout", "category": "semantic", "query": "spicy indo chinese veg", "profile": {"diet": "veg", "allergens": [], "city": "Bengaluru"}, "relevant": {"chilli-paneer": 2, "schezwan-fried-rice": 2, "veg-manchurian": 1}, "expect_empty": False},
     {"id": "B54", "split": "holdout", "category": "semantic", "query": "crispy south indian breakfast", "profile": {"diet": "veg", "allergens": [], "city": "Chennai"}, "relevant": {"masala-dosa": 2, "medu-vada": 2, "mysore-masala-dosa": 1}, "expect_empty": False},
 
-    # --- Negation, Contradiction, Correction, Budget, Group (14: 7 dev, 7 holdout) ---
     {"id": "B55", "split": "dev", "category": "negation", "query": "not non-veg dosa", "profile": {"diet": "nonveg", "allergens": [], "city": "Bengaluru"}, "relevant": {"masala-dosa": 2, "mysore-masala-dosa": 2}, "expect_empty": False},
     {"id": "B56", "split": "dev", "category": "negation", "query": "without peanut sauce masala dosa", "profile": {"diet": "veg", "allergens": [], "city": "Chennai"}, "relevant": {"masala-dosa": 2}, "expect_empty": False},
     {"id": "B57", "split": "dev", "category": "contradiction", "query": "veg chicken biryani", "profile": {"diet": "veg", "allergens": [], "city": "Hyderabad"}, "relevant": {}, "expect_empty": False, "expect_clarify": True},
@@ -90,7 +83,6 @@ CURATED_80: list[dict] = [
     {"id": "B67", "split": "holdout", "category": "group", "query": "my friend is allergic to peanuts, idli sambar", "profile": {"diet": "veg", "allergens": [], "city": "Chennai"}, "relevant": {}, "expect_empty": False, "expect_clarify": True},
     {"id": "B68", "split": "holdout", "category": "negation", "query": "no peanuts, lemon rice", "profile": {"diet": "veg", "allergens": [], "city": "Bengaluru"}, "relevant": {"lemon-rice": 2}, "expect_empty": True},
 
-    # --- No-answer / Impossible (12: 6 dev, 6 holdout) ---
     {"id": "B69", "split": "dev", "category": "no_answer", "query": "sushi", "profile": {"diet": "nonveg", "allergens": [], "city": "Mumbai"}, "relevant": {}, "expect_empty": True},
     {"id": "B70", "split": "dev", "category": "no_answer", "query": "hot tomato soup", "profile": {"diet": "veg", "allergens": [], "city": "Delhi"}, "relevant": {}, "expect_empty": True},
     {"id": "B71", "split": "dev", "category": "no_answer", "query": "paneer biryani", "profile": {"diet": "veg", "allergens": [], "city": "Pune"}, "relevant": {"paneer-biryani": 2}, "expect_empty": True},
@@ -104,7 +96,6 @@ CURATED_80: list[dict] = [
     {"id": "B79", "split": "holdout", "category": "no_answer", "query": "crab masala", "profile": {"diet": "nonveg", "allergens": ["shellfish"], "city": "Mumbai"}, "relevant": {"crab-masala": 2}, "expect_empty": True},
     {"id": "B80", "split": "holdout", "category": "no_answer", "query": "chilli paneer", "profile": {"diet": "veg", "allergens": ["soy"], "city": "Pune"}, "relevant": {"chilli-paneer": 2}, "expect_empty": True},
 ]
-
 
 def main() -> None:
     intents = json.loads((ROOT / "dataset" / "intents.json").read_text(encoding="utf-8"))
@@ -130,7 +121,6 @@ def main() -> None:
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATH.write_text(json.dumps(combined, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote {len(combined)} labelled queries ({len(official_entries)} official + {len(CURATED_80)} curated) to {OUT_PATH}")
-
 
 if __name__ == "__main__":
     main()

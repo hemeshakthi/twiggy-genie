@@ -220,7 +220,7 @@ export function CheckoutPage() {
 
       {preview && (
         <div className="space-y-4">
-          {/* Restaurant & delivery address */}
+
           <section className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-2xl border border-[#D7DDD9] bg-white p-4">
               <p className="text-xs font-bold uppercase tracking-wider text-[#56635C]">
@@ -247,7 +247,6 @@ export function CheckoutPage() {
             </div>
           </section>
 
-          {/* Items snapshot */}
           <section className="rounded-2xl border border-[#D7DDD9] bg-white p-5">
             <h2 className="text-sm font-bold text-[#17211C]">Itemized Snapshot</h2>
             <ul className="mt-3 divide-y divide-[#F1EFE8] text-sm">
@@ -275,7 +274,6 @@ export function CheckoutPage() {
             </div>
           </section>
 
-          {/* Diet & mandatory cross-contact warning */}
           <section className="rounded-2xl border border-[#F2B441] bg-[#FFFDF7] p-4 space-y-2 text-xs">
             <p className="font-bold text-[#17211C]">
               Active Guardrails: Diet <code>{preview.diet_allergen_summary.effective_diet}</code>{" "}
@@ -301,7 +299,6 @@ export function CheckoutPage() {
             </p>
           </section>
 
-          {/* Acknowledgements if required */}
           {preview.requires_ack.length > 0 && (
             <section className="rounded-2xl border border-[#A8322A]/40 bg-[#FDF1F0] p-4 space-y-2">
               <p className="text-sm font-bold text-[#A8322A]">
@@ -339,7 +336,6 @@ export function CheckoutPage() {
             </section>
           )}
 
-          {/* Action bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D7DDD9] bg-white p-4">
             <Link
               to="/cart"

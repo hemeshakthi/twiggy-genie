@@ -36,7 +36,6 @@ from app.services.pricing import (
     compute_snapshot_hash,
 )
 
-
 async def preview_order(
     db: AsyncSession,
     user: User,
@@ -136,7 +135,6 @@ async def preview_order(
 
     subtotal, total, _ = compute_cart_totals([(it.unit_price, it.quantity) for it in items_out])
 
-    # Explicit request max_total is a hard ceiling (B1)
     if req.max_total is not None and total > req.max_total:
         raise AppError(
             422,

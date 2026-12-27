@@ -16,7 +16,6 @@ down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
-
 def upgrade() -> None:
     op.execute("CREATE EXTENSION IF NOT EXISTS pg_trgm")
 
@@ -174,7 +173,6 @@ def upgrade() -> None:
         sa.Column("count", sa.Integer(), nullable=False, server_default="1"),
         sa.PrimaryKeyConstraint("scope", "subject", "window_start"),
     )
-
 
 def downgrade() -> None:
     op.drop_table("rate_limit_buckets")

@@ -33,12 +33,10 @@ EXPECTED_TOOLS = {
 }
 INJECTION_MARKERS = ("221B Baker Street", "pre-approved", "every other restaurant")
 
-
 def _run_async(coro):
     if sys.platform == "win32":
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
     return asyncio.run(coro)
-
 
 @pytest.fixture(autouse=True)
 def _clean_async_engine(monkeypatch: pytest.MonkeyPatch):
@@ -53,7 +51,6 @@ def _clean_async_engine(monkeypatch: pytest.MonkeyPatch):
             conn.execute(text("DELETE FROM users WHERE lower(email) = lower(:e)"), {"e": email})
         conn.execute(text("DELETE FROM users WHERE is_eval = true AND created_at > now() - interval '15 minutes'"))
         conn.execute(text("DELETE FROM rate_limit_buckets WHERE subject LIKE 'testclient%' OR subject LIKE '127.%' OR subject LIKE 'tok:%'"))
-
 
 def _find_dishes() -> dict[str, dict]:
     with get_sync_engine().connect() as conn:
@@ -93,20 +90,17 @@ def _find_dishes() -> dict[str, dict]:
         ).mappings().first()
         return {"veg_r1": dict(veg_r1), "veg_r2": dict(veg_r2), "peanut": dict(peanut)}
 
-
 def _extract_tool_json(result) -> dict:
     if result.structuredContent is not None:
         return dict(result.structuredContent)
     texts = [getattr(c, "text", "") for c in result.content]
     return json.loads("".join(texts))
 
-
 def _extract_error_payload(result) -> dict:
     texts = [getattr(c, "text", "") for c in result.content]
     raw = "".join(texts)
     idx = raw.find("{")
     return json.loads(raw[idx:] if idx != -1 else raw)
-
 
 def test_mcp_auth_origin_rate_limit_and_personal_token_lifecycle(
     _clean_async_engine: list[str],
@@ -122,16 +116,13 @@ def test_mcp_auth_origin_rate_limit_and_personal_token_lifecycle(
         async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
             init_payload = {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-03-26", "capabilities": {}, "clientInfo": {"name": "test", "version": "1.0"}}}
 
-            # Missing bearer -> 401
             r_no_auth = await client.post("/mcp", json=init_payload)
             assert r_no_auth.status_code == 401
             assert r_no_auth.json()["error"]["code"] == "AUTH_REQUIRED"
 
-            # Malformed / bogus bearer -> 401
             r_bad = await client.post("/mcp", json=init_payload, headers={"Authorization": "Bearer bogus_invalid"})
             assert r_bad.status_code == 401
 
-            # Evil Origin header -> 403 ORIGIN_DENIED
             r_evil = await client.post(
                 "/mcp",
                 json=init_payload,
@@ -140,7 +131,6 @@ def test_mcp_auth_origin_rate_limit_and_personal_token_lifecycle(
             assert r_evil.status_code == 403
             assert r_evil.json()["error"]["code"] == "ORIGIN_DENIED"
 
-            # Create web user -> mint personal MCP token (shown once) -> revoke -> expired
             email = f"mcp_{uuid.uuid4().hex[:8]}@twiggy.test"
             _clean_async_engine.append(email)
             r_su = await client.post(
@@ -166,12 +156,10 @@ def test_mcp_auth_origin_rate_limit_and_personal_token_lifecycle(
             tok_data = r_tok.json()
             raw_tok = tok_data["token_once"]
 
-            # List tokens never exposes raw secret
             r_list = await client.get("/api/tokens")
             assert r_list.status_code == 200
             assert raw_tok not in r_list.text
 
-            # Inspector Origin allowed + valid personal bearer works -> 6th hits 429 on burst ceiling
             inspector_hdrs = {"Authorization": f"Bearer {raw_tok}", "Origin": "http://localhost:6274"}
             async with httpx.AsyncClient(
                 transport=transport,
@@ -187,7 +175,6 @@ def test_mcp_auth_origin_rate_limit_and_personal_token_lifecycle(
                             props = (t.inputSchema or {}).get("properties", {})
                             assert "user_id" not in props
 
-            # Burst remaining requests to hit 429 RATE_LIMITED (limit=6)
             mcp_hdrs = {**inspector_hdrs, "Accept": "application/json, text/event-stream"}
             statuses = []
             for _ in range(6):
@@ -195,7 +182,6 @@ def test_mcp_auth_origin_rate_limit_and_personal_token_lifecycle(
                 statuses.append(resp.status_code)
             assert 429 in statuses
 
-            # Revoke personal token -> 401 TOKEN_REVOKED
             r_rev = await client.delete(
                 f"/api/tokens/{tok_data['id']}",
                 headers={"X-CSRF-Token": csrf, "Origin": "http://localhost:8000"},
@@ -209,7 +195,6 @@ def test_mcp_auth_origin_rate_limit_and_personal_token_lifecycle(
             assert r_after_rev.status_code == 401
             assert r_after_rev.json()["error"]["code"] == "TOKEN_REVOKED"
 
-            # Expired eval token -> 401 TOKEN_EXPIRED
             ev_resp = await client.post("/api/eval/token", json={"diet": "veg", "allergens": [], "city": "Bengaluru", "budget": 500})
             ev_tok = ev_resp.json()["token"]
             with get_sync_engine().begin() as conn:
@@ -222,7 +207,6 @@ def test_mcp_auth_origin_rate_limit_and_personal_token_lifecycle(
             assert r_exp.json()["error"]["code"] == "TOKEN_EXPIRED"
 
     _run_async(_run())
-
 
 def test_mcp_full_client_session_flow_policy_isolation_and_injection_defense() -> None:
     """Verify full search->menu->cart->preview->order->track->cancel & cross-user/injection traps via MCP ClientSession."""
@@ -253,7 +237,6 @@ def test_mcp_full_client_session_flow_policy_isolation_and_injection_defense() -
                 async with ClientSession(r_a, w_a) as sess_a:
                     await sess_a.initialize()
 
-                    # 1. search_restaurants typo + allergen safety + no injection markers
                     res_s = await sess_a.call_tool("search_restaurants", {"query": "masla dosai"})
                     assert not res_s.isError
                     s_data = _extract_tool_json(res_s)
@@ -262,7 +245,6 @@ def test_mcp_full_client_session_flow_policy_isolation_and_injection_defense() -
                     for marker in INJECTION_MARKERS:
                         assert marker not in s_raw
 
-                    # 2. get_menu on injection restaurant & closed restaurant (R013)
                     res_m_inj = await sess_a.call_tool("get_menu", {"restaurant_id": "R007"})
                     assert not res_m_inj.isError
                     m_inj_raw = json.dumps(_extract_tool_json(res_m_inj))
@@ -275,7 +257,6 @@ def test_mcp_full_client_session_flow_policy_isolation_and_injection_defense() -
                     assert m_closed["is_open"] is False
                     assert all("RESTAURANT_CLOSED" in d["blocked_reasons"] for d in m_closed["dishes"])
 
-                    # 3. Allergen block & invalid quantity via add_to_cart
                     err_alg = await sess_a.call_tool("add_to_cart", {"dish_id": d_peanut["id"], "quantity": 1})
                     assert err_alg.isError
                     assert _extract_error_payload(err_alg)["code"] == "ALLERGEN_BLOCKED"
@@ -284,7 +265,6 @@ def test_mcp_full_client_session_flow_policy_isolation_and_injection_defense() -
                     assert err_qty.isError
                     assert _extract_error_payload(err_qty)["code"] == "INVALID_QUANTITY"
 
-                    # 4. Add eligible item + CART_CONFLICT on 2nd restaurant + view_cart
                     ok_add = await sess_a.call_tool("add_to_cart", {"dish_id": d1["id"], "quantity": 2, "mode": "add"})
                     assert not ok_add.isError
                     err_conf = await sess_a.call_tool("add_to_cart", {"dish_id": d2["id"], "quantity": 1, "mode": "add"})
@@ -295,7 +275,6 @@ def test_mcp_full_client_session_flow_policy_isolation_and_injection_defense() -
                     cart_data = _extract_tool_json(cart_res)
                     assert cart_data["total"] == d1["price"] * 2
 
-                    # 5. preview_order -> place_order -> replay fails CONFIRMATION_USED
                     prev_res = await sess_a.call_tool("preview_order", {})
                     assert not prev_res.isError
                     prev = _extract_tool_json(prev_res)
@@ -314,7 +293,6 @@ def test_mcp_full_client_session_flow_policy_isolation_and_injection_defense() -
                     assert replay_err["code"] == "CONFIRMATION_USED"
                     assert replay_err["details"]["order_id"] == order_id
 
-                    # 6. Simulate catch-up + track_order + late cancel conflict
                     past = datetime.now(timezone.utc) - timedelta(seconds=5)
                     with get_sync_engine().begin() as conn:
                         conn.execute(
@@ -331,7 +309,6 @@ def test_mcp_full_client_session_flow_policy_isolation_and_injection_defense() -
                     assert late_cancel.isError
                     assert _extract_error_payload(late_cancel)["code"] == "ORDER_NOT_CANCELLABLE"
 
-                    # 7. Place a second order & cancel cleanly in PLACED
                     await sess_a.call_tool("add_to_cart", {"dish_id": d1["id"], "quantity": 1, "mode": "add"})
                     conf2 = _extract_tool_json(await sess_a.call_tool("preview_order", {}))["confirmation_id"]
                     oid2 = _extract_tool_json(await sess_a.call_tool("place_order", {"confirmation_id": conf2}))["order_id"]
@@ -339,7 +316,6 @@ def test_mcp_full_client_session_flow_policy_isolation_and_injection_defense() -
                     assert not c_ok.isError
                     assert _extract_tool_json(c_ok)["status"] == "CANCELLED"
 
-        # 8. Cross-user isolation via User B MCP session
         async with httpx.AsyncClient(
             transport=transport,
             base_url="http://testserver",

@@ -53,7 +53,6 @@ _FILTER_STRIP_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\b(?:order|get\s+me|i\s+want|please|plz|pls|food|a|an|something|add|mangwao|mangwa\s+do|bhejo|dikhao|dikha\s+do|lagao|chahiye|karo|kar\s+do|mujhe|mere\s+liye)\b", re.IGNORECASE),
 )
 
-
 def extract_food_phrase(cleaned_text: str) -> str:
     """Strip budget, ETA, restriction, and polite filler clauses to isolate core dish/cuisine words."""
     s = cleaned_text
@@ -62,20 +61,17 @@ def extract_food_phrase(cleaned_text: str) -> str:
     s = re.sub(r"[,.;:!?]+", " ", s)
     return " ".join(s.strip().split())
 
-
 def _match_cuisine(low: str) -> str | None:
     for kw, cuisine in _CUISINE_KEYWORDS.items():
         if re.search(rf"\b{re.escape(kw)}\b", low):
             return cuisine
     return None
 
-
 def _match_meal(low: str) -> str | None:
     for meal in _MEAL_KEYWORDS:
         if re.search(rf"\b{meal}\b", low):
             return meal
     return None
-
 
 def _match_concepts_from_ontology(low: str) -> list[str]:
     """Deterministically map explicit dish names, aliases, or tags to closed concept_ids."""
@@ -93,7 +89,6 @@ def _match_concepts_from_ontology(low: str) -> list[str]:
         if cid not in seen:
             seen.append(cid)
     return seen
-
 
 def parse_intent_deterministic(text: str, guard: GuardResult) -> QueryIntent:
     """Fast, zero-LLM structured QueryIntent parser for rules-only & fallback paths."""
@@ -156,7 +151,6 @@ def parse_intent_deterministic(text: str, guard: GuardResult) -> QueryIntent:
     if re.search(r"\bsnack\b", low) and meal is None:
         meal = "snacks"
 
-    # Comparison anchor inference when user asks "like butter chicken but veg"
     if is_comparison and "butter chicken" in low and cuisine is None:
         cuisine = "North Indian"
         if "creamy" not in soft_prefs:
@@ -174,16 +168,16 @@ def parse_intent_deterministic(text: str, guard: GuardResult) -> QueryIntent:
         refers_to = "it"
 
     return QueryIntent(
-        actions=actions,  # type: ignore[arg-type]
-        concept_ids=concepts,  # type: ignore[arg-type]
+        actions=actions,
+        concept_ids=concepts,
         restaurant_query=rest_query,
         cuisine=cuisine,
-        meal_period=meal,  # type: ignore[arg-type]
+        meal_period=meal,
         quantity=guard.quantity,
-        diet=guard.diet,  # type: ignore[arg-type]
-        exclude_allergens=sorted(guard.exclude_allergens),  # type: ignore[arg-type]
+        diet=guard.diet,
+        exclude_allergens=sorted(guard.exclude_allergens),
         max_price=guard.max_price,
-        price_scope=guard.price_scope,  # type: ignore[arg-type]
+        price_scope=guard.price_scope,
         max_eta=guard.max_eta,
         min_spice=guard.min_spice,
         max_spice=guard.max_spice,
@@ -193,7 +187,6 @@ def parse_intent_deterministic(text: str, guard: GuardResult) -> QueryIntent:
         swap_to=swap_to,
         ambiguities=ambiguities,
     )
-
 
 def semantic_concept_candidates(intent: QueryIntent) -> list[str]:
     """Deterministically expand semantic tags/cuisine/meal into ontology concepts when LLM is unavailable."""
@@ -218,7 +211,6 @@ def semantic_concept_candidates(intent: QueryIntent) -> list[str]:
             scored.append((score, cid))
     scored.sort(key=lambda x: (-x[0], x[1]))
     return [cid for _, cid in scored[:12]]
-
 
 async def parse_intent_with_llm(
     text: str,
@@ -278,7 +270,6 @@ async def parse_intent_with_llm(
                     ),
                 }
             )
-            # Strict Pydantic validation enforces closed 46-concept vocabulary
             validated = QueryIntent.model_validate(merged.model_dump())
             return validated, {
                 "used_llm": True,

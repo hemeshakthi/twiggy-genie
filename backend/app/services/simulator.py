@@ -23,7 +23,6 @@ SIMULATION_STAGES: tuple[tuple[str, str, str, str], ...] = (
     ("OUT_FOR_DELIVERY", "DELIVERED", "due_delivered_at", "Order delivered (simulated)."),
 )
 
-
 async def catch_up_order(
     db: AsyncSession,
     order_id: uuid.UUID,
@@ -40,7 +39,6 @@ async def catch_up_order(
 
     progressed = False
     for expected_status, next_status, due_attr, note in SIMULATION_STAGES:
-        # Refresh in-memory view against each conditional transition step
         due_at: datetime = getattr(order, due_attr)
         if order.status == expected_status and cur_now >= due_at:
             res = await db.execute(
@@ -67,12 +65,10 @@ async def catch_up_order(
                 order.status = next_status
                 progressed = True
             else:
-                # Reload if another concurrent reader/canceller transitioned the row
                 await db.refresh(order)
 
     if progressed:
         await db.commit()
-
 
 async def catch_up_user_orders(
     db: AsyncSession,

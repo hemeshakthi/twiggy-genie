@@ -18,14 +18,12 @@ from app.services.auth_service import (
 
 router = APIRouter(prefix="/api/tokens", tags=["tokens"])
 
-
 @router.get("", response_model=list[TokenListItem])
 async def get_tokens(
     ctx: AuthContext = Depends(get_auth_context),
     db: AsyncSession = Depends(get_db),
 ) -> list[TokenListItem]:
     return await list_personal_tokens(db, ctx.user.id)
-
 
 @router.post("", status_code=201, response_model=TokenCreatedResponse)
 async def mint_token(
@@ -34,7 +32,6 @@ async def mint_token(
     db: AsyncSession = Depends(get_db),
 ) -> TokenCreatedResponse:
     return await create_personal_token(db, ctx.user.id, payload)
-
 
 @router.delete("/{token_id}")
 async def revoke_token(

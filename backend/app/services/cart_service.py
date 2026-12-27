@@ -27,7 +27,6 @@ from app.services.pricing import compute_cart_totals, compute_line_total
 
 _DIET_STRICTNESS = {"nonveg": 0, "eggetarian": 1, "veg": 2, "jain": 3}
 
-
 def stricter_diet(a: str, b: str | None) -> str:
     """Return the stricter dietary tier so profile diet is never loosened."""
     if not b or b not in _DIET_STRICTNESS:
@@ -35,7 +34,6 @@ def stricter_diet(a: str, b: str | None) -> str:
     if _DIET_STRICTNESS[b] > _DIET_STRICTNESS.get(a, 0):
         return b
     return a
-
 
 def _primary_policy_error_code(reasons: Sequence[str]) -> str:
     for r in reasons:
@@ -48,7 +46,6 @@ def _primary_policy_error_code(reasons: Sequence[str]) -> str:
         if r.startswith("ALLERGEN_BLOCKED:"):
             return "ALLERGEN_BLOCKED"
     return "DIET_BLOCKED"
-
 
 async def resolve_delivery_coordinates(
     db: AsyncSession,
@@ -117,7 +114,6 @@ async def resolve_delivery_coordinates(
         basis,
     )
 
-
 async def get_or_lock_cart(db: AsyncSession, user_id: uuid.UUID) -> Cart:
     """Ensure the user's Cart row exists and lock it FOR UPDATE for serialized mutations."""
     await db.execute(
@@ -131,7 +127,6 @@ async def get_or_lock_cart(db: AsyncSession, user_id: uuid.UUID) -> Cart:
         )
     ).scalar_one()
     return cart
-
 
 async def revoke_active_confirmations(
     db: AsyncSession,
@@ -151,7 +146,6 @@ async def revoke_active_confirmations(
     )
     return (res.rowcount or 0) > 0
 
-
 async def _load_cart_rows(db: AsyncSession, cart_id: uuid.UUID):
     return (
         await db.execute(
@@ -163,7 +157,6 @@ async def _load_cart_rows(db: AsyncSession, cart_id: uuid.UUID):
             .order_by(CartItem.dish_id)
         )
     ).all()
-
 
 async def build_cart_out(
     db: AsyncSession,
@@ -286,7 +279,6 @@ async def build_cart_out(
         warnings=warnings,
     )
 
-
 async def view_cart(
     db: AsyncSession,
     user: User,
@@ -301,7 +293,6 @@ async def view_cart(
         cart = await get_or_lock_cart(db, user.id)
         await db.commit()
     return await build_cart_out(db, profile, settings, cart)
-
 
 async def update_cart_item(
     db: AsyncSession,
@@ -336,7 +327,6 @@ async def update_cart_item(
     ).scalars().all()
     existing_by_dish = {ci.dish_id: ci for ci in existing_items}
 
-    # Removing an item via mode="set", quantity=0 is allowed even if dish/restaurant turned ineligible
     if payload.mode == "set" and payload.quantity == 0:
         existing = existing_by_dish.get(dish.id)
         if existing is not None:
@@ -352,7 +342,6 @@ async def update_cart_item(
         await db.commit()
         return await build_cart_out(db, profile, settings, cart)
 
-    # Single-restaurant conflict guard (K1)
     if existing_items and cart.restaurant_id and cart.restaurant_id != dish.restaurant_id:
         if not payload.replace:
             cur_rest = (

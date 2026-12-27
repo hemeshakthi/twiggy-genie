@@ -21,7 +21,6 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
 
-
 class Conversation(Base):
     """Per-user persistent Genie state (pending preview, last displayed dishes, constraints)."""
 
@@ -50,7 +49,6 @@ class Conversation(Base):
         cascade="all, delete-orphan",
         order_by="Message.created_at",
     )
-
 
 class Message(Base):
     """Persisted Genie user/assistant turn including verified tool traces and cards."""
@@ -94,7 +92,6 @@ class Message(Base):
     )
 
     conversation: Mapped[Conversation] = relationship(back_populates="messages")
-
 
 class ChatUsageCounter(Base):
     """Daily chat turn counter per user in Asia/Kolkata for quota enforcement."""

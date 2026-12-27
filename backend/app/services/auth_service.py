@@ -28,10 +28,8 @@ from app.schemas.auth import (
 from app.services.cart_service import revoke_active_confirmations
 from app.services.eta import resolve_city_center
 
-
 def _eta_basis(profile: Profile) -> str:
     return "saved address" if profile.default_address_id else "city-centre estimate"
-
 
 def build_profile_out(user: User, profile: Profile, *, preview_revoked: bool = False) -> ProfileOut:
     """Serialize User + Profile into ProfileOut."""
@@ -39,7 +37,7 @@ def build_profile_out(user: User, profile: Profile, *, preview_revoked: bool = F
         user_id=user.id,
         email=user.email,
         is_eval=user.is_eval,
-        diet=profile.diet,  # type: ignore[arg-type]
+        diet=profile.diet,
         allergens=list(profile.allergens),
         city=profile.city,
         lat=profile.lat,
@@ -51,7 +49,6 @@ def build_profile_out(user: User, profile: Profile, *, preview_revoked: bool = F
         eta_basis=_eta_basis(profile),
         preview_revoked=preview_revoked,
     )
-
 
 async def _issue_token(
     db: AsyncSession,
@@ -74,7 +71,6 @@ async def _issue_token(
     db.add(row)
     await db.flush()
     return row, raw
-
 
 async def register_user(
     db: AsyncSession,
@@ -139,7 +135,6 @@ async def register_user(
     await db.commit()
     return build_profile_out(user, profile), raw_session
 
-
 async def authenticate_user(
     db: AsyncSession,
     payload: LoginRequest,
@@ -171,7 +166,6 @@ async def authenticate_user(
     )
     await db.commit()
     return build_profile_out(user, profile), raw_session
-
 
 async def create_eval_user_token(
     db: AsyncSession,
@@ -205,7 +199,6 @@ async def create_eval_user_token(
     await db.commit()
     return raw_token
 
-
 async def resolve_user_by_raw_token(
     db: AsyncSession,
     raw_token: str,
@@ -235,7 +228,6 @@ async def resolve_user_by_raw_token(
     await db.commit()
     return user, profile, token_row
 
-
 async def revoke_raw_token(db: AsyncSession, raw_token: str) -> None:
     """Revoke a session token immediately on logout."""
     digest = hash_token(raw_token)
@@ -245,7 +237,6 @@ async def revoke_raw_token(db: AsyncSession, raw_token: str) -> None:
         .values(revoked_at=datetime.now(timezone.utc))
     )
     await db.commit()
-
 
 async def update_user_profile(
     db: AsyncSession,
@@ -297,7 +288,6 @@ async def update_user_profile(
     await db.refresh(profile)
     return build_profile_out(user, profile, preview_revoked=revoked)
 
-
 async def list_addresses(db: AsyncSession, user_id: uuid.UUID) -> list[AddressOut]:
     rows = (
         await db.execute(
@@ -319,7 +309,6 @@ async def list_addresses(db: AsyncSession, user_id: uuid.UUID) -> list[AddressOu
         )
         for r in rows
     ]
-
 
 async def create_address(
     db: AsyncSession,
@@ -371,7 +360,6 @@ async def create_address(
         preview_revoked=revoked,
     )
 
-
 async def delete_address(
     db: AsyncSession,
     user: User,
@@ -398,7 +386,6 @@ async def delete_address(
     await db.commit()
     return revoked
 
-
 async def create_personal_token(
     db: AsyncSession,
     user_id: uuid.UUID,
@@ -419,7 +406,6 @@ async def create_personal_token(
         expires_at=row.expires_at,
         token_once=raw,
     )
-
 
 async def list_personal_tokens(db: AsyncSession, user_id: uuid.UUID) -> list[TokenListItem]:
     now = datetime.now(timezone.utc)
@@ -443,7 +429,6 @@ async def list_personal_tokens(db: AsyncSession, user_id: uuid.UUID) -> list[Tok
         )
         for r in rows
     ]
-
 
 async def revoke_personal_token(
     db: AsyncSession,

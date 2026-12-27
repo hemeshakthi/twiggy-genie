@@ -12,11 +12,9 @@ from app.services.auth_service import build_profile_out, update_user_profile
 
 router = APIRouter(prefix="/api", tags=["profile"])
 
-
 @router.get("/me", response_model=ProfileOut)
 async def read_me(ctx: AuthContext = Depends(get_auth_context)) -> ProfileOut:
     return build_profile_out(ctx.user, ctx.profile)
-
 
 @router.patch("/me", response_model=ProfileOut)
 async def patch_me(

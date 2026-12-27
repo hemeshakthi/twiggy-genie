@@ -23,13 +23,11 @@ from app.services.policy import blocked_reasons
 
 MIN_SIMILAR_ORDERS_FOR_USUAL = 3
 
-
 def _order_signature(order: Order) -> str | None:
     if not order.items:
         return None
     parts = sorted(f"{it.concept_id}:{it.quantity}" for it in order.items)
     return f"usual:{order.restaurant_id}:" + "|".join(parts)
-
 
 async def sync_user_memories(db: AsyncSession, user: User, profile: Profile) -> int:
     """Derive/refresh preference_memories solely from user's real non-cancelled orders (>=3 threshold)."""
@@ -111,7 +109,6 @@ async def sync_user_memories(db: AsyncSession, user: User, profile: Profile) -> 
     if changed:
         await db.commit()
     return len(orders)
-
 
 async def list_memories(db: AsyncSession, user: User, profile: Profile, settings: Settings) -> MemoryListOut:
     """Return user's active preference memories, revalidating each against current diet/allergen/open/price rules."""
@@ -266,7 +263,6 @@ async def list_memories(db: AsyncSession, user: User, profile: Profile, settings
         min_orders_required=MIN_SIMILAR_ORDERS_FOR_USUAL,
     )
 
-
 async def delete_memory_item(db: AsyncSession, user: User, memory_id: uuid.UUID) -> dict[str, bool]:
     """Delete a single preference memory and suppress its existing source orders from re-deriving."""
     row = (
@@ -286,14 +282,12 @@ async def delete_memory_item(db: AsyncSession, user: User, memory_id: uuid.UUID)
     await db.commit()
     return {"ok": True}
 
-
 async def clear_all_memories(db: AsyncSession, user: User, profile: Profile) -> dict[str, bool]:
     """Delete all learned memories and advance memory_cleared_at so old orders stay forgotten."""
     await db.execute(delete(PreferenceMemory).where(PreferenceMemory.user_id == user.id))
     profile.memory_cleared_at = datetime.now(timezone.utc)
     await db.commit()
     return {"ok": True}
-
 
 async def load_memory_into_cart(
     db: AsyncSession,

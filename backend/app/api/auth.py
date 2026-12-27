@@ -17,7 +17,6 @@ from app.services.auth_service import authenticate_user, register_user, revoke_r
 
 router = APIRouter(prefix="/api", tags=["auth"])
 
-
 @router.post("/signup", status_code=201, response_model=AuthSessionResponse)
 async def signup(
     payload: SignupRequest,
@@ -43,7 +42,6 @@ async def signup(
     )
     return AuthSessionResponse(user=profile_out, csrf_token=csrf_token)
 
-
 @router.post("/login", response_model=AuthSessionResponse)
 async def login(
     payload: LoginRequest,
@@ -68,7 +66,6 @@ async def login(
         settings=settings,
     )
     return AuthSessionResponse(user=profile_out, csrf_token=csrf_token)
-
 
 @router.post("/logout")
 async def logout(

@@ -32,7 +32,6 @@ _DEV_INSPECTOR_ORIGINS = frozenset(
     }
 )
 
-
 def is_allowed_mcp_origin(origin: str, settings: Settings) -> bool:
     """Enforce MCP Streamable HTTP Origin allowlist when an Origin header is sent."""
     norm = origin.strip().rstrip("/").lower()
@@ -43,7 +42,6 @@ def is_allowed_mcp_origin(origin: str, settings: Settings) -> bool:
     if settings.environment != "production":
         allowed.update(_DEV_INSPECTOR_ORIGINS)
     return norm in allowed
-
 
 def _mcp_error_response(
     *,
@@ -70,7 +68,6 @@ def _mcp_error_response(
         },
         headers=hdrs,
     )
-
 
 class MCPAuthMiddleware:
     """ASGI wrapper validating Origin, Bearer token hash, and rate limit before `/mcp` dispatch."""

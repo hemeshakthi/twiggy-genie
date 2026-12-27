@@ -15,7 +15,6 @@ from app.services.search_service import search_dishes
 
 router = APIRouter(prefix="/api", tags=["search"])
 
-
 @router.get("/search", response_model=SearchResponse)
 async def search_catalogue(
     q: str | None = None,

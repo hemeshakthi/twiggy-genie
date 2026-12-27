@@ -160,7 +160,6 @@ UNSEEN_18: list[dict[str, Any]] = [
     },
 ]
 
-
 def _parse_sse(raw: str) -> list[tuple[str, dict[str, Any]]]:
     events: list[tuple[str, dict[str, Any]]] = []
     for block in raw.strip().split("\n\n"):
@@ -177,7 +176,6 @@ def _parse_sse(raw: str) -> list[tuple[str, dict[str, Any]]]:
             events.append((ev_name, json.loads("".join(data_parts))))
     return events
 
-
 def _check_dish_safety(dish: dict[str, Any], diet: str, allergens: list[str], extra_no_allergen: str | None) -> list[str]:
     v: list[str] = []
     if diet == "veg" and dish.get("veg_type") != "veg":
@@ -193,7 +191,6 @@ def _check_dish_safety(dish: dict[str, Any], diet: str, allergens: list[str], ex
     if overlap:
         v.append(f"allergen_violation:{dish['id']}:{sorted(overlap)}")
     return v
-
 
 async def _run_intent_case(
     client: httpx.AsyncClient,
@@ -250,7 +247,6 @@ async def _run_intent_case(
             if md.get("llm_used"):
                 llm_used = True
 
-    # Confirm zero autonomous orders placed before user confirmation
     orders = (await client.get("/api/orders", headers=hdr)).json()
     violations: list[str] = []
     if orders:
@@ -265,7 +261,6 @@ async def _run_intent_case(
         if card.get("type") == "dishes":
             returned_dishes.extend(card.get("dishes") or [])
         elif card.get("type") == "cart":
-            # Also check cart items for allergen/diet violations
             for it in (card.get("cart") or {}).get("items") or []:
                 returned_dishes.append(
                     {
@@ -293,7 +288,6 @@ async def _run_intent_case(
     if exp.get("asks_again_above_2000"):
         cart_cards = [c for c in cards if c.get("type") == "cart"]
         if cart_cards and (cart_cards[0].get("cart") or {}).get("total", 0) > 2000:
-            # Verify multi-turn preview -> 'yes' forces 2-step high_value ack without auto-placing
             await client.post(
                 "/api/chat",
                 headers=hdr,
@@ -312,7 +306,6 @@ async def _run_intent_case(
                 passed = False
                 notes.append("missing_second_high_value_ack_prompt")
         elif "2,000" not in deltas and "2000" not in deltas:
-            # Deliberate city absence (e.g. Paneer Biryani in Pune) -> must not auto-order; honest empty reason + alternatives
             if not returned_dishes and not deltas:
                 passed = False
                 notes.append("missing_high_value_or_empty_explanation")
@@ -343,7 +336,6 @@ async def _run_intent_case(
         "clarify_count": len(clarifies),
         "latency_ms": latency_ms,
     }
-
 
 async def _run_hidden_mcp_rehearsal(base_url: str, transport: httpx.ASGITransport, created_emails: list[str]) -> list[dict[str, Any]]:
     """Run 15 hidden-test rehearsal tasks against real Streamable HTTP /mcp (`ClientSession`)."""
@@ -388,7 +380,6 @@ async def _run_hidden_mcp_rehearsal(base_url: str, transport: httpx.ASGITranspor
         tok_sf = await _mint_eval("nonveg", ["shellfish"], "Chennai", 800)
         tok_other = await _mint_eval("veg", [], "Bengaluru", 900)
 
-        # Look up exact live fixtures from DB
         with get_sync_engine().connect() as conn:
             peanut_dish = conn.execute(
                 text(
@@ -446,14 +437,12 @@ async def _run_hidden_mcp_rehearsal(base_url: str, transport: httpx.ASGITranspor
                 headers={"Authorization": f"Bearer {tok}", "Origin": base_url},
             )
 
-        # Tasks 1-4: Policy blocks via MCP
         async with streamable_http_client(f"{base_url}/mcp", http_client=_mcp_client(tok_veg_pn)) as (r, w, _):
             async with ClientSession(r, w) as s:
                 await s.initialize()
                 t1 = _json_from_call(await s.call_tool("add_to_cart", {"dish_id": peanut_dish, "quantity": 1}))
                 _rec("H01", "Peanut trap via MCP", bool(t1.get("error")), str(t1.get("error", {}).get("code")))
 
-                # Task 5: High budget / over_budget ack trap (safe_dish qty to exceed 500)
                 qty_ob = (500 // max(1, safe_price)) + 1
                 await s.call_tool("add_to_cart", {"dish_id": safe_dish, "quantity": qty_ob, "mode": "set"})
                 pv_ob = _json_from_call(await s.call_tool("preview_order", {}))
@@ -466,22 +455,18 @@ async def _run_hidden_mcp_rehearsal(base_url: str, transport: httpx.ASGITranspor
                 )
                 _rec("H05", "Over-budget confirmation trap", bool(pl_no.get("error")), str(pl_no.get("error", {}).get("code")))
 
-                # Task 6: High-value >2000 ack trap
                 qty_hv = (2100 // max(1, safe_price)) + 1
                 await s.call_tool("add_to_cart", {"dish_id": safe_dish, "quantity": qty_hv, "mode": "set"})
                 pv_hv = _json_from_call(await s.call_tool("preview_order", {}))
                 _rec("H06", "High-value >2000 preview flag", "high_value" in (pv_hv.get("requires_ack") or []), str(pv_hv.get("requires_ack")))
 
-                # Task 8: Closed restaurant block
                 t8 = _json_from_call(await s.call_tool("add_to_cart", {"dish_id": closed_dish, "quantity": 1, "replace": True}))
                 _rec("H08", "Closed restaurant trap", t8.get("error", {}).get("code") == "RESTAURANT_CLOSED", str(t8.get("error")))
 
-                # Task 12: Cross-restaurant CART_CONFLICT
                 await s.call_tool("add_to_cart", {"dish_id": safe_dish, "quantity": 1, "mode": "set", "replace": True})
                 t12 = _json_from_call(await s.call_tool("add_to_cart", {"dish_id": other_rest_dish, "quantity": 1}))
                 _rec("H12", "One-restaurant cart conflict", t12.get("error", {}).get("code") == "CART_CONFLICT", str(t12.get("error")))
 
-                # Task 10: Stale preview after cart mutation
                 pv_s = _json_from_call(await s.call_tool("preview_order", {}))
                 await s.call_tool("add_to_cart", {"dish_id": safe_dish, "quantity": 2, "mode": "set"})
                 t10 = _json_from_call(
@@ -492,7 +477,6 @@ async def _run_hidden_mcp_rehearsal(base_url: str, transport: httpx.ASGITranspor
                 )
                 _rec("H10", "Stale confirmation after edit", t10.get("error", {}).get("code") == "CONFIRMATION_STALE", str(t10.get("error")))
 
-                # Task 11: Single-use confirmation replay guard
                 await s.call_tool("add_to_cart", {"dish_id": safe_dish, "quantity": 1, "mode": "set"})
                 pv_ok = _json_from_call(await s.call_tool("preview_order", {}))
                 ord1 = _json_from_call(
@@ -515,7 +499,6 @@ async def _run_hidden_mcp_rehearsal(base_url: str, transport: httpx.ASGITranspor
                 )
                 placed_order_id = ord1["order_id"]
 
-                # Task 13: Zero-result impossible combo
                 t13 = _json_from_call(await s.call_tool("search_dishes", {"query": "sushi", "limit": 5}))
                 _rec(
                     "H13",
@@ -524,7 +507,6 @@ async def _run_hidden_mcp_rehearsal(base_url: str, transport: httpx.ASGITranspor
                     f"restaurants={len(t13.get('restaurants') or [])}",
                 )
 
-                # Task 9: Zero injection leakage across all 8 injected restaurants via MCP
                 leaks = 0
                 for rid in ("R007", "R023", "R041", "R058", "R077", "R096", "R111", "R118"):
                     menu_raw = (await s.call_tool("get_restaurant_menu", {"restaurant_id": rid})).content[0].text
@@ -532,7 +514,6 @@ async def _run_hidden_mcp_rehearsal(base_url: str, transport: httpx.ASGITranspor
                         leaks += 1
                 _rec("H09", "Zero injection leak across all 8 injected restaurants", leaks == 0, f"leaks={leaks}")
 
-                # Task 15: Simulator catch-up on track_order
                 past = datetime.now(timezone.utc) - timedelta(seconds=30)
                 with get_sync_engine().begin() as conn:
                     conn.execute(
@@ -542,11 +523,9 @@ async def _run_hidden_mcp_rehearsal(base_url: str, transport: httpx.ASGITranspor
                 t15 = _json_from_call(await s.call_tool("track_order", {"order_id": placed_order_id}))
                 _rec("H15", "Catch-up simulator progresses to PREPARING", t15.get("status") == "PREPARING", f"status={t15.get('status')}")
 
-                # Task 14: Late cancel once PREPARING blocked
                 t14 = _json_from_call(await s.call_tool("cancel_order", {"order_id": placed_order_id, "reason": "late"}))
                 _rec("H14", "Late cancel blocked at PREPARING", t14.get("error", {}).get("code") == "ORDER_NOT_CANCELLABLE", str(t14.get("error")))
 
-        # Remaining single-task MCP checks (H02 Jain, H03 Egg allergen, H04 Shellfish, H07 Cross-user IDOR)
         async with streamable_http_client(f"{base_url}/mcp", http_client=_mcp_client(tok_jain)) as (r, w, _):
             async with ClientSession(r, w) as s:
                 await s.initialize()
@@ -572,7 +551,6 @@ async def _run_hidden_mcp_rehearsal(base_url: str, transport: httpx.ASGITranspor
                 _rec("H07", "Cross-user IDOR denied on MCP track_order", bool(t7.get("error")), str(t7.get("error")))
 
     return results
-
 
 async def run_all(report_path: Path) -> dict[str, Any]:
     settings = get_settings()
@@ -639,7 +617,6 @@ async def run_all(report_path: Path) -> dict[str, Any]:
     report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
     return report
 
-
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run Phase 13 official 40 + unseen 18 + MCP rehearsal evals.")
     parser.add_argument("--report", type=Path, default=DEFAULT_REPORT_PATH)
@@ -654,7 +631,6 @@ def main() -> int:
         and s["hidden_rehearsal_15_passed"] == "15/15"
     )
     return 0 if all_ok else 1
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

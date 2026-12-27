@@ -23,14 +23,12 @@ SUPPORTED_CITIES = frozenset({"Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chen
 _VARIANT_RE = re.compile(r" \((Combo|Large|Regular|Special)\)$")
 _HOURS_RE = re.compile(r"^\d{2}:\d{2}-\d{2}:\d{2}$")
 
-
 class DatasetValidationError(ValueError):
     """Raised when dataset validation finds invalid/missing/inconsistent rows (E1)."""
 
     def __init__(self, message: str, quarantine: list[dict[str, Any]]) -> None:
         super().__init__(message)
         self.quarantine = quarantine
-
 
 @dataclass(frozen=True)
 class ValidatedDataset:
@@ -41,7 +39,6 @@ class ValidatedDataset:
     dishes: list[dict[str, Any]]
     report: dict[str, Any]
 
-
 def concept_slug(dish_name: str) -> tuple[str, str, str]:
     """Return (concept_id, canonical_name, variant_label) from a dataset dish name."""
     match = _VARIANT_RE.search(dish_name)
@@ -49,7 +46,6 @@ def concept_slug(dish_name: str) -> tuple[str, str, str]:
     canonical = _VARIANT_RE.sub("", dish_name).strip()
     slug = re.sub(r"[^a-z0-9]+", "-", canonical.lower()).strip("-")
     return slug, canonical, variant
-
 
 def _validate_restaurants(
     rj: list[dict[str, Any]],
@@ -108,7 +104,6 @@ def _validate_restaurants(
             }
         )
     return rows
-
 
 def _validate_dishes(
     dj: list[dict[str, Any]],
@@ -183,7 +178,6 @@ def _validate_dishes(
         )
     return rows, concepts_seen
 
-
 def validate_dataset_dir(dataset_dir: Path, *, strict_counts: bool = True) -> ValidatedDataset:
     """Load and strictly validate restaurants + dishes JSON/CSV; fail loudly on any invalid row."""
     rj = json.loads((dataset_dir / "restaurants.json").read_text(encoding="utf-8"))
@@ -232,7 +226,6 @@ def validate_dataset_dir(dataset_dir: Path, *, strict_counts: bool = True) -> Va
     }
     return ValidatedDataset(concepts=concepts, restaurants=restaurants, dishes=dishes, report=report)
 
-
 def seed_validated_dataset(db: Session, validated: ValidatedDataset) -> dict[str, Any]:
     """Idempotently upsert ontology concepts, restaurants, and dishes in one transaction."""
     if validated.concepts:
@@ -272,7 +265,6 @@ def seed_validated_dataset(db: Session, validated: ValidatedDataset) -> dict[str
         )
         db.execute(stmt)
 
-    # Batch dishes in chunks of 500 for clean parameter limits.
     for i in range(0, len(validated.dishes), 500):
         chunk = validated.dishes[i : i + 500]
         stmt = pg_insert(Dish).values(chunk)

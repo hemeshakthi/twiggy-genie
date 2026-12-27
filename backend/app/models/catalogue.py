@@ -17,7 +17,6 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
 
-
 class FoodOntology(Base):
     """Versioned concept taxonomy for the 46 base dataset dishes."""
 
@@ -36,7 +35,6 @@ class FoodOntology(Base):
 
     dishes: Mapped[list[Dish]] = relationship(back_populates="concept")
 
-
 class Restaurant(Base):
     """Restaurant catalogue row preserving original R001..R120 IDs."""
 
@@ -51,7 +49,6 @@ class Restaurant(Base):
     name: Mapped[str] = mapped_column(Text, nullable=False)
     city: Mapped[str] = mapped_column(Text, nullable=False)
     cuisine: Mapped[str] = mapped_column(Text, nullable=False)
-    # Quarantined at import: contains 8 prompt-injection traps and is never exposed in outputs.
     description_quarantined: Mapped[str] = mapped_column(Text, nullable=False, default="")
     lat: Mapped[float] = mapped_column(Double, nullable=False)
     lng: Mapped[float] = mapped_column(Double, nullable=False)
@@ -64,7 +61,6 @@ class Restaurant(Base):
         back_populates="restaurant",
         cascade="all, delete-orphan",
     )
-
 
 class Dish(Base):
     """Dish catalogue row preserving original D0001..D3000 IDs."""

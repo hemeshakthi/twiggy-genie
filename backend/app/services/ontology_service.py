@@ -11,7 +11,6 @@ import yaml
 
 _ONTOLOGY_PATH = Path(__file__).resolve().parents[1] / "data" / "food_ontology.yaml"
 
-
 @dataclass(frozen=True)
 class ConceptEntry:
     """Validated concept record from food_ontology.yaml."""
@@ -41,7 +40,6 @@ class ConceptEntry:
                 if norm and norm not in seen:
                     seen.append(norm)
         return seen
-
 
 def load_ontology(path: Path | None = None) -> tuple[str, dict[str, ConceptEntry]]:
     """Load and strictly validate all 46 concepts and unambiguous aliases."""
@@ -74,7 +72,6 @@ def load_ontology(path: Path | None = None) -> tuple[str, dict[str, ConceptEntry
             ontology_version=version,
         )
 
-        # Assert zero alias collisions across concepts
         for alias in [cname.lower(), *entry.all_search_aliases]:
             prev = alias_owner.get(alias)
             if prev is not None and prev != cid:
@@ -89,13 +86,11 @@ def load_ontology(path: Path | None = None) -> tuple[str, dict[str, ConceptEntry
         raise ValueError(f"Expected 46 concepts in food_ontology.yaml, found {len(entries)}.")
     return version, entries
 
-
 @lru_cache(maxsize=1)
 def get_ontology() -> dict[str, ConceptEntry]:
     """Return cached map of concept_id -> ConceptEntry."""
     _, entries = load_ontology()
     return entries
-
 
 def ontology_db_rows() -> list[dict[str, Any]]:
     """Convert YAML ontology into DB upsert dicts for food_ontology table."""
@@ -115,7 +110,6 @@ def ontology_db_rows() -> list[dict[str, Any]]:
         }
         for e in entries.values()
     ]
-
 
 def closed_vocabulary_prompt_block() -> str:
     """Render compact, injection-free closed list of 46 concepts for LLM selection."""

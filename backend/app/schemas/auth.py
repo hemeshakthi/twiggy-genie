@@ -11,7 +11,6 @@ from pydantic import BaseModel, Field, field_validator
 DietType = Literal["veg", "jain", "eggetarian", "nonveg"]
 AllergenType = Literal["dairy", "gluten", "peanut", "tree_nut", "soy", "egg", "shellfish"]
 
-
 class EvalTokenRequest(BaseModel):
     """Exact evaluator token request shape (direct fields, no profile wrapper)."""
 
@@ -20,12 +19,10 @@ class EvalTokenRequest(BaseModel):
     city: str = Field(min_length=1, max_length=64)
     budget: int = Field(gt=0, le=1_000_000)
 
-
 class EvalTokenResponse(BaseModel):
     """Exact evaluator token response."""
 
     token: str
-
 
 class SignupRequest(BaseModel):
     """Web account registration payload."""
@@ -49,13 +46,11 @@ class SignupRequest(BaseModel):
             raise ValueError("Enter a valid email address.")
         return cleaned
 
-
 class LoginRequest(BaseModel):
     """Web login payload."""
 
     email: str = Field(min_length=3, max_length=254)
     password: str = Field(min_length=8, max_length=128)
-
 
 class ProfileOut(BaseModel):
     """Authenticated user profile representation."""
@@ -75,13 +70,11 @@ class ProfileOut(BaseModel):
     eta_basis: str
     preview_revoked: bool = False
 
-
 class AuthSessionResponse(BaseModel):
     """Response returned on web signup/login."""
 
     user: ProfileOut
     csrf_token: str
-
 
 class ProfileUpdateRequest(BaseModel):
     """Partial profile update payload."""
@@ -93,7 +86,6 @@ class ProfileUpdateRequest(BaseModel):
     default_address_id: uuid.UUID | None = None
     require_app_approval: bool | None = None
 
-
 class AddressCreateRequest(BaseModel):
     """Create saved delivery address."""
 
@@ -103,7 +95,6 @@ class AddressCreateRequest(BaseModel):
     lat: float | None = Field(default=None, ge=-90.0, le=90.0)
     lng: float | None = Field(default=None, ge=-180.0, le=180.0)
     is_default: bool = True
-
 
 class AddressOut(BaseModel):
     """Saved delivery address output."""
@@ -118,13 +109,11 @@ class AddressOut(BaseModel):
     created_at: datetime
     preview_revoked: bool = False
 
-
 class TokenCreateRequest(BaseModel):
     """Request to mint a personal MCP bearer token."""
 
     label: str = Field(min_length=1, max_length=64)
     expires_in_days: int = Field(default=45, ge=1, le=90)
-
 
 class TokenCreatedResponse(BaseModel):
     """Personal MCP token metadata plus copy-once raw secret."""
@@ -134,7 +123,6 @@ class TokenCreatedResponse(BaseModel):
     prefix: str
     expires_at: datetime
     token_once: str
-
 
 class TokenListItem(BaseModel):
     """Stored MCP token metadata (raw token never returned again)."""

@@ -147,7 +147,6 @@ export function GroupSessionWorkspace({
 
   const group = stateQuery.data;
 
-  // Clear stale preview UI whenever group version changes or server drops active_confirmation_id
   useEffect(() => {
     if (group && !group.active_confirmation_id && preview) {
       setPreview(null);
@@ -326,7 +325,7 @@ export function GroupSessionWorkspace({
 
   return (
     <div className="space-y-5">
-      {/* Header Banner */}
+
       <section className="rounded-2xl border border-[#D7DDD9] bg-white p-5 space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -423,7 +422,7 @@ export function GroupSessionWorkspace({
       </section>
 
       <div className="grid gap-5 lg:grid-cols-12">
-        {/* Left column: Participants + Basket */}
+
         <div className="space-y-5 lg:col-span-5">
           <section className="rounded-2xl border border-[#D7DDD9] bg-white p-5 space-y-3">
             <div className="flex items-center justify-between">
@@ -492,7 +491,6 @@ export function GroupSessionWorkspace({
             </ul>
           </section>
 
-          {/* Group Basket */}
           <section className="rounded-2xl border border-[#D7DDD9] bg-white p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-[#17211C]">
@@ -599,7 +597,6 @@ export function GroupSessionWorkspace({
               </ul>
             )}
 
-            {/* Owner Checkout Box */}
             {group.my_role === "owner" && isMutable && group.items.length > 0 && (
               <div className="border-t border-[#F1EFE8] pt-3 space-y-3">
                 <button
@@ -669,7 +666,6 @@ export function GroupSessionWorkspace({
           </section>
         </div>
 
-        {/* Right column: Participant-Filtered Dish Finder */}
         <section className="rounded-2xl border border-[#D7DDD9] bg-white p-5 space-y-4 lg:col-span-7">
           <div>
             <h3 className="text-sm font-extrabold text-[#17211C]">
@@ -862,7 +858,6 @@ export function GroupOrdersPage() {
         </div>
       </div>
 
-      {/* Create + Group List */}
       <div className="grid gap-5 lg:grid-cols-12">
         <form
           onSubmit={(e) => {

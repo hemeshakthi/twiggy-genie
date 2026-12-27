@@ -11,7 +11,6 @@ from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 
 logger = logging.getLogger("twiggy.http")
-# Prevent third-party HTTP client INFO logs from echoing upstream query/endpoint details
 logging.getLogger("httpx").setLevel(logging.WARNING)
 logging.getLogger("httpcore").setLevel(logging.WARNING)
 
@@ -24,7 +23,6 @@ _SECRET_PATTERNS = (
     (re.compile(r"([?&]key=)[^&\s]+", re.IGNORECASE), r"\1[REDACTED]"),
 )
 
-
 def redact_sensitive(text: str) -> str:
     """Scrub bearer tokens, API keys, and DB passwords from log/diagnostic strings."""
     cleaned = text
@@ -32,13 +30,11 @@ def redact_sensitive(text: str) -> str:
         cleaned = pat.sub(repl, cleaned)
     return cleaned
 
-
 def redact_header_value(name: str, value: str) -> str:
     """Redact sensitive authentication headers before any logging."""
     if name.lower() in _SENSITIVE_HEADERS:
         return "[REDACTED]"
     return value
-
 
 class RequestContextMiddleware(BaseHTTPMiddleware):
     """Assign request_id, emit safe timing logs, and set baseline security headers."""

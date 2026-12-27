@@ -26,7 +26,6 @@ from app.services.order_service import (
 
 router = APIRouter(prefix="/api/orders", tags=["orders"])
 
-
 @router.post("", response_model=OrderOut)
 async def create_order(
     payload: PlaceOrderRequest,
@@ -39,7 +38,6 @@ async def create_order(
     response.status_code = 201 if created else 200
     return order_out
 
-
 @router.post("/{order_id}/approve", response_model=OrderOut)
 async def approve_pending_order(
     order_id: uuid.UUID,
@@ -49,14 +47,12 @@ async def approve_pending_order(
 ) -> OrderOut:
     return await approve_order(db, ctx.user, order_id, settings)
 
-
 @router.get("", response_model=list[OrderOut])
 async def read_orders(
     ctx: AuthContext = Depends(get_auth_context),
     db: AsyncSession = Depends(get_db),
 ) -> list[OrderOut]:
     return await list_orders(db, ctx.user)
-
 
 @router.get("/{order_id}", response_model=OrderOut)
 async def read_order_detail(
@@ -66,10 +62,8 @@ async def read_order_detail(
 ) -> OrderOut:
     return await get_order(db, ctx.user, order_id)
 
-
 def _order_sse(event: str, data: dict) -> str:
     return f"event: {event}\ndata: {json.dumps(data, default=str)}\n\n"
-
 
 @router.get("/{order_id}/events")
 async def stream_order_events(
@@ -150,7 +144,6 @@ async def stream_order_events(
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
-
 
 @router.post("/{order_id}/cancel", response_model=OrderOut)
 async def cancel_user_order(

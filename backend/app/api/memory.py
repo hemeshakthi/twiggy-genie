@@ -20,7 +20,6 @@ from app.services.memory_service import (
 
 router = APIRouter(prefix="/api/memory", tags=["memory"])
 
-
 @router.get("", response_model=MemoryListOut)
 async def read_memories(
     ctx: AuthContext = Depends(get_auth_context),
@@ -28,7 +27,6 @@ async def read_memories(
     settings: Settings = Depends(get_settings),
 ) -> MemoryListOut:
     return await list_memories(db, ctx.user, ctx.profile, settings)
-
 
 @router.delete("/{memory_id}")
 async def remove_memory(
@@ -38,14 +36,12 @@ async def remove_memory(
 ) -> dict[str, bool]:
     return await delete_memory_item(db, ctx.user, memory_id)
 
-
 @router.delete("")
 async def wipe_all_memories(
     ctx: AuthContext = Depends(get_auth_context),
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, bool]:
     return await clear_all_memories(db, ctx.user, ctx.profile)
-
 
 @router.post("/{memory_id}/load", response_model=LoadMemoryResponse)
 async def load_memory_to_cart(

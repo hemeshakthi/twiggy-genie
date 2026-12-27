@@ -11,28 +11,23 @@ from pydantic import BaseModel, Field, field_validator
 from app.schemas.catalogue import DishOut, RestaurantOut
 from app.schemas.commerce import CartOut
 
-
 class FavouriteToggleRequest(BaseModel):
     target_type: Literal["dish", "restaurant"]
     target_id: str = Field(min_length=1, max_length=32)
-
 
 class FavouriteDishOut(BaseModel):
     favourite_id: uuid.UUID
     created_at: datetime
     dish: DishOut
 
-
 class FavouriteRestaurantOut(BaseModel):
     favourite_id: uuid.UUID
     created_at: datetime
     restaurant: RestaurantOut
 
-
 class FavouritesListOut(BaseModel):
     dishes: list[FavouriteDishOut]
     restaurants: list[FavouriteRestaurantOut]
-
 
 class RecentSearchOut(BaseModel):
     id: uuid.UUID
@@ -40,16 +35,13 @@ class RecentSearchOut(BaseModel):
     city: str | None = None
     searched_at: datetime
 
-
 class RecordSearchRequest(BaseModel):
     query_text: str = Field(min_length=1, max_length=120)
     city: str | None = Field(default=None, max_length=64)
 
-
 class SavedMealItemIn(BaseModel):
     dish_id: str = Field(min_length=1, max_length=32)
     quantity: int = Field(ge=1, le=50)
-
 
 class CreateSavedMealRequest(BaseModel):
     name: str = Field(min_length=2, max_length=60)
@@ -64,7 +56,6 @@ class CreateSavedMealRequest(BaseModel):
             raise ValueError("Meal name must be at least 2 characters")
         return cleaned
 
-
 class SavedMealDishStatusOut(BaseModel):
     dish_id: str
     dish_name: str
@@ -74,7 +65,6 @@ class SavedMealDishStatusOut(BaseModel):
     blocked_reasons: list[str]
     image_url: str
     image_alt: str
-
 
 class SavedMealOut(BaseModel):
     id: uuid.UUID
@@ -88,16 +78,13 @@ class SavedMealOut(BaseModel):
     total_current_price: int
     updated_at: datetime
 
-
 class LoadSavedMealRequest(BaseModel):
     replace: bool = False
-
 
 class LoadSavedMealResponse(BaseModel):
     cart: CartOut
     skipped_items: list[dict[str, Any]]
     warnings: list[str]
-
 
 class NoticeOut(BaseModel):
     notice_key: str
@@ -107,7 +94,6 @@ class NoticeOut(BaseModel):
     link_path: str
     occurred_at: datetime
     dismissed: bool = False
-
 
 class NoticesListOut(BaseModel):
     notices: list[NoticeOut]

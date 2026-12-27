@@ -124,7 +124,6 @@ export function CartPage() {
         </div>
       )}
 
-      {/* Active restrictions strip */}
       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#D7DDD9] bg-white px-4 py-3 text-xs">
         <span className="font-semibold text-[#56635C]">Active cart rules:</span>
         {cart.order_diet_override && (
@@ -146,7 +145,6 @@ export function CartPage() {
         )}
       </div>
 
-      {/* Items list */}
       <ul className="divide-y divide-[#F1EFE8] rounded-2xl border border-[#D7DDD9] bg-white">
         {cart.items.map((item) => (
           <li key={item.dish_id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
@@ -240,7 +238,6 @@ export function CartPage() {
         ))}
       </ul>
 
-      {/* Budget + Totals (zero invented fees) */}
       <section className="rounded-2xl border border-[#D7DDD9] bg-white p-5 space-y-4">
         <div>
           <div className="flex items-center justify-between text-xs font-semibold tabular-nums">

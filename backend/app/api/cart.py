@@ -19,7 +19,6 @@ from app.services.confirmation_service import preview_order
 
 router = APIRouter(prefix="/api/cart", tags=["cart"])
 
-
 @router.get("", response_model=CartOut)
 async def get_cart(
     ctx: AuthContext = Depends(get_auth_context),
@@ -27,7 +26,6 @@ async def get_cart(
     settings: Settings = Depends(get_settings),
 ) -> CartOut:
     return await view_cart(db, ctx.user, ctx.profile, settings)
-
 
 @router.post("/items", response_model=CartOut)
 async def upsert_cart_item(
@@ -37,7 +35,6 @@ async def upsert_cart_item(
     settings: Settings = Depends(get_settings),
 ) -> CartOut:
     return await update_cart_item(db, ctx.user, ctx.profile, settings, payload)
-
 
 @router.post("/preview", response_model=OrderPreviewResponse)
 async def create_order_preview(

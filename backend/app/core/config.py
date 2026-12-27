@@ -22,7 +22,6 @@ _BACKEND_DIR = Path(__file__).resolve().parents[2]
 _ROOT_DIR = _BACKEND_DIR.parent
 _ENV_FILES = (str(_ROOT_DIR / ".env"), str(_BACKEND_DIR / ".env"))
 
-
 def normalize_postgres_url(raw_url: str, *, driver: str = "psycopg") -> str:
     """Normalize a Postgres connection URL for SQLAlchemy + psycopg v3."""
     url = raw_url.strip()
@@ -36,7 +35,6 @@ def normalize_postgres_url(raw_url: str, *, driver: str = "psycopg") -> str:
     if "sslmode" not in query and parsed.hostname and "neon.tech" in parsed.hostname:
         query["sslmode"] = "require"
     return urlunparse(parsed._replace(query=urlencode(query)))
-
 
 def resolve_connect_args(database_url: str) -> dict[str, Any]:
     """Return `connect_args` for psycopg3, falling back to DoH if local OS DNS refuses Neon."""
@@ -59,7 +57,6 @@ def resolve_connect_args(database_url: str) -> dict[str, Any]:
         except Exception:
             return {}
     return {}
-
 
 class Settings(BaseSettings):
     """Runtime settings loaded from environment variables and `.env` files."""
@@ -86,7 +83,6 @@ class Settings(BaseSettings):
         default_factory=lambda: bool(os.getenv("VERCEL") or os.getenv("RENDER"))
     )
 
-    # Credentials (supplied via .env / environment)
     gemini_api_key_primary: SecretStr | None = Field(default=None)
     gemini_api_key_fallback: SecretStr | None = Field(default=None)
     database_url: SecretStr | None = Field(default=None)
@@ -94,13 +90,11 @@ class Settings(BaseSettings):
     neon_branch: str | None = Field(default=None)
     neon_branch_id: str | None = Field(default=None)
 
-    # Database pooling settings (serverless-safe defaults)
     db_use_null_pool: bool = Field(default_factory=lambda: bool(os.getenv("VERCEL")))
     db_pool_size: int = 5
     db_max_overflow: int = 5
     db_pool_recycle_seconds: int = 300
 
-    # Commerce policy & ETA configuration
     eta_speed_kmh: float = 20.0
     strict_hours_enforcement: bool = False
     token_ttl_days: int = 45
@@ -111,7 +105,6 @@ class Settings(BaseSettings):
     sim_out_for_delivery_seconds: int = 45
     sim_delivered_seconds: int = 90
 
-    # Rate limiting (configurable; eval limit kept high for normal grading traffic)
     eval_rate_limit_per_min: int = 120
     mcp_rate_limit_per_min: int = 120
     login_rate_limit_per_min: int = 10
@@ -121,14 +114,12 @@ class Settings(BaseSettings):
     chat_daily_cap_per_user: int = 100
     chat_max_message_chars: int = 4000
 
-    # Application-managed Gemini model configuration (verified across both projects)
     gemini_primary_model: str = "gemini-3.5-flash-lite"
     gemini_fallback_model: str = "gemini-3.1-flash-lite"
     gemini_api_base_url: str = "https://generativelanguage.googleapis.com/v1beta"
     llm_timeout_seconds: float = 15.0
     llm_primary_cooldown_seconds: float = 60.0
 
-    # Group ordering & Time/Weather context configuration
     group_join_rate_limit_per_min: int = 20
     group_default_expiry_minutes: int = 120
     group_max_participants: int = 12
@@ -156,7 +147,6 @@ class Settings(BaseSettings):
         if secret is None or not secret.get_secret_value().strip():
             raise RuntimeError("DATABASE_URL is not configured.")
         return normalize_postgres_url(secret.get_secret_value(), driver="psycopg")
-
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:

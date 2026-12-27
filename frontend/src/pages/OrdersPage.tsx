@@ -423,7 +423,6 @@ export function OrderDetailPage() {
         </>
       )}
 
-      {/* Cancel confirmation dialog */}
       <Dialog.Root open={cancelOpen} onOpenChange={setCancelOpen}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />

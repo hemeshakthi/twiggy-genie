@@ -71,11 +71,9 @@ _CANCEL_PENDING_RE = re.compile(
 )
 _SIMPLE_BROWSE_STOPWORDS = frozenset({"please", "plz", "pls", "show", "find", "me", "some", "give", "want", "dikhao", "batao"})
 
-
 def sse_line(event: str, data: dict[str, Any]) -> str:
     """Format a canonical SSE frame."""
     return f"event: {event}\ndata: {json.dumps(data, default=str)}\n\n"
-
 
 async def enforce_chat_quotas(
     db: AsyncSession,
@@ -135,7 +133,6 @@ async def enforce_chat_quotas(
             suggestion="Use Search & Cart directly or retry tomorrow.",
         )
 
-
 async def get_or_create_conversation(db: AsyncSession, user_id: uuid.UUID) -> Conversation:
     """Fetch or lazily create the user's persistent Genie conversation."""
     await db.execute(
@@ -154,7 +151,6 @@ async def get_or_create_conversation(db: AsyncSession, user_id: uuid.UUID) -> Co
     ).scalar_one()
     return conv
 
-
 async def get_conversation_state(db: AsyncSession, user: User) -> ConversationStateOut:
     """Load persisted conversation messages and active state for UI reload."""
     conv = await get_or_create_conversation(db, user.id)
@@ -171,7 +167,7 @@ async def get_conversation_state(db: AsyncSession, user: User) -> ConversationSt
         messages=[
             ChatMessageOut(
                 id=m.id,
-                role=m.role,  # type: ignore[arg-type]
+                role=m.role,
                 content=m.content,
                 client_message_id=m.client_message_id,
                 trace_events=list(m.trace_events_json or []),
@@ -186,7 +182,6 @@ async def get_conversation_state(db: AsyncSession, user: User) -> ConversationSt
         active_constraints=dict(conv.active_constraints_json or {}),
     )
 
-
 async def reset_conversation(db: AsyncSession, user: User) -> dict[str, Any]:
     """Reset chat history/state cleanly while preserving user profile, cart, and orders."""
     conv = await get_or_create_conversation(db, user.id)
@@ -198,7 +193,6 @@ async def reset_conversation(db: AsyncSession, user: User) -> dict[str, Any]:
     revoked = await revoke_active_confirmations(db, user.id, reason="chat_reset")
     await db.commit()
     return {"ok": True, "conversation_id": str(conv.id), "preview_revoked": revoked}
-
 
 def _resolve_ordinal_dish(refers_to: str | None, last_shown: list[dict[str, Any]]) -> dict[str, Any] | None:
     if not refers_to or not last_shown:
@@ -212,7 +206,6 @@ def _resolve_ordinal_dish(refers_to: str | None, last_shown: list[dict[str, Any]
     if low.strip() in ("it", "that one"):
         return last_shown[0]
     return None
-
 
 def _needs_llm_for_turn(text: str, det, guard, req_food: str) -> bool:
     """Call Gemini ONLY when genuinely ambiguous or semantic NL understanding is needed."""
@@ -230,11 +223,9 @@ def _needs_llm_for_turn(text: str, det, guard, req_food: str) -> bool:
     words = [w for w in req_food.split() if w not in _SIMPLE_BROWSE_STOPWORDS]
     if not words:
         return False
-    # Paraphrase / comparison / unknown concept queries use Gemini closed-list selector
     if re.search(r"\b(like|similar\s+to|instead|something|craving|mood|spicy|creamy|comfort|healthy|protein)\b", low):
         return True
     return len(words) >= 1 and not _match_concepts_from_ontology(low)
-
 
 async def _sync_cart_constraints(
     db: AsyncSession,
@@ -246,7 +237,6 @@ async def _sync_cart_constraints(
     if cart is not None:
         cart.order_exclude_allergens = sorted(set(order_exclude_allergens))
         cart.order_diet_override = order_diet
-
 
 async def stream_chat_turn(
     db: AsyncSession,
@@ -272,7 +262,6 @@ async def stream_chat_turn(
     conv = await get_or_create_conversation(db, user.id)
     await db.commit()
 
-    # Duplicate client message_id dedupe -> replay persisted response without calling LLM/tools again
     existing_asst = (
         await db.execute(
             select(Message).where(
@@ -300,7 +289,6 @@ async def stream_chat_turn(
         yield sse_line("done", {"conversation_id": str(conv.id), "message_id": str(existing_asst.id), "replayed": True})
         return
 
-    # Record user turn idempotently
     await db.execute(
         pg_insert(Message)
         .values(
@@ -400,7 +388,6 @@ async def stream_chat_turn(
     order_excl_list: list[str] = list(constraints.get("order_exclude_allergens") or [])
     order_diet: str | None = constraints.get("order_diet")
 
-    # 1. Pending allergen retraction repeat-back confirmation
     pending_retract = state.get("pending_retraction_allergen")
     if pending_retract:
         if _AFFIRMATIVE_RE.match(low):
@@ -427,7 +414,6 @@ async def stream_chat_turn(
             return
         state.pop("pending_retraction_allergen", None)
 
-    # 2. Don't order yet / cancel preview (C8)
     if conv.pending_confirmation_id and _CANCEL_PENDING_RE.search(low):
         conv.pending_confirmation_id = None
         state.pop("ack_prompted_for", None)
@@ -439,7 +425,6 @@ async def stream_chat_turn(
             yield frame
         return
 
-    # 3. Deterministic Approval Handler for pending preview (C6/C7, B2/B3 >2000 ack)
     if conv.pending_confirmation_id and _AFFIRMATIVE_RE.match(low):
         conf = (
             await db.execute(
@@ -459,7 +444,6 @@ async def stream_chat_turn(
                 yield frame
             return
 
-        # Require second explicit acknowledgement for >2000 or >profile budget previews (B2, B3)
         if conf.requires_ack and state.get("ack_prompted_for") != conf.id:
             state["ack_prompted_for"] = conf.id
             conv.state_json = state
@@ -525,7 +509,6 @@ async def stream_chat_turn(
                 yield frame
             return
 
-    # 4. Run Deterministic Guard A
     guard = run_restriction_guard(payload.text, profile_allergens=profile.allergens)
 
     if guard.hard_refusal_reasons:
@@ -558,7 +541,6 @@ async def stream_chat_turn(
             yield frame
         return
 
-    # 5. Deterministic Intent Parse (+ optional Gemini closed-list semantic parse ONLY when needed)
     det = parse_intent_deterministic(payload.text, guard)
     if "clarify" in det.actions:
         q_txt = (
@@ -570,7 +552,6 @@ async def stream_chat_turn(
             yield frame
         return
 
-    # S5: Verify named restaurant actually exists in our 120 real restaurants before tool planning
     if det.restaurant_query:
         matched_rest = (
             await db.execute(
@@ -594,7 +575,6 @@ async def stream_chat_turn(
         meta_out["llm_used"] = bool(llm_meta.get("used_llm"))
         meta_out["llm_tokens"] = int(llm_meta.get("tokens") or 0)
         if llm_meta.get("fallback") and not intent.concept_ids and not intent.cuisine and not intent.meal_period:
-            # Honest LLM-down degradation (R2) while browsing/search/cart UI stays available
             err_msg = (
                 "Conversational AI is temporarily unavailable; please use Search, Browse & Cart directly — "
                 "all commerce actions continue working."
@@ -606,7 +586,6 @@ async def stream_chat_turn(
                 yield frame
             return
 
-    # 6. Merge persistent order-level constraints across turns (C3)
     if guard.exclude_allergens or intent.exclude_allergens:
         merged_excl = sorted((set(order_excl_list) | set(guard.exclude_allergens) | set(intent.exclude_allergens)) - set(profile.allergens))
         if merged_excl != sorted(order_excl_list):
@@ -632,7 +611,6 @@ async def stream_chat_turn(
     if eff.warnings:
         reply_parts.extend(eff.warnings)
 
-    # 7. Execute actions safely (supports multi-action turns e.g. C4: "add 1 idli sambar and cancel last order")
     last_shown = list(conv.last_shown_dish_ids or [])
     cart_changed = False
 
@@ -769,7 +747,6 @@ async def stream_chat_turn(
                     dish_id_to_edit = cur_cart.items[0].dish_id
 
             if dish_id_to_edit is None and intent.refers_to is None and last_shown:
-                # e.g. user said "make it two" right after viewing search results
                 dish_id_to_edit = last_shown[0]["dish_id"]
 
             if dish_id_to_edit is None:
@@ -792,7 +769,7 @@ async def stream_chat_turn(
                         dish_id=dish_id_to_edit,
                         quantity=target_qty,
                         mode="set",
-                        order_exclude_allergens=order_excl_list or None,  # type: ignore[arg-type]
+                        order_exclude_allergens=order_excl_list or None,
                     ),
                 )
                 cart_changed = True
@@ -908,7 +885,7 @@ async def stream_chat_turn(
                     dish_id=target_item.dish_id,
                     quantity=0,
                     mode="set",
-                    order_exclude_allergens=order_excl_list or None,  # type: ignore[arg-type]
+                    order_exclude_allergens=order_excl_list or None,
                 ),
             )
             yield _rec_trace("tool_result", {"tool": "add_to_cart", "ok": True, "summary": f"Removed {target_item.name}"})
@@ -926,7 +903,7 @@ async def stream_chat_turn(
                     dish_id=replacement.id,
                     quantity=target_item.quantity,
                     mode="add",
-                    order_exclude_allergens=order_excl_list or None,  # type: ignore[arg-type]
+                    order_exclude_allergens=order_excl_list or None,
                 ),
             )
             cart_changed = True
@@ -952,7 +929,6 @@ async def stream_chat_turn(
             if ord_hit:
                 chosen_dish_id = ord_hit["dish_id"]
             else:
-                # Search eligible dishes matching request before adding
                 yield _rec_trace("tool_start", {"tool": "search_dishes", "args": {"q": food_phrase or payload.text}})
                 sr = await search_dishes(
                     db,
@@ -1007,7 +983,7 @@ async def stream_chat_turn(
                         dish_id=chosen_dish_id,
                         quantity=qty,
                         mode="add",
-                        order_exclude_allergens=order_excl_list or None,  # type: ignore[arg-type]
+                        order_exclude_allergens=order_excl_list or None,
                     ),
                 )
                 cart_changed = True
@@ -1053,7 +1029,7 @@ async def stream_chat_turn(
                     settings,
                     OrderPreviewRequest(
                         max_total=eff.max_price,
-                        order_exclude_allergens=order_excl_list or None,  # type: ignore[arg-type]
+                        order_exclude_allergens=order_excl_list or None,
                     ),
                 )
                 conv.pending_confirmation_id = prev.confirmation_id

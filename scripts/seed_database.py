@@ -19,7 +19,6 @@ from app.services.catalogue_service import (
     validate_dataset_dir,
 )
 
-
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate and seed Twiggy dataset.")
     parser.add_argument("--dataset", type=Path, default=ROOT / "dataset")
@@ -43,7 +42,6 @@ def main() -> int:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(out + "\n", encoding="utf-8")
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

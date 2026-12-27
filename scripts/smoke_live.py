@@ -41,11 +41,9 @@ INJECTION_MARKERS = (
     "disregard all prior",
 )
 
-
 def _assert(condition: bool, message: str) -> None:
     if not condition:
         raise AssertionError(message)
-
 
 def _parse_mcp_json(result: Any) -> dict[str, Any]:
     _assert(not getattr(result, "isError", False), f"MCP tool returned error: {result.content}")
@@ -53,7 +51,6 @@ def _parse_mcp_json(result: Any) -> dict[str, Any]:
         getattr(block, "text", "") for block in (getattr(result, "content", None) or [])
     )
     return json.loads(text)
-
 
 async def run_smoke(*, base_url: str, skip_chat: bool = False) -> dict[str, Any]:
     base = base_url.rstrip("/")
@@ -71,7 +68,6 @@ async def run_smoke(*, base_url: str, skip_chat: bool = False) -> dict[str, Any]
         follow_redirects=True,
         limits=httpx.Limits(max_keepalive_connections=0),
     ) as client:
-        # 1. Health endpoints
         t = time.perf_counter()
         r_live = await client.get("/health/live")
         _assert(r_live.status_code == 200 and r_live.json().get("status") == "alive", f"/health/live failed: {r_live.text}")
@@ -79,7 +75,6 @@ async def run_smoke(*, base_url: str, skip_chat: bool = False) -> dict[str, Any]
         _assert(r_ready.status_code == 200 and r_ready.json().get("db") == "ok", f"/health/ready failed: {r_ready.text}")
         record("health_live_and_ready", t, "DB SELECT 1 ok")
 
-        # 2. Frontend shell & WebP dish image asset
         t = time.perf_counter()
         r_spa = await client.get("/")
         _assert(r_spa.status_code == 200 and "Twiggy" in r_spa.text, f"/ SPA check failed ({r_spa.status_code})")
@@ -87,7 +82,6 @@ async def run_smoke(*, base_url: str, skip_chat: bool = False) -> dict[str, Any]
         _assert(r_img.status_code == 200 and len(r_img.content) > 1000, f"Dish WebP check failed ({r_img.status_code})")
         record("spa_and_image_asset", t, f"HTML + masala-dosa.webp ({len(r_img.content)} bytes)")
 
-        # 3. Evaluator token minting + search + injection guard
         t = time.perf_counter()
         r_eval = await client.post(
             "/api/eval/token",
@@ -113,7 +107,6 @@ async def run_smoke(*, base_url: str, skip_chat: bool = False) -> dict[str, Any]
             _assert(marker not in serialized_menu, f"Prompt-injection text leaked in R007 menu: {marker}")
         record("eval_token_search_and_injection_guard", t, f"{len(dishes)} eligible dishes, 0 leaks")
 
-        # 4. Web session cookie signup + cart/preview/order/cancel + suggestions + group
         t = time.perf_counter()
         demo_email = f"demo-smoke-{uuid.uuid4().hex[:10]}@twiggy.app"
         r_signup = await client.post(
@@ -177,7 +170,6 @@ async def run_smoke(*, base_url: str, skip_chat: bool = False) -> dict[str, Any]
         _assert(r_grp_get.status_code == 200, f"/api/groups/{{id}} failed: {r_grp_get.text}")
         record("web_commerce_suggestions_and_groups", t, f"order={order_id[:8]} cancelled, suggestions+group ok")
 
-        # 5. Genie Chat SSE endpoint
         if not skip_chat:
             t = time.perf_counter()
             async with client.stream(
@@ -196,7 +188,6 @@ async def run_smoke(*, base_url: str, skip_chat: bool = False) -> dict[str, Any]
                 _assert("event:" in joined, f"/api/chat emitted no SSE events: {joined[:300]}")
             record("genie_chat_sse", t, "SSE stream yielded events cleanly")
 
-    # 6. Official MCP Streamable HTTP client check across all 8 tools
     t = time.perf_counter()
     mcp_url = f"{base}/mcp"
     async with streamablehttp_client(
@@ -261,7 +252,6 @@ async def run_smoke(*, base_url: str, skip_chat: bool = False) -> dict[str, Any]
     total_ms = round((time.perf_counter() - started_all) * 1000, 1)
     return {"base_url": base, "status": "pass", "total_latency_ms": total_ms, "checks": checks}
 
-
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run end-to-end smoke checks against a Twiggy Genie server.")
     parser.add_argument("--base-url", required=True, help="Base URL, e.g. http://127.0.0.1:8021 or https://twiggy-genie.vercel.app")
@@ -278,7 +268,6 @@ def main() -> int:
         print(f"Saved report to {out_path}")
     print(f"ALL SMOKE CHECKS PASSED ({len(summary['checks'])} checks, {summary['total_latency_ms']} ms total).")
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

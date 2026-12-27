@@ -13,7 +13,6 @@ from app.services.context_service import get_context_suggestions, set_suggestion
 
 router = APIRouter(prefix="/api/suggestions", tags=["suggestions"])
 
-
 @router.get("", response_model=SuggestionsResponse)
 async def read_context_suggestions(
     opt_out: bool | None = Query(default=None),
@@ -28,7 +27,6 @@ async def read_context_suggestions(
         settings,
         opt_out_override=opt_out,
     )
-
 
 @router.post("/opt-out")
 async def update_suggestions_opt_out(

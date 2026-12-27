@@ -19,12 +19,10 @@ from app.db.session import get_async_engine, get_sync_engine
 from app.main import create_app
 from app.services.context_service import IST, OpenMeteoWeatherAdapter, resolve_ist_meal_period
 
-
 def _run_async(coro):
     if sys.platform == "win32":
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
     return asyncio.run(coro)
-
 
 @pytest.fixture(autouse=True)
 def _clean_phase11(monkeypatch: pytest.MonkeyPatch):
@@ -52,11 +50,9 @@ def _clean_phase11(monkeypatch: pytest.MonkeyPatch):
         )
         conn.execute(text("DELETE FROM weather_cache WHERE city IN ('Bengaluru', 'Pune')"))
 
-
 def _pick_group_test_dishes() -> dict[str, dict]:
     """Query actual Neon catalogue fixtures (no hardcoded assumptions across edits)."""
     with get_sync_engine().connect() as conn:
-        # Pick an open restaurant in Bengaluru that has at least 1 Jain dairy-free dish AND 1 non-Jain dish
         rest_row = conn.execute(
             text(
                 """
@@ -192,7 +188,6 @@ def _pick_group_test_dishes() -> dict[str, dict]:
             "peanut": {"id": str(peanut_dish.id), "name": str(peanut_dish.name)} if peanut_dish else None,
         }
 
-
 def test_ist_meal_period_boundaries() -> None:
     """Verify IST meal period classification without off-by-one hour errors."""
     assert resolve_ist_meal_period(datetime(2026, 12, 27, 8, 15, tzinfo=IST))[0] == "breakfast"
@@ -200,7 +195,6 @@ def test_ist_meal_period_boundaries() -> None:
     assert resolve_ist_meal_period(datetime(2026, 12, 27, 17, 30, tzinfo=IST))[0] == "snacks"
     assert resolve_ist_meal_period(datetime(2026, 12, 27, 22, 0, tzinfo=IST))[0] == "dinner"
     assert resolve_ist_meal_period(datetime(2026, 12, 27, 2, 0, tzinfo=IST))[0] == "dinner"
-
 
 def test_group_order_end_to_end_isolation_and_rate_limit(
     _clean_phase11: tuple[list[str], list[str]],
@@ -225,7 +219,6 @@ def test_group_order_end_to_end_isolation_and_rate_limit(
             httpx.AsyncClient(transport=transport, base_url="http://testserver") as guest_b_client,
             httpx.AsyncClient(transport=transport, base_url="http://testserver") as outsider_client,
         ):
-            # 1. Host signs up with veg + dairy allergen in Bengaluru
             r = await host_client.post(
                 "/api/signup",
                 json={
@@ -241,7 +234,6 @@ def test_group_order_end_to_end_isolation_and_rate_limit(
             host_csrf = r.json()["csrf_token"]
             host_hdr = {"Origin": "http://testserver", "X-CSRF-Token": host_csrf}
 
-            # Outsider signs up separately
             ro = await outsider_client.post(
                 "/api/signup",
                 json={
@@ -257,7 +249,6 @@ def test_group_order_end_to_end_isolation_and_rate_limit(
             out_csrf = ro.json()["csrf_token"]
             out_hdr = {"Origin": "http://testserver", "X-CSRF-Token": out_csrf}
 
-            # 2. Host creates group with informational per-person budget
             rg = await host_client.post(
                 "/api/groups",
                 headers=host_hdr,
@@ -273,15 +264,12 @@ def test_group_order_end_to_end_isolation_and_rate_limit(
             assert "informational" in created["group"]["budget_split_note"].lower()
             assert "no payment" in created["group"]["budget_split_note"].lower()
 
-            # Group appears in owner's group list
             rlist = await host_client.get("/api/groups", headers=host_hdr)
             assert rlist.status_code == 200
             assert any(g["id"] == gid for g in rlist.json())
 
-            # Outsider cannot inspect group without invite token
             assert (await outsider_client.get(f"/api/groups/{gid}", headers=out_hdr)).status_code == 403
 
-            # 3. Join guests cleanly within rate limit (2 valid joins)
             rja = await guest_a_client.post(
                 f"/api/groups/join/{invite}",
                 json={"display_name": "Aarav <img src=x>", "diet": "jain", "allergens": ["peanut"]},
@@ -290,7 +278,6 @@ def test_group_order_end_to_end_isolation_and_rate_limit(
             guest_a_tok = rja.json()["participant_token"]
             guest_a_id = rja.json()["group"]["my_participant_id"]
             guest_a_hdr = {"X-Group-Token": guest_a_tok}
-            # Host profile remained veg + dairy (untouched by Jain+peanut guest!)
             r_prof = await host_client.get("/api/me", headers=host_hdr)
             assert r_prof.status_code == 200, r_prof.text
             prof = r_prof.json()
@@ -305,7 +292,6 @@ def test_group_order_end_to_end_isolation_and_rate_limit(
             guest_b_id = rjb.json()["group"]["my_participant_id"]
             guest_b_hdr = {"X-Group-Token": guest_b_tok}
 
-            # Verify rate limiting kicks in on brute-force guessing from attacker IP (limit=3/min; rapid loop guarantees 429)
             saw_429 = False
             for idx in range(5):
                 r_bad = await guest_a_client.post(
@@ -320,7 +306,6 @@ def test_group_order_end_to_end_isolation_and_rate_limit(
                     break
             assert saw_429, "Expected 429 RATE_LIMITED when exceeding group_join_rate_limit_per_min=3"
 
-            # 4. Guest A (Jain) blocked from adding non-Jain dish, succeeds on Jain safe dish
             r_block = await guest_a_client.post(
                 f"/api/groups/{gid}/items",
                 headers=guest_a_hdr,
@@ -329,7 +314,6 @@ def test_group_order_end_to_end_isolation_and_rate_limit(
             assert r_block.status_code == 422
             assert r_block.json()["error"]["code"] == "DIET_BLOCKED"
 
-            # Guest A also blocked from peanut dish if present
             if fixtures["peanut"]:
                 r_pnut = await guest_a_client.post(
                     f"/api/groups/{gid}/items",
@@ -338,7 +322,6 @@ def test_group_order_end_to_end_isolation_and_rate_limit(
                 )
                 assert r_pnut.status_code == 422
 
-            # Guest A adds Jain safe dish -> locks restaurant
             r_add_a = await guest_a_client.post(
                 f"/api/groups/{gid}/items",
                 headers=guest_a_hdr,
@@ -348,14 +331,12 @@ def test_group_order_end_to_end_isolation_and_rate_limit(
             assert r_add_a.json()["restaurant"]["id"] == fixtures["r1_id"]
             v_after_a = r_add_a.json()["version"]
 
-            # Guest A's catalogue respects locked restaurant + marks non-Jain dishes disallowed
             cat_a = await guest_a_client.get(f"/api/groups/{gid}/catalogue", headers=guest_a_hdr)
             assert cat_a.status_code == 200
             cat_dishes = {d["id"]: d for d in cat_a.json()["results"]}
             if fixtures["non_jain"]["id"] in cat_dishes:
                 assert cat_dishes[fixtures["non_jain"]["id"]]["allowed"] is False
 
-            # Guest B trying another restaurant raises 409 CART_CONFLICT
             r_conf = await guest_b_client.post(
                 f"/api/groups/{gid}/items",
                 headers=guest_b_hdr,
@@ -364,7 +345,6 @@ def test_group_order_end_to_end_isolation_and_rate_limit(
             assert r_conf.status_code == 409
             assert r_conf.json()["error"]["code"] == "CART_CONFLICT"
 
-            # Guest B adds allowed dish on locked restaurant
             r_add_b = await guest_b_client.post(
                 f"/api/groups/{gid}/items",
                 headers=guest_b_hdr,
@@ -372,13 +352,9 @@ def test_group_order_end_to_end_isolation_and_rate_limit(
             )
             assert r_add_b.status_code == 200
 
-            # Guest CANNOT preview, place order, or remove another participant
             assert (await guest_a_client.post(f"/api/groups/{gid}/preview")).status_code == 401
-            # Even with X-Group-Token directly on service? Host endpoint requires owner AuthContext -> 401 without user auth;
-            # outsider with AuthContext also gets 403 GROUP_ACCESS_DENIED.
             assert (await outsider_client.post(f"/api/groups/{gid}/preview", headers=out_hdr)).status_code == 403
 
-            # 5. Host previews group order, then Guest A edits -> revokes preview (CONFIRMATION_STALE)
             rp1 = await host_client.post(f"/api/groups/{gid}/preview", headers=host_hdr)
             assert rp1.status_code == 200, rp1.text
             stale_cid = rp1.json()["confirmation_id"]
@@ -404,7 +380,6 @@ def test_group_order_end_to_end_isolation_and_rate_limit(
             assert r_stale_place.status_code == 409
             assert r_stale_place.json()["error"]["code"] == "CONFIRMATION_STALE"
 
-            # 6. Host removes Guest B -> B loses access immediately and lines are stripped
             r_rem = await host_client.delete(
                 f"/api/groups/{gid}/members/{guest_b_id}",
                 headers=host_hdr,
@@ -416,7 +391,6 @@ def test_group_order_end_to_end_isolation_and_rate_limit(
             assert r_b_check.status_code == 403
             assert r_b_check.json()["error"]["code"] == "PARTICIPANT_REMOVED"
 
-            # 7. Host adds enough quantity of an eligible dish to exceed ₹2,000 -> verify high_value ack + order creation
             unit_p = fixtures["expensive_veg_df"]["price"]
             qty_needed = max(1, (2100 // max(1, unit_p)) + 1)
             r_host_add = await host_client.post(
@@ -433,7 +407,6 @@ def test_group_order_end_to_end_isolation_and_rate_limit(
             cid2 = p2["confirmation_id"]
             idem_key = f"grp-idem-{uuid.uuid4().hex}"
 
-            # Missing high_value ack fails cleanly with CONFIRMATION_ACK_REQUIRED
             r_no_ack = await host_client.post(
                 f"/api/groups/{gid}/orders",
                 headers=host_hdr,
@@ -442,7 +415,6 @@ def test_group_order_end_to_end_isolation_and_rate_limit(
             assert r_no_ack.status_code == 422
             assert r_no_ack.json()["error"]["code"] == "CONFIRMATION_ACK_REQUIRED"
 
-            # Supplying required ack places real order (201) + idempotent replay (200)
             acks = list(p2["requires_ack"])
             r_place = await host_client.post(
                 f"/api/groups/{gid}/orders",
@@ -464,14 +436,12 @@ def test_group_order_end_to_end_isolation_and_rate_limit(
             assert r_replay.status_code == 200
             assert r_replay.json()["order_id"] == placed["order_id"]
 
-            # Guest A still visible in read-only state with placed_order_id linked
             r_done_state = await guest_a_client.get(f"/api/groups/{gid}", headers=guest_a_hdr)
             assert r_done_state.status_code == 200
             assert r_done_state.json()["status"] == "PLACED"
             assert r_done_state.json()["placed_order_id"] == placed["order_id"]
             assert any(p["id"] == guest_a_id for p in r_done_state.json()["participants"])
 
-            # 8. Host creating & closing a second group expires it immediately (no auto-place)
             rg2 = await host_client.post(
                 "/api/groups",
                 headers=host_hdr,
@@ -493,7 +463,6 @@ def test_group_order_end_to_end_isolation_and_rate_limit(
             assert r_closed_join.json()["error"]["code"] == "GROUP_CLOSED"
 
     _run_async(_scenario())
-
 
 def test_context_suggestions_weather_cache_fallback_and_opt_out(
     _clean_phase11: tuple[list[str], list[str]],
@@ -523,7 +492,6 @@ def test_context_suggestions_weather_cache_fallback_and_opt_out(
             csrf = r.json()["csrf_token"]
             hdr = {"Origin": "http://testserver", "X-CSRF-Token": csrf}
 
-            # 1. Mock Open-Meteo response (Light rain 61, 21.5°C) while letting local ASGITransport requests pass through
             calls = {"n": 0}
             orig_get = httpx.AsyncClient.get
 
@@ -558,12 +526,10 @@ def test_context_suggestions_weather_cache_fallback_and_opt_out(
                 assert "soup" not in dish["name"].lower()
                 assert "soup" not in dish["concept_id"].lower()
 
-            # Second request reuses weather_cache (calls["n"] stays 1)
             s2 = await client.get("/api/suggestions", headers=hdr)
             assert s2.status_code == 200
             assert calls["n"] == 1
 
-            # 2. Opt-out persistence skips weather without errors
             ropt = await client.post("/api/suggestions/opt-out", headers=hdr, json={"opt_out": True})
             assert ropt.status_code == 200
             assert ropt.json()["suggestions_opt_out"] is True
@@ -573,7 +539,6 @@ def test_context_suggestions_weather_cache_fallback_and_opt_out(
             assert s3.json()["weather"] is None
             assert "opted out" in (s3.json()["weather_unavailable_reason"] or "").lower()
 
-            # Turn opt-out back off and simulate weather provider outage on fresh city Pune
             r_on = await client.post("/api/suggestions/opt-out", headers=hdr, json={"opt_out": False})
             assert r_on.status_code == 200
             r_city = await client.patch("/api/me", headers=hdr, json={"city": "Pune"})

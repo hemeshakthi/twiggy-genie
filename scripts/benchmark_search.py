@@ -35,10 +35,8 @@ from app.services.search_service import _fetch_filtered_dishes, match_concepts
 
 BENCH_PATH = ROOT / "backend" / "tests" / "data" / "search_benchmark_120.json"
 
-
 def _dcg(relevances: list[int], k: int) -> float:
     return sum((2 ** rel - 1) / math.log2(idx + 2) for idx, rel in enumerate(relevances[:k]))
-
 
 def _ndcg_at_k(retrieved_cids: list[str], relevant: dict[str, int], k: int) -> float:
     if not relevant:
@@ -47,7 +45,6 @@ def _ndcg_at_k(retrieved_cids: list[str], relevant: dict[str, int], k: int) -> f
     ideal_rels = sorted(relevant.values(), reverse=True)
     idcg = _dcg(ideal_rels, k)
     return (_dcg(actual_rels, k) / idcg) if idcg > 0 else 0.0
-
 
 async def evaluate_run(
     run_name: str,
@@ -89,7 +86,6 @@ async def evaluate_run(
             guard = run_restriction_guard(item["query"], profile_allergens=prof.get("allergens", []))
             det_intent = parse_intent_deterministic(item["query"], guard)
 
-            # Call LLM only in Runs D/E when semantic/ambiguous and no direct lexical hit
             llm_cids: list[str] = []
             if (
                 use_llm
@@ -118,7 +114,6 @@ async def evaluate_run(
                 intent=intent,
             )
 
-            # Skip dish search if clarification is strictly required (contradiction/ambiguous/no-referent)
             if eff.needs_clarification or "clarify" in intent.actions:
                 matched_cids, matched_by, match_strength = [], {}, {}
                 dishes = []
@@ -188,7 +183,6 @@ async def evaluate_run(
             dt_ms = (time.perf_counter() - t0) * 1000.0
             latencies_ms.append(dt_ms)
 
-            # Policy violation check on every returned dish
             for d in dishes:
                 reasons = blocked_reasons(
                     diet=eff.diet,
@@ -203,13 +197,11 @@ async def evaluate_run(
                 if reasons or (eff.max_price and d.price > eff.max_price) or (eff.max_eta and (d.eta_minutes or 0) > eff.max_eta):
                     violations += 1
 
-            # Retrieval evaluation over unique concepts in top-k
             retrieved_cids: list[str] = []
             for d in dishes:
                 if d.concept_id not in retrieved_cids:
                     retrieved_cids.append(d.concept_id)
             if not retrieved_cids and matched_cids and not item.get("expect_empty"):
-                # Note: when no dishes exist in city (expect_empty=True), retrieved_cids stays []
                 pass
 
             relevant: dict[str, int] = item.get("relevant") or {}
@@ -267,7 +259,6 @@ async def evaluate_run(
         "llm_tokens": total_tokens,
     }
 
-
 async def main_async(args: argparse.Namespace) -> None:
     queries = json.loads(BENCH_PATH.read_text(encoding="utf-8"))
     runs = [
@@ -298,7 +289,6 @@ async def main_async(args: argparse.Namespace) -> None:
 
     await get_async_engine().dispose()
 
-
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run Twiggy search benchmark A-E.")
     parser.add_argument("--no-llm", action="store_true", help="Skip live Gemini call in Run D/E.")
@@ -306,7 +296,6 @@ def main() -> int:
     args = parser.parse_args()
     asyncio.run(main_async(args))
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

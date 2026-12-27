@@ -8,7 +8,6 @@ from dataclasses import dataclass
 from app.schemas.catalogue import DishOut
 from app.services.ontology_service import get_ontology
 
-
 @dataclass(frozen=True)
 class RankingWeights:
     """Configurable transparent weights (unknown properties score 0)."""
@@ -19,7 +18,6 @@ class RankingWeights:
     rating_weight: float = 0.6
     eta_penalty_per_min: float = 0.03
     price_value_weight: float = 0.3
-
 
 def score_dish_candidate(
     dish: DishOut,
@@ -55,7 +53,6 @@ def score_dish_candidate(
 
     return round(score, 6)
 
-
 def collapse_variants_and_diversify(
     scored: list[tuple[float, int, DishOut]],
     *,
@@ -78,7 +75,6 @@ def collapse_variants_and_diversify(
         if len(by_restaurant[dish.restaurant_id]) < max_per_restaurant:
             by_restaurant[dish.restaurant_id].append(dish)
 
-    # Round-robin pick from restaurant buckets first so one branch doesn't crowd out others
     diversified: list[DishOut] = []
     used_ids: set[str] = set()
     round_idx = 0

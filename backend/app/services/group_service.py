@@ -49,7 +49,6 @@ from app.services.pricing import (
 
 BUDGET_SPLIT_NOTE = "Informational per-person split only — no payment processing is performed."
 
-
 async def _revoke_group_confirmations(db: AsyncSession, group_id: uuid.UUID, *, reason: str) -> None:
     await db.execute(
         update(Confirmation)
@@ -60,7 +59,6 @@ async def _revoke_group_confirmations(db: AsyncSession, group_id: uuid.UUID, *, 
         )
         .values(revoked_at=datetime.now(timezone.utc), revoke_reason=reason)
     )
-
 
 async def _lock_group(db: AsyncSession, group_id: uuid.UUID) -> Group:
     grp = (
@@ -77,7 +75,6 @@ async def _lock_group(db: AsyncSession, group_id: uuid.UUID) -> Group:
         await _revoke_group_confirmations(db, grp.id, reason="group_expired")
         await db.commit()
     return grp
-
 
 async def _build_group_state(
     db: AsyncSession,
@@ -208,10 +205,10 @@ async def _build_group_state(
             GroupParticipantOut(
                 id=p.id,
                 display_name=p.display_name,
-                diet=p.diet,  # type: ignore[arg-type]
-                allergens=list(p.allergens),  # type: ignore[arg-type]
-                role=p.role,  # type: ignore[arg-type]
-                status=p.status,  # type: ignore[arg-type]
+                diet=p.diet,
+                allergens=list(p.allergens),
+                role=p.role,
+                status=p.status,
                 subtotal=sub,
                 budget_status=b_status,
                 joined_at=p.joined_at,
@@ -233,12 +230,11 @@ async def _build_group_state(
         active_confirmation_id=grp.active_confirmation_id,
         placed_order_id=grp.placed_order_id,
         my_participant_id=actor.id,
-        my_role=actor.role,  # type: ignore[arg-type]
+        my_role=actor.role,
         participants=parts_out,
         items=items_out,
         warnings=list(dict.fromkeys(warnings)),
     )
-
 
 async def create_group(
     db: AsyncSession,
@@ -288,7 +284,6 @@ async def create_group(
     await db.commit()
     state = await _build_group_state(db, grp, owner_part, settings)
     return CreateGroupResponse(group=state, invite_token=raw_invite, invite_path=f"/g/{raw_invite}")
-
 
 async def list_my_groups(
     db: AsyncSession,
@@ -348,13 +343,12 @@ async def list_my_groups(
                 participant_count=active_cnt,
                 total=total,
                 expires_at=grp.expires_at,
-                my_role=part.role,  # type: ignore[arg-type]
+                my_role=part.role,
             )
         )
     if dirty:
         await db.commit()
     return out
-
 
 async def join_group_by_invite(
     db: AsyncSession,
@@ -388,7 +382,6 @@ async def join_group_by_invite(
             f"This group invite is no longer open (status: {grp.status}).",
         )
 
-    # Check if authenticated user is already an active participant
     if current_user is not None:
         existing_user_part = (
             await db.execute(
@@ -437,7 +430,6 @@ async def join_group_by_invite(
     state = await _build_group_state(db, grp, guest, settings)
     return JoinGroupResponse(group=state, participant_token=raw_ptok)
 
-
 async def resolve_group_actor(
     db: AsyncSession,
     group_id: uuid.UUID,
@@ -478,7 +470,6 @@ async def resolve_group_actor(
         raise AppError(403, "PARTICIPANT_REMOVED", "Your access to this group was removed by the host.")
     return grp, part
 
-
 async def get_group_state(
     db: AsyncSession,
     group_id: uuid.UUID,
@@ -487,7 +478,6 @@ async def get_group_state(
 ) -> GroupStateOut:
     grp = await _lock_group(db, group_id)
     return await _build_group_state(db, grp, actor, settings)
-
 
 async def mutate_group_item(
     db: AsyncSession,
@@ -609,7 +599,6 @@ async def mutate_group_item(
     await db.commit()
     return await _build_group_state(db, grp, actor, settings)
 
-
 async def remove_group_participant(
     db: AsyncSession,
     group_id: uuid.UUID,
@@ -640,7 +629,6 @@ async def remove_group_participant(
 
     target.status = "REMOVED"
     target.removed_at = datetime.now(timezone.utc)
-    # Keep token_hash intact so resolve_group_actor identifies the removed guest and returns PARTICIPANT_REMOVED (403)
     await db.execute(
         delete(GroupItem).where(
             GroupItem.group_id == grp.id,
@@ -658,7 +646,6 @@ async def remove_group_participant(
     await _revoke_group_confirmations(db, grp.id, reason="participant_removed")
     await db.commit()
     return await _build_group_state(db, grp, owner_actor, settings)
-
 
 async def close_group(
     db: AsyncSession,
@@ -678,7 +665,6 @@ async def close_group(
     await _revoke_group_confirmations(db, grp.id, reason="owner_closed_group")
     await db.commit()
     return await _build_group_state(db, grp, owner_actor, settings)
-
 
 async def preview_group_order(
     db: AsyncSession,
@@ -771,7 +757,7 @@ async def preview_group_order(
                 unit_price=dish.price,
                 quantity=gi.quantity,
                 line_total=compute_line_total(dish.price, gi.quantity),
-                veg_type=dish.veg_type,  # type: ignore[arg-type]
+                veg_type=dish.veg_type,
                 jain_friendly=dish.jain_friendly,
                 allergens=list(dish.allergens),
                 is_available=dish.is_available,
@@ -848,7 +834,6 @@ async def preview_group_order(
         warnings=([state.restaurant.hours_warning] if state.restaurant.hours_warning else []) + [BUDGET_SPLIT_NOTE],
     )
 
-
 async def place_group_order(
     db: AsyncSession,
     group_id: uuid.UUID,
@@ -862,7 +847,6 @@ async def place_group_order(
     if owner_actor.role != "owner" or owner_user is None or owner_profile is None:
         raise AppError(403, "OWNER_ONLY", "Only the group host can place the group order.")
 
-    # Idempotency check
     existing_idem = (
         await db.execute(
             select(Order)

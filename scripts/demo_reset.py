@@ -26,7 +26,6 @@ from app.models.users import RateLimitBucket, User
 if sys.platform == "win32":
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
-
 async def reset_demo_accounts(*, prefix: str = "demo-", dry_run: bool = False) -> dict[str, int]:
     """Delete disposable demo accounts matching `<prefix>%@twiggy.app`."""
     pattern = f"{prefix}%@twiggy.app"
@@ -44,7 +43,6 @@ async def reset_demo_accounts(*, prefix: str = "demo-", dry_run: bool = False) -
         deleted_users = 0
         deleted_rate_limits = 0
         if user_ids:
-            # Clean any user-scoped rate-limit rows first
             rl_res = await db.execute(
                 delete(RateLimitBucket).where(RateLimitBucket.subject.in_([str(uid) for uid in user_ids]))
             )
@@ -57,7 +55,6 @@ async def reset_demo_accounts(*, prefix: str = "demo-", dry_run: bool = False) -
             "deleted_users": deleted_users,
             "deleted_rate_limits": deleted_rate_limits,
         }
-
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Safely clean up disposable demo-%@twiggy.app accounts.")
@@ -91,7 +88,6 @@ def main() -> int:
         f"deleted_rate_limits={result['deleted_rate_limits']}"
     )
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

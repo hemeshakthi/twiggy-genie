@@ -53,7 +53,6 @@ router = APIRouter(prefix="/api/groups", tags=["groups"])
 GROUP_TOKEN_COOKIE = "twiggy_group_token"
 GROUP_TOKEN_HEADER = "X-Group-Token"
 
-
 async def _resolve_optional_user(
     request: Request,
     db: AsyncSession,
@@ -81,7 +80,6 @@ async def _resolve_optional_user(
 
     return None, None, False
 
-
 def _extract_group_token(
     request: Request,
     settings: Settings,
@@ -98,7 +96,6 @@ def _extract_group_token(
             validate_csrf_and_origin(request, settings)
         return cookie_val.strip()
     return None
-
 
 def _set_guest_cookies(
     response: Response,
@@ -128,7 +125,6 @@ def _set_guest_cookies(
             path="/",
         )
 
-
 @router.get("", response_model=list[GroupListItemOut])
 async def read_my_groups(
     ctx: AuthContext = Depends(get_auth_context),
@@ -136,7 +132,6 @@ async def read_my_groups(
     settings: Settings = Depends(get_settings),
 ) -> list[GroupListItemOut]:
     return await list_my_groups(db, ctx.user, settings)
-
 
 @router.post("", response_model=CreateGroupResponse, status_code=201)
 async def create_new_group(
@@ -146,7 +141,6 @@ async def create_new_group(
     settings: Settings = Depends(get_settings),
 ) -> CreateGroupResponse:
     return await create_group(db, ctx.user, ctx.profile, settings, payload)
-
 
 @router.post("/join/{invite_token}", response_model=JoinGroupResponse)
 async def join_group(
@@ -180,7 +174,6 @@ async def join_group(
     _set_guest_cookies(response, request, joined.participant_token, settings)
     return joined
 
-
 @router.get("/{group_id}", response_model=GroupStateOut)
 async def read_group_state(
     group_id: uuid.UUID,
@@ -197,7 +190,6 @@ async def read_group_state(
         raw_participant_token=raw_ptok,
     )
     return await get_group_state(db, group_id, actor, settings)
-
 
 @router.get("/{group_id}/catalogue", response_model=SearchResponse)
 async def browse_group_catalogue(
@@ -264,7 +256,6 @@ async def browse_group_catalogue(
         limit=limit,
     )
 
-
 @router.post("/{group_id}/items", response_model=GroupStateOut)
 async def mutate_items(
     group_id: uuid.UUID,
@@ -283,7 +274,6 @@ async def mutate_items(
     )
     return await mutate_group_item(db, group_id, actor, payload, settings)
 
-
 @router.delete("/{group_id}/members/{participant_id}", response_model=GroupStateOut)
 async def remove_member(
     group_id: uuid.UUID,
@@ -300,7 +290,6 @@ async def remove_member(
     )
     return await remove_group_participant(db, group_id, actor, participant_id, settings)
 
-
 @router.post("/{group_id}/close", response_model=GroupStateOut)
 async def close_group_session(
     group_id: uuid.UUID,
@@ -316,7 +305,6 @@ async def close_group_session(
     )
     return await close_group(db, group_id, actor, settings)
 
-
 @router.post("/{group_id}/preview", response_model=OrderPreviewResponse)
 async def preview_group(
     group_id: uuid.UUID,
@@ -331,7 +319,6 @@ async def preview_group(
         raw_participant_token=None,
     )
     return await preview_group_order(db, group_id, actor, ctx.user, ctx.profile, settings)
-
 
 @router.post("/{group_id}/orders", response_model=OrderOut)
 async def place_group(

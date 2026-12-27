@@ -19,7 +19,6 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
 
-
 class UserFavourite(Base):
     """Per-user bookmarked dish or restaurant."""
 
@@ -44,7 +43,6 @@ class UserFavourite(Base):
         server_default=func.now(),
     )
 
-
 class RecentSearch(Base):
     """Per-user recent search history."""
 
@@ -68,7 +66,6 @@ class RecentSearch(Base):
         nullable=False,
         server_default=func.now(),
     )
-
 
 class SavedMeal(Base):
     """Per-user saved meal combination tied to actual DB dish IDs and quantities."""
@@ -103,7 +100,6 @@ class SavedMeal(Base):
         server_default=func.now(),
         onupdate=func.now(),
     )
-
 
 class DismissedNotice(Base):
     """Persisted dismissal records for derived in-app order/group activity notices."""

@@ -16,14 +16,12 @@ logger = logging.getLogger(__name__)
 
 _RETRYABLE_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
 
-
 class LLMUnavailableError(RuntimeError):
     """Raised when all configured LLM keys/models fail or are unavailable."""
 
     def __init__(self, message: str, error_category: str = "provider_unavailable") -> None:
         super().__init__(message)
         self.error_category = error_category
-
 
 @dataclass(frozen=True, slots=True)
 class LLMResponse:
@@ -36,7 +34,6 @@ class LLMResponse:
     total_tokens: int | None = None
     fallback_used: bool = False
     attempts: list[dict[str, Any]] = field(default_factory=list)
-
 
 class GeminiAdapter:
     """Calls Gemini REST API trying the primary key first, then fallback key on failure.
@@ -229,7 +226,6 @@ class GeminiAdapter:
                             category,
                         )
                         continue
-                    # Non-retryable client error (e.g. bad payload): stop immediately
                     raise LLMUnavailableError(
                         f"Gemini rejected request with status {resp.status_code}.",
                         error_category=category,

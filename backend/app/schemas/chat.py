@@ -8,7 +8,6 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-
 class ChatSendRequest(BaseModel):
     """User turn submitted to POST /api/chat."""
 
@@ -16,7 +15,6 @@ class ChatSendRequest(BaseModel):
     conversation_id: uuid.UUID | None = None
     text: str = Field(min_length=1, max_length=4000)
     input_mode: Literal["text", "voice"] = "text"
-
 
 class ChatMessageOut(BaseModel):
     """Serialized persisted conversation message."""
@@ -29,7 +27,6 @@ class ChatMessageOut(BaseModel):
     cards: list[dict[str, Any]] = Field(default_factory=list)
     metadata: dict[str, Any] = Field(default_factory=dict)
     created_at: datetime
-
 
 class ConversationStateOut(BaseModel):
     """Full persisted Genie conversation snapshot returned by GET /api/chat."""

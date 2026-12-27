@@ -16,7 +16,6 @@ down_revision: Union[str, Sequence[str], None] = "0001_phase3_foundation"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
-
 def upgrade() -> None:
     op.execute("CREATE SEQUENCE IF NOT EXISTS order_number_seq START WITH 1001 INCREMENT BY 1")
 
@@ -161,7 +160,6 @@ def upgrade() -> None:
         sa.UniqueConstraint("order_id", "status", name="uq_order_events_order_status"),
     )
     op.create_index("ix_order_events_order_id", "order_events", ["order_id"])
-
 
 def downgrade() -> None:
     op.drop_index("ix_order_events_order_id", table_name="order_events")

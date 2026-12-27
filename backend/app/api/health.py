@@ -9,12 +9,10 @@ from app.db.session import check_database_health
 
 router = APIRouter(prefix="/health", tags=["health"])
 
-
 @router.get("/live")
 async def health_live() -> dict[str, str]:
     """Process liveness check."""
     return {"status": "alive"}
-
 
 @router.get("/ready")
 async def health_ready() -> dict[str, str]:

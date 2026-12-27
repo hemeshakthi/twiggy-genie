@@ -16,7 +16,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.core.config import get_settings, resolve_connect_args
 from app.db.session import check_database_health, get_async_engine, get_sync_engine
 
-
 def test_sync_sqlalchemy_select_1() -> None:
     get_settings.cache_clear()
     get_sync_engine.cache_clear()
@@ -24,7 +23,6 @@ def test_sync_sqlalchemy_select_1() -> None:
     with engine.connect() as conn:
         result = conn.execute(text("SELECT 1")).scalar_one()
     assert result == 1
-
 
 def test_async_sqlalchemy_select_1() -> None:
     if sys.platform == "win32":
@@ -44,7 +42,6 @@ def test_async_sqlalchemy_select_1() -> None:
     assert status["select_1"] == 1
     assert bool(status["database"])
     assert "PostgreSQL" in status["version"]
-
 
 def test_alembic_unpooled_connection() -> None:
     backend_dir = Path(__file__).resolve().parents[1]

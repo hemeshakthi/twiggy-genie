@@ -22,7 +22,6 @@ from app.schemas.chat import ChatSendRequest, ConversationStateOut
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
 
-
 @router.get("", response_model=ConversationStateOut)
 async def read_chat_history(
     conversation_id: uuid.UUID | None = Query(default=None),
@@ -31,7 +30,6 @@ async def read_chat_history(
 ) -> ConversationStateOut:
     return await get_conversation_state(db, ctx.user)
 
-
 @router.delete("")
 async def clear_chat_history(
     conversation_id: uuid.UUID | None = Query(default=None),
@@ -39,7 +37,6 @@ async def clear_chat_history(
     db: AsyncSession = Depends(get_db),
 ) -> dict:
     return await reset_conversation(db, ctx.user)
-
 
 @router.post("")
 async def send_chat_message(

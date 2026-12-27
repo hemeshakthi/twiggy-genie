@@ -21,7 +21,6 @@ _SCRYPT_N = 2**14
 _SCRYPT_R = 8
 _SCRYPT_P = 1
 
-
 def _hash_password_sync(password: str) -> str:
     salt = secrets.token_bytes(16)
     digest = hashlib.scrypt(
@@ -32,7 +31,6 @@ def _hash_password_sync(password: str) -> str:
         p=_SCRYPT_P,
     )
     return f"scrypt${salt.hex()}${digest.hex()}"
-
 
 def _verify_password_sync(password: str, stored_hash: str) -> bool:
     parts = stored_hash.split("$")
@@ -49,26 +47,21 @@ def _verify_password_sync(password: str, stored_hash: str) -> bool:
     )
     return hmac.compare_digest(candidate, expected)
 
-
 async def hash_password(password: str) -> str:
     """Hash password in a worker thread so async loop is never blocked."""
     return await asyncio.to_thread(_hash_password_sync, password)
-
 
 async def verify_password(password: str, stored_hash: str) -> bool:
     """Verify password in a worker thread using constant-time comparison."""
     return await asyncio.to_thread(_verify_password_sync, password, stored_hash)
 
-
 def generate_raw_token() -> str:
     """Create a high-entropy bearer or session token."""
     return secrets.token_urlsafe(32)
 
-
 def hash_token(raw_token: str) -> str:
     """Hash raw token with SHA-256 for storage and constant-time DB lookup."""
     return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
-
 
 def set_session_cookies(
     response: Response,
@@ -98,12 +91,10 @@ def set_session_cookies(
         path="/",
     )
 
-
 def clear_session_cookies(response: Response) -> None:
     """Clear web auth and CSRF cookies."""
     response.delete_cookie(SESSION_COOKIE_NAME, path="/")
     response.delete_cookie(CSRF_COOKIE_NAME, path="/")
-
 
 def validate_csrf_and_origin(request: Request, settings: Settings) -> None:
     """Enforce CSRF double-submit token and Origin check on cookie-authenticated writes."""

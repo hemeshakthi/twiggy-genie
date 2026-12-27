@@ -16,7 +16,6 @@ down_revision: Union[str, Sequence[str], None] = "0004_phase10_memory"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
-
 def upgrade() -> None:
     op.add_column(
         "profiles",
@@ -116,7 +115,6 @@ def upgrade() -> None:
         sa.Column("expires_at", sa.DateTime(timezone=True), nullable=False),
         sa.PrimaryKeyConstraint("city"),
     )
-
 
 def downgrade() -> None:
     op.drop_table("weather_cache")

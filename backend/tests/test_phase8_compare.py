@@ -17,12 +17,10 @@ from app.core.config import get_settings
 from app.db.session import get_async_engine, get_sync_engine
 from app.main import create_app
 
-
 def _run_async(coro):
     if sys.platform == "win32":
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
     return asyncio.run(coro)
-
 
 @pytest.fixture(autouse=True)
 def _clean_users(monkeypatch: pytest.MonkeyPatch):
@@ -38,7 +36,6 @@ def _clean_users(monkeypatch: pytest.MonkeyPatch):
             text("DELETE FROM users WHERE email LIKE 'e2e-%@twiggy.test' AND created_at > now() - interval '2 hours'")
         )
 
-
 def test_compare_endpoint_same_origin_csrf_and_spa_fallback(
     _clean_users: list[str],
 ) -> None:
@@ -50,7 +47,6 @@ def test_compare_endpoint_same_origin_csrf_and_spa_fallback(
         app = create_app()
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(transport=transport, base_url="http://127.0.0.1:8018") as client:
-            # 1. Signup sets cookies + CSRF token
             r_signup = await client.post(
                 "/api/signup",
                 json={
@@ -65,7 +61,6 @@ def test_compare_endpoint_same_origin_csrf_and_spa_fallback(
             assert r_signup.status_code == 201
             csrf = r_signup.json()["csrf_token"]
 
-            # 2. Same-origin write on non-default port passes
             r_patch = await client.patch(
                 "/api/me",
                 json={"budget": 750},
@@ -74,7 +69,6 @@ def test_compare_endpoint_same_origin_csrf_and_spa_fallback(
             assert r_patch.status_code == 200
             assert r_patch.json()["budget"] == 750
 
-            # 3. Cross-origin cookie write fails loudly with 403 ORIGIN_DENIED
             r_evil = await client.patch(
                 "/api/me",
                 json={"budget": 100},
@@ -83,7 +77,6 @@ def test_compare_endpoint_same_origin_csrf_and_spa_fallback(
             assert r_evil.status_code == 403
             assert r_evil.json()["error"]["code"] == "ORIGIN_DENIED"
 
-            # 4. Compare endpoint returns real metrics and never leaks descriptions (incl. R007 injected text)
             r_cmp = await client.get("/api/restaurants/compare?ids=R001,R007")
             assert r_cmp.status_code == 200
             payload = r_cmp.json()
@@ -93,12 +86,10 @@ def test_compare_endpoint_same_origin_csrf_and_spa_fallback(
                 assert "eligible_dish_count" in rest
                 assert rest["eta_minutes"] > 0
 
-            # 5. Unknown /api path returns JSON 404 even when frontend/dist SPA fallback exists
             r_api_missing = await client.get("/api/does-not-exist")
             assert r_api_missing.status_code == 404
             assert r_api_missing.json()["error"]["code"] == "NOT_FOUND"
 
-            # 6. Client SPA route serves HTML when built
             r_spa = await client.get("/search")
             assert r_spa.status_code == 200
             assert "text/html" in r_spa.headers.get("content-type", "")

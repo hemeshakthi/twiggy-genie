@@ -14,7 +14,6 @@ from app.db.session import get_db
 from app.models.users import ApiToken, Profile, User
 from app.services.auth_service import resolve_user_by_raw_token
 
-
 @dataclass(frozen=True)
 class AuthContext:
     """Verified user, profile, token metadata, and auth mode."""
@@ -23,7 +22,6 @@ class AuthContext:
     profile: Profile
     token: ApiToken
     via_cookie: bool
-
 
 async def get_auth_context(
     request: Request,

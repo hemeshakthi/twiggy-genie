@@ -184,7 +184,6 @@ export function GeniePage() {
     message: string;
   } | null>(null);
 
-  // Voice Genie (S19)
   const speechCtor = getSpeechRecognitionCtor();
   const ttsSupported =
     typeof window !== "undefined" && "speechSynthesis" in window;
@@ -238,7 +237,7 @@ export function GeniePage() {
   }
 
   function toggleVoiceMic() {
-    // Barge-in (V2): starting voice input immediately stops TTS output
+
     stopSpeaking();
     setVoiceNotice(null);
 
@@ -559,7 +558,7 @@ export function GeniePage() {
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-4">
-      {/* Header + Voice controls */}
+
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D7DDD9] bg-white px-4 py-3">
         <div>
           <h1 className="flex items-center gap-2 text-lg font-extrabold text-[#17211C]">
@@ -615,7 +614,6 @@ export function GeniePage() {
         </div>
       </div>
 
-      {/* Guardrails Pill Bar */}
       {profile && (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#D7DDD9] bg-white px-4 py-2.5 text-xs">
           <span className="inline-flex items-center gap-1 font-bold text-[#1F6B4A]">
@@ -657,7 +655,6 @@ export function GeniePage() {
         </div>
       )}
 
-      {/* Conversation feed */}
       <div className="min-h-[380px] space-y-4 rounded-2xl border border-[#D7DDD9] bg-white p-4 sm:p-5">
         {chatQuery.isError && (
           <ErrorBanner
@@ -791,7 +788,6 @@ export function GeniePage() {
         <div ref={feedEndRef} />
       </div>
 
-      {/* Composer */}
       <form
         onSubmit={(e) => {
           e.preventDefault();

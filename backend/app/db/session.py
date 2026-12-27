@@ -17,7 +17,6 @@ from sqlalchemy.pool import NullPool
 
 from app.core.config import Settings, get_settings, resolve_connect_args
 
-
 def _pool_kwargs(settings: Settings, db_url: str) -> dict[str, Any]:
     kwargs: dict[str, Any] = {}
     connect_args = resolve_connect_args(db_url)
@@ -36,7 +35,6 @@ def _pool_kwargs(settings: Settings, db_url: str) -> dict[str, Any]:
         )
     return kwargs
 
-
 @lru_cache(maxsize=1)
 def get_sync_engine() -> Engine:
     """Return cached synchronous SQLAlchemy Engine for Neon."""
@@ -44,14 +42,12 @@ def get_sync_engine() -> Engine:
     db_url = settings.sqlalchemy_database_url(unpooled=False)
     return create_engine(db_url, **_pool_kwargs(settings, db_url))
 
-
 @lru_cache(maxsize=1)
 def get_async_engine() -> AsyncEngine:
     """Return cached asynchronous SQLAlchemy Engine for Neon (psycopg3)."""
     settings = get_settings()
     db_url = settings.sqlalchemy_database_url(unpooled=False)
     return create_async_engine(db_url, **_pool_kwargs(settings, db_url))
-
 
 @lru_cache(maxsize=1)
 def get_async_sessionmaker() -> async_sessionmaker[AsyncSession]:
@@ -62,13 +58,11 @@ def get_async_sessionmaker() -> async_sessionmaker[AsyncSession]:
         autoflush=False,
     )
 
-
 async def get_db() -> AsyncIterator[AsyncSession]:
     """FastAPI dependency yielding an async database session."""
     session_factory = get_async_sessionmaker()
     async with session_factory() as session:
         yield session
-
 
 async def check_database_health() -> dict[str, Any]:
     """Execute `SELECT 1` and return non-secret Neon database status."""

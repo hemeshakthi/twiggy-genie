@@ -16,7 +16,6 @@ down_revision: Union[str, Sequence[str], None] = "0002_phase5_commerce"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
-
 def upgrade() -> None:
     op.create_table(
         "conversations",
@@ -67,7 +66,6 @@ def upgrade() -> None:
         sa.ForeignKeyConstraint(["user_id"], ["users.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("user_id", "day_ist"),
     )
-
 
 def downgrade() -> None:
     op.drop_table("chat_usage_counters")

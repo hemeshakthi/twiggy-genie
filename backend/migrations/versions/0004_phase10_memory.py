@@ -16,7 +16,6 @@ down_revision: Union[str, Sequence[str], None] = "0003_phase7_chat"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
-
 def upgrade() -> None:
     op.add_column(
         "profiles",
@@ -43,7 +42,6 @@ def upgrade() -> None:
         sa.UniqueConstraint("user_id", "memory_key", name="uq_preference_memories_user_key"),
     )
     op.create_index("ix_preference_memories_user_id", "preference_memories", ["user_id"])
-
 
 def downgrade() -> None:
     op.drop_index("ix_preference_memories_user_id", table_name="preference_memories")

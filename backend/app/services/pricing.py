@@ -13,18 +13,15 @@ CROSS_CONTACT_WARNING = (
     "surfaces or oil. Twiggy cannot guarantee zero cross-contact."
 )
 
-
 def compute_line_total(unit_price: int, quantity: int) -> int:
     """Compute exact integer rupee line total (no fake fees, taxes, or discounts)."""
     return int(unit_price) * int(quantity)
-
 
 def compute_cart_totals(lines: Sequence[tuple[int, int]]) -> tuple[int, int, int]:
     """Return (subtotal, total, item_count) for (unit_price, quantity) pairs."""
     subtotal = sum(compute_line_total(price, qty) for price, qty in lines)
     item_count = sum(int(qty) for _, qty in lines)
     return subtotal, subtotal, item_count
-
 
 def compute_snapshot_hash(
     *,
