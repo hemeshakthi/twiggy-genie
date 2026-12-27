@@ -85,6 +85,7 @@ class Profile(Base):
     require_app_approval: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     timezone: Mapped[str] = mapped_column(Text, nullable=False, default="Asia/Kolkata")
     memory_cleared_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    suggestions_opt_out: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
     )

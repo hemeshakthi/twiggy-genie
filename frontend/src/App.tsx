@@ -10,8 +10,8 @@ import { ConnectMcpPage } from "./pages/ConnectMcpPage";
 import { GeniePage } from "./pages/GeniePage";
 import { HomePage } from "./pages/HomePage";
 import { OrderDetailPage, OrdersPage } from "./pages/OrdersPage";
+import { GroupInvitePage, GroupOrdersPage } from "./pages/GroupOrdersPage";
 import {
-  GroupOrdersPage,
   MemoryPage,
   NoticesPage,
   NotFoundPage,
@@ -165,6 +165,22 @@ export default function App() {
           <ProtectedRoute>
             <GroupOrdersPage />
           </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/groups/:id"
+        element={
+          <ProtectedRoute>
+            <GroupOrdersPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/g/:invite"
+        element={
+          <AppShell>
+            <GroupInvitePage />
+          </AppShell>
         }
       />
       <Route

@@ -333,3 +333,104 @@ export interface MemoryListOut {
   total_completed_orders: number;
   min_orders_required: number;
 }
+
+export interface GroupParticipantOut {
+  id: string;
+  display_name: string;
+  diet: DietType;
+  allergens: AllergenType[];
+  role: "owner" | "guest";
+  status: "ACTIVE" | "REMOVED";
+  subtotal: number;
+  budget_status: string | null;
+  joined_at: string;
+}
+
+export interface GroupItemOut {
+  id: string;
+  participant_id: string;
+  participant_name: string;
+  dish_id: string;
+  dish_name: string;
+  concept_id: string;
+  unit_price: number;
+  quantity: number;
+  line_total: number;
+  veg_type: string;
+  jain_friendly: boolean;
+  allergens: string[];
+  image_url: string;
+  image_alt: string;
+  eligible: boolean;
+  blocked_reasons: string[];
+}
+
+export interface GroupStateOut {
+  id: string;
+  title: string;
+  status: string;
+  version: number;
+  restaurant: CartRestaurantOut | null;
+  expires_at: string;
+  per_person_budget: number | null;
+  budget_split_note: string;
+  subtotal: number;
+  total: number;
+  active_confirmation_id: string | null;
+  placed_order_id: string | null;
+  my_participant_id: string;
+  my_role: "owner" | "guest";
+  participants: GroupParticipantOut[];
+  items: GroupItemOut[];
+  warnings: string[];
+}
+
+export interface CreateGroupResponse {
+  group: GroupStateOut;
+  invite_token: string;
+  invite_path: string;
+}
+
+export interface JoinGroupResponse {
+  group: GroupStateOut;
+  participant_token: string;
+}
+
+export interface GroupListItemOut {
+  id: string;
+  title: string;
+  status: string;
+  restaurant_name: string | null;
+  participant_count: number;
+  total: number;
+  expires_at: string;
+  my_role: "owner" | "guest";
+}
+
+export interface WeatherSnapshotOut {
+  city: string;
+  provider: string;
+  attribution_url: string;
+  condition: string;
+  temp_c: number;
+  is_raining: boolean;
+  weather_code: number | null;
+  fetched_at: string;
+}
+
+export interface SuggestionDishOut {
+  dish: DishOut;
+  why_suggested: string;
+}
+
+export interface SuggestionsResponse {
+  meal_period: "breakfast" | "lunch" | "snacks" | "dinner";
+  meal_period_label: string;
+  ist_time: string;
+  city: string;
+  weather_opted_out: boolean;
+  weather: WeatherSnapshotOut | null;
+  weather_unavailable_reason: string | null;
+  suggestions: SuggestionDishOut[];
+  disclaimer: string;
+}

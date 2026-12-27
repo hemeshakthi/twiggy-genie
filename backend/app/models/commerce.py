@@ -111,10 +111,15 @@ class Confirmation(Base):
         ForeignKey("users.id", ondelete="CASCADE"),
         nullable=False,
     )
-    cart_id: Mapped[uuid.UUID] = mapped_column(
+    cart_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("carts.id", ondelete="CASCADE"),
-        nullable=False,
+        nullable=True,
+    )
+    group_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("groups.id", ondelete="CASCADE"),
+        nullable=True,
     )
     cart_version: Mapped[int] = mapped_column(Integer, nullable=False)
     restaurant_id: Mapped[str] = mapped_column(Text, nullable=False)

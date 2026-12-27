@@ -8,11 +8,11 @@ AI-first food commerce platform exposing three integrated surfaces over one Post
 
 ---
 
-## Current Build Status (Phase 7 Exit Gate Reached — Full Backend Verified)
+## Current Build Status (Phase 11 Exit Gate Reached — Full Web App, 46 Images, Group & Context Verified)
 
 | Component | Status | Verification |
 |---|---|---|
-| **Neon PostgreSQL + Alembic (`0001`–`0003`)** | Implemented & tested on Neon | `alembic upgrade head`, `SELECT 1` sync/async (`27/27` pytest cases passing) |
+| **Neon PostgreSQL + Alembic (`0001`–`0005`)** | Implemented & tested on Neon | `alembic upgrade head`, `SELECT 1` sync/async (`test_db_connection.py` passing) |
 | **Dataset Validation & Idempotent Seeder** | Implemented & tested on Neon | `120` restaurants, `3,000` dishes, `46` concepts, `6` cities (`0` quarantined) |
 | **46-Concept Ontology, Guard A, QueryIntent & Search RRF (`k=60`)** | Implemented & tested on Neon | Zero alias collisions, `GD1–GD8`, `RS1`, `B5`, `Q1–Q10`, `E11`, `EXPLAIN` index plans, bounded SQL count, zero injection text |
 | **120-Query Search Benchmark (`A–E`)** | Reproduced on Neon + Gemini | `0` policy violations; Run D `Recall@5` = `92.9%` dev (`26/28`) / `89.3%` holdout (`25/28`); Run E char-vectors rejected (`+0.0pp`) |
@@ -22,7 +22,7 @@ AI-first food commerce platform exposing three integrated surfaces over one Post
 | **Auth, Sessions/CSRF, Eval Token, Profiles, Addresses, MCP Tokens** | Implemented & tested on Neon | `POST /api/eval/token`, `POST /api/signup` (concurrent 409), `login`, `logout`, `GET/PATCH /api/me`, `/api/addresses` (preview revocation), `/api/tokens`, Postgres rate limits |
 | **Policy (`policy.py`), ETA (`eta.py`), Menus** | Implemented & tested on Neon | `D1–D7`, `T1–T7`, `F1–F4`, `B1–B8`, `S1`, `E1–E4`, `M1`, `M2`, `X4`, SQL-vs-Python parity |
 | **Gemini Primary/Fallback Adapter** | Implemented & tested | `gemini-3.5-flash-lite` primary, `gemini-3.1-flash-lite` fallback (`3/3` unit + live failover on `429`/`503`) |
-| **React Frontend (`S01–S21`), 46 Images, Voice/Memory/Group/Extras, Public Deploy** | Scheduled Phases 8–14 | Frozen specs in `docs/` |
+| **React Frontend (`S01–S21`), 46 Images, Voice/Memory/Group/Weather** | Implemented & tested locally | `46/46` reviewed dish WebPs (`scripts/check_images.py`), `S01–S21` Vite build + Playwright E2E + `@axe-core/playwright` (`0` violations) + 2-context group flow + IST/Open-Meteo suggestions |
 
 ---
 
@@ -82,6 +82,5 @@ Returns `200 {"token": "<bearer_token>"}` backed by a fresh persisted user/profi
 ---
 
 ## Honest Current Limitations
-- Full `S01–S21` React + Vite frontend (`frontend/`), **G1** correlated Genie SSE tool traces, **G2** derived preference memory (`>= 3` similar real orders with delete/clear & live revalidation), **G3** reconnect-safe live SSE order tracking (`/api/orders/{id}/events`), **Hinglish** understanding/replies, and **Voice** (`V1–V4` PTT STT, editable transcript, TTS barge-in, fallback) are implemented and verified locally.
-- Food photography manifest maps `3,000/3,000` dish IDs across `46` base concepts with clean monogram placeholders in the UI (`0 / 46` generated images present; held pending Antigravity `image-generator` capacity return).
-- Group ordering (`BG`), Open-Meteo weather layer (`BW`), saved meals/favourites/persisted notices, final eval harness (`M6`), and public Vercel production deployment are scheduled in **Phases 11–14**.
+- Full `S01–S21` React + Vite frontend (`frontend/`), **46/46** reviewed dish WebP assets mapped to `3,000` dishes (`frontend/public/images/`), **G1–G3** SSE traces/memory/tracking, **Hinglish**, **Voice (`V1–V4`)**, **Group Ordering (`/groups`, `/g/:invite`)** with per-participant dietary/allergen guardrails & informational split, and **IST Meal + Open-Meteo Context Suggestions (`/suggestions`)** with outage/opt-out fallback are implemented and verified locally.
+- Remaining extras (`EX1`, `EX2` custom meals, `EX5` persisted event notices), full `M6` agent evaluation suite, and public Vercel/Neon deployment verification are scheduled in **Phases 12–14**.

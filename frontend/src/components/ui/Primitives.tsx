@@ -432,7 +432,12 @@ export function ErrorBanner({
 
 export function LoadingCards({ count = 6 }: { count?: number }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading">
+    <div
+      role="status"
+      className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+      aria-busy="true"
+      aria-label="Loading"
+    >
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}

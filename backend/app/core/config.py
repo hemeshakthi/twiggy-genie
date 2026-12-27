@@ -118,6 +118,14 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 15.0
     llm_primary_cooldown_seconds: float = 60.0
 
+    # Group ordering & Time/Weather context configuration (Phase 11)
+    group_join_rate_limit_per_min: int = 20
+    group_default_expiry_minutes: int = 120
+    group_max_participants: int = 12
+    weather_provider: str = "open_meteo"
+    weather_cache_ttl_seconds: int = 1800
+    weather_timeout_seconds: float = 3.0
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]

@@ -3,19 +3,22 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
   Brain,
+  CloudRain,
+  Clock,
+  ExternalLink,
   Heart,
   Info,
   ShoppingBag,
   Sparkles,
+  Sun,
   Trash2,
-  Users,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { DishCard, ErrorBanner, LoadingCards } from "../components/ui/Primitives";
 import { useAppState } from "../context/AppStateContext";
 import { apiRequest, ApiClientError } from "../lib/api";
 import { formatInr, formatIstTime } from "../lib/format";
-import type { MemoryListOut, OrderOut, SearchResponse } from "../lib/types";
+import type { MemoryListOut, OrderOut, SuggestionsResponse } from "../lib/types";
 
 export function MemoryPage() {
   const qc = useQueryClient();
@@ -235,33 +238,6 @@ export function MemoryPage() {
   );
 }
 
-export function GroupOrdersPage() {
-  return (
-    <div className="mx-auto max-w-3xl space-y-5">
-      <h1 className="flex items-center gap-2 text-2xl font-extrabold text-[#17211C]">
-        <Users className="h-6 w-6 text-[#1F6B4A]" aria-hidden="true" />
-        Group Carts & Shared Dining
-      </h1>
-      <div className="rounded-2xl border border-dashed border-[#D7DDD9] bg-white p-8 text-center space-y-3">
-        <Users className="mx-auto h-10 w-10 text-[#1F6B4A]" aria-hidden="true" />
-        <h2 className="text-lg font-bold text-[#17211C]">
-          No active group cart session
-        </h2>
-        <p className="mx-auto max-w-md text-xs text-[#56635C]">
-          Multi-participant group ordering (intersecting dietary/allergen guardrails across
-          every diner) will unlock here once the group-order backend module is connected.
-        </p>
-        <Link
-          to="/cart"
-          className="inline-flex min-h-[42px] items-center rounded-xl bg-[#1F6B4A] px-5 text-xs font-semibold text-white hover:bg-[#18543A]"
-        >
-          Go to Solo Cart
-        </Link>
-      </div>
-    </div>
-  );
-}
-
 export function SavedPage() {
   const { addToCart } = useAppState();
   const ordersQuery = useQuery({
@@ -316,45 +292,120 @@ export function SavedPage() {
   );
 }
 
-function currentMealPeriod(): { label: string; query: string } {
-  const hourIst = Number(
-    new Intl.DateTimeFormat("en-IN", {
-      timeZone: "Asia/Kolkata",
-      hour: "numeric",
-      hour12: false,
-    }).format(new Date())
-  );
-  if (hourIst < 11) return { label: "Breakfast (IST)", query: "dosa idli" };
-  if (hourIst < 16) return { label: "Lunch (IST)", query: "thali biryani" };
-  if (hourIst < 19) return { label: "Evening Snacks (IST)", query: "chaat samosa" };
-  return { label: "Dinner (IST)", query: "paneer curry biryani" };
-}
-
 export function SuggestionsPage() {
-  const { profile, cart, addToCart, addMutating } = useAppState();
-  const period = currentMealPeriod();
+  const qc = useQueryClient();
+  const { profile, cart, addToCart, addMutating, showToast } = useAppState();
 
   const sugQuery = useQuery({
-    queryKey: ["suggestions", profile?.city, profile?.diet, period.query],
-    queryFn: () =>
-      apiRequest<SearchResponse>(
-        `/api/search?q=${encodeURIComponent(period.query)}&open_only=true&limit=9`
-      ),
+    queryKey: ["suggestions", profile?.city, profile?.diet],
+    queryFn: () => apiRequest<SuggestionsResponse>("/api/suggestions"),
     enabled: Boolean(profile),
   });
 
+  const optOutMut = useMutation({
+    mutationFn: (optOut: boolean) =>
+      apiRequest<{ suggestions_opt_out: boolean }>("/api/suggestions/opt-out", {
+        method: "POST",
+        body: JSON.stringify({ opt_out: optOut }),
+      }),
+    onSuccess: async (res) => {
+      await qc.invalidateQueries({ queryKey: ["suggestions"] });
+      showToast(
+        "ok",
+        res.suggestions_opt_out
+          ? "Weather personalization turned off (time-only suggestions active)."
+          : "Weather context personalization enabled."
+      );
+    },
+    onError: () => {
+      showToast("error", "Could not update weather personalization setting.");
+    },
+  });
+
+  const data = sugQuery.data;
+
   return (
     <div className="mx-auto max-w-6xl space-y-5">
-      <div>
-        <h1 className="flex items-center gap-2 text-2xl font-extrabold text-[#17211C]">
-          <Sparkles className="h-6 w-6 text-[#1F6B4A]" aria-hidden="true" />
-          Meal Suggestions • {period.label}
-        </h1>
-        <p className="text-sm text-[#56635C]">
-          Real eligible dishes in {profile?.city} filtered for your {profile?.diet} profile
-          and budget.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="flex items-center gap-2 text-2xl font-extrabold text-[#17211C]">
+            <Sparkles className="h-6 w-6 text-[#1F6B4A]" aria-hidden="true" />
+            Smart Meal Suggestions
+          </h1>
+          <p className="mt-1 text-sm text-[#56635C]">
+            IST time-of-day and weather-ranked picks in {profile?.city} — strictly honoring your{" "}
+            <strong className="uppercase">{profile?.diet}</strong> profile, allergens, and budget.
+          </p>
+        </div>
+
+        {data && (
+          <button
+            type="button"
+            disabled={optOutMut.isPending}
+            onClick={() => optOutMut.mutate(!data.weather_opted_out)}
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#D7DDD9] bg-white px-4 text-xs font-bold text-[#17211C] hover:border-[#1F6B4A] disabled:opacity-50"
+          >
+            {data.weather_opted_out ? "Enable Weather Context" : "Opt Out of Weather Context"}
+          </button>
+        )}
       </div>
+
+      {data && (
+        <section className="grid gap-3 rounded-2xl border border-[#D7DDD9] bg-white p-4 sm:grid-cols-2">
+          <div className="flex items-start gap-3">
+            <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#1F6B4A]" aria-hidden="true" />
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-wide text-[#1F6B4A]">
+                IST Meal Window
+              </p>
+              <p className="text-sm font-bold text-[#17211C]">{data.meal_period_label}</p>
+              <p className="text-xs text-[#56635C]">{data.ist_time}</p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-3">
+            {data.weather?.is_raining ? (
+              <CloudRain className="mt-0.5 h-5 w-5 shrink-0 text-[#1F6B4A]" aria-hidden="true" />
+            ) : (
+              <Sun className="mt-0.5 h-5 w-5 shrink-0 text-[#F2B441]" aria-hidden="true" />
+            )}
+            <div>
+              {data.weather ? (
+                <>
+                  <p className="text-xs font-extrabold uppercase tracking-wide text-[#1F6B4A]">
+                    Live Weather • {data.weather.city}
+                  </p>
+                  <p className="text-sm font-bold text-[#17211C] tabular-nums">
+                    {data.weather.condition}, {Math.round(data.weather.temp_c)}°C
+                  </p>
+                  <p className="text-[11px] text-[#56635C]">
+                    Source:{" "}
+                    <a
+                      href={data.weather.attribution_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-0.5 font-semibold text-[#1F6B4A] hover:underline"
+                    >
+                      {data.weather.provider}
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="text-xs font-extrabold uppercase tracking-wide text-[#56635C]">
+                    Time-Only Fallback Active
+                  </p>
+                  <p className="text-xs text-[#17211C]">
+                    {data.weather_unavailable_reason ||
+                      "Showing IST time-of-day suggestions only."}
+                  </p>
+                </>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
 
       {sugQuery.isLoading && <LoadingCards count={6} />}
       {sugQuery.isError && (
@@ -364,28 +415,42 @@ export function SuggestionsPage() {
         />
       )}
 
-      {sugQuery.data && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {sugQuery.data.results.map((dish) => (
-            <DishCard
-              key={dish.id}
-              dish={dish}
-              cartQty={cart?.items.find((i) => i.dish_id === dish.id)?.quantity ?? 0}
-              disabled={addMutating}
-              onAdd={() =>
-                void addToCart({ dishId: dish.id, dishName: dish.name, quantity: 1 })
-              }
-              onSetQty={(q) =>
-                void addToCart({
-                  dishId: dish.id,
-                  dishName: dish.name,
-                  quantity: q,
-                  mode: "set",
-                })
-              }
-            />
-          ))}
-        </div>
+      {data && (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {data.suggestions.map((item) => (
+              <div key={item.dish.id} className="flex flex-col gap-2">
+                <div className="rounded-xl border border-[#1F6B4A]/20 bg-[#EEF7F2] px-3 py-1.5 text-[11px] font-semibold text-[#1F6B4A]">
+                  Why suggested: {item.why_suggested}
+                </div>
+                <DishCard
+                  dish={item.dish}
+                  cartQty={cart?.items.find((i) => i.dish_id === item.dish.id)?.quantity ?? 0}
+                  disabled={addMutating}
+                  onAdd={() =>
+                    void addToCart({
+                      dishId: item.dish.id,
+                      dishName: item.dish.name,
+                      quantity: 1,
+                    })
+                  }
+                  onSetQty={(q) =>
+                    void addToCart({
+                      dishId: item.dish.id,
+                      dishName: item.dish.name,
+                      quantity: q,
+                      mode: "set",
+                    })
+                  }
+                />
+              </div>
+            ))}
+          </div>
+
+          <p className="rounded-xl bg-[#FAF8F3] px-4 py-2.5 text-xs text-[#56635C]">
+            {data.disclaimer}
+          </p>
+        </>
       )}
     </div>
   );

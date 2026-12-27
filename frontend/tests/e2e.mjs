@@ -255,7 +255,62 @@ async function main() {
 
     await page.goto(`${baseUrl}/suggestions`, { waitUntil: "networkidle" });
     await page.waitForSelector('h1:has-text("Meal Suggestions")');
+    await page.waitForSelector("text=IST Meal Window");
+    const optOutBtn = page.locator('button:has-text("Opt Out of Weather Context")');
+    if (await optOutBtn.count()) {
+      await optOutBtn.click();
+      await page.waitForSelector("text=Time-Only Fallback Active");
+      await page.click('button:has-text("Enable Weather Context")');
+    }
+    await page.screenshot({ path: path.join(screenshotDir, "08-suggestions-desktop.png") });
     await checkAxeAndOverflow(page, "S18 /suggestions");
+
+    // 6b. Two-context Group Ordering E2E flow (Host desktop + Unauthenticated Guest mobile)
+    await page.goto(`${baseUrl}/groups`, { waitUntil: "networkidle" });
+    await page.waitForSelector('h1:has-text("Group Ordering")');
+    await page.fill("#grp-title", "Playwright Team Lunch");
+    await page.fill("#grp-budget", "350");
+    await page.click('button:has-text("Create Group & Invite Link")');
+    await page.waitForSelector("text=Shareable Invite Link", { timeout: 15000 });
+    const inviteUrl = (
+      await page.locator("text=Shareable Invite Link >> .. >> p.font-mono").innerText()
+    ).trim();
+    assert(inviteUrl.includes("/g/grp_"), `Unexpected group invite URL: ${inviteUrl}`);
+    await page.screenshot({ path: path.join(screenshotDir, "09-groups-host-desktop.png") });
+    await checkAxeAndOverflow(page, "S15 /groups host");
+
+    const guestContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const guestPage = await guestContext.newPage();
+    guestPage.on("pageerror", (err) => pageErrors.push(err.message));
+    await guestPage.goto(inviteUrl, { waitUntil: "networkidle" });
+    await guestPage.waitForSelector('h2:has-text("Join Group Basket")');
+    await guestPage.fill("#guest-name", "Aarav");
+    await guestPage.click('button:has-text("Jain")');
+    await guestPage.click('button:has-text("peanut")');
+    await guestPage.click('button:has-text("Join Group Basket")');
+    await guestPage.waitForSelector("text=Participants (2)", { timeout: 15000 });
+    await guestPage.waitForSelector("text=Informational per-person split only");
+    await guestPage.locator('button:has-text("Add to Group")').first().waitFor({ timeout: 15000 });
+    await guestPage.locator('button:has-text("Add to Group")').first().click();
+    await guestPage.waitForSelector("text=Add More (1)", { timeout: 15000 });
+    await guestPage.screenshot({ path: path.join(screenshotDir, "10-groups-guest-mobile.png") });
+    await checkAxeAndOverflow(guestPage, "S15 /g/:invite guest mobile");
+    await guestContext.close();
+
+    // Host refreshes, verifies Aarav's line, previews, and places real Group Order
+    await page.click('button:has-text("Refresh")');
+    await page.waitForSelector("text=Aarav", { timeout: 15000 });
+    await page.click('button:has-text("Preview Group Order")');
+    await page.waitForSelector("text=Confirmed Group Total", { timeout: 15000 });
+    const ackBoxes = page.locator('input[type="checkbox"]');
+    const ackCount = await ackBoxes.count();
+    for (let i = 0; i < ackCount; i++) {
+      await ackBoxes.nth(i).check();
+    }
+    await page.click('button:has-text("Place Group Order")');
+    await page.waitForURL(/\/orders\//, { timeout: 15000 });
+    await page.waitForSelector("text=Back to Orders", { timeout: 15000 });
+    await page.waitForSelector("text=Aarav", { timeout: 15000 });
 
     await page.goto(`${baseUrl}/notices`, { waitUntil: "networkidle" });
     await page.waitForSelector('h1:has-text("Data Sources, Safety & Disclaimers")');
@@ -263,7 +318,7 @@ async function main() {
 
     // 7. Mobile 360px + Tablet 768px visual & overflow checks
     await page.setViewportSize({ width: 360, height: 800 });
-    for (const route of ["/", "/search", "/genie", "/cart", "/memory", "/profile"]) {
+    for (const route of ["/", "/search", "/genie", "/cart", "/memory", "/profile", "/groups", "/suggestions"]) {
       await page.goto(`${baseUrl}${route}`, { waitUntil: "networkidle" });
       const cleanName = route === "/" ? "home" : route.slice(1);
       await page.screenshot({

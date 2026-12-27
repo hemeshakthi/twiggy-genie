@@ -396,10 +396,20 @@ export function OrderDetailPage() {
           <section className="rounded-2xl border border-[#D7DDD9] bg-white p-5">
             <h2 className="text-sm font-bold text-[#17211C]">Items & Total</h2>
             <ul className="mt-2 divide-y divide-[#F1EFE8] text-sm">
-              {order.items.map((item) => (
-                <li key={item.dish_id} className="flex justify-between py-2 tabular-nums">
-                  <span>
-                    <strong>{item.quantity}×</strong> {item.dish_name}
+              {order.items.map((item, idx) => (
+                <li
+                  key={`${item.dish_id}-${item.participant_name || "solo"}-${idx}`}
+                  className="flex justify-between gap-2 py-2 tabular-nums"
+                >
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span>
+                      <strong>{item.quantity}×</strong> {item.dish_name}
+                    </span>
+                    {item.participant_name && (
+                      <span className="rounded-full bg-[#EEF7F2] px-2 py-0.5 text-[11px] font-semibold text-[#1F6B4A]">
+                        For {item.participant_name}
+                      </span>
+                    )}
                   </span>
                   <span className="font-semibold">{formatInr(item.line_total)}</span>
                 </li>

@@ -109,3 +109,16 @@ Retains all test IDs from `docs/reference/loose/TRACEABILITY.md`, `BUILD_PLAN_v3
 | `G3`, `R3`, `R4`, `SIM1`, `UE11` | `test_g3_live_order_sse_catchup_and_isolation` | **Passed** (`GET /api/orders/{id}/events` emits `retry: 2000`, catches up DB due timestamps to `PREPARING`, `simulated: true`, cross-user `404`) |
 | Full Backend Regression (Phases 3–10) | `python -m pytest backend/tests/ -v` | **31 passed** in `673.88s` on live Neon PostgreSQL |
 | Frontend Build + Full E2E (`V1–V4`, SSE reload, Memory, Hinglish, Axe, `360px`/Tablet/Desktop) | `cd frontend && npm run build` + `node frontend/tests/e2e.mjs` | **Passed** (`0` page errors, `0` critical/serious axe violations, `0px` horizontal overflow, SSE reconnect across `page.reload()`, V1 editable transcript + V2 TTS barge-in + V4 unsupported fallback) |
+
+---
+
+## Phase 11 Verified Evidence (Group Ordering `S15`, Informational Split `EX4` & Time/Weather Context `S18`)
+
+| Test IDs Verified | Test Function / Command | Outcome |
+|---|---|---|
+| `0005_phase11_group_context` | `alembic upgrade head` on Neon PostgreSQL | **Passed** (`groups`, `group_participants`, `group_items`, `weather_cache`, nullable `confirmations.cart_id` + `confirmations.group_id`, `profiles.suggestions_opt_out`) |
+| `D12`, `S4`, `G1–G6`, `GP1–GP4`, `EX4` | `test_group_order_end_to_end_isolation_and_rate_limit` | **Passed** (invite rate limit `429 RATE_LIMITED`, 2-client isolation, per-participant Jain/peanut `422 DIET_BLOCKED`/allergen enforcement without altering host profile, `409 CART_CONFLICT`, `403 OWNER_ONLY`, late-edit `CONFIRMATION_STALE`, `DELETE` member -> `403 PARTICIPANT_REMOVED`, `>₹2,000` ack + real `Order` with `participant_name` attribution + idempotent replay, `close` -> `EXPIRED`/`410 GROUP_CLOSED`, informational split disclaimer) |
+| `P4`, `EV5`, `S18` | `test_ist_meal_period_boundaries`, `test_context_suggestions_weather_cache_fallback_and_opt_out` | **Passed** (IST meal periods `08:00`/`13:00`/`17:30`/`22:00`/`02:00`, zero soup concepts, Open-Meteo CC BY 4.0 attribution + `weather_cache` hit reuse, strict diet/allergen/budget/`is_open` filtering, persistent `POST /api/suggestions/opt-out`, honest outage time-only fallback) |
+| Phase 11 Backend Tests + Full Suite Regression | `python -m pytest backend/tests/test_phase11_group_and_context.py -v` (`3 passed`) + `python -m pytest backend/tests/ -v` (`31/31` Phases 3–10 & `2/3` Phase 11 prior to test-IP isolation -> `3/3` Phase 11 after) | **Passed** on live Neon PostgreSQL |
+| Phase 9 Assets Guard | `python scripts/check_images.py` | **COMPLETE** (`concepts=46 \| mapped_dish_ids=3000 \| missing=0 \| invalid=0 \| unreviewed=0 \| duplicate_files=0`) |
+| Frontend Build + 2-Context Group & Suggestions E2E (`S15`, `S18`, `UE17–UE19`) | `cd frontend && npm run build` (`tsc -b && vite build`) + `node frontend/tests/e2e.mjs` | **Passed** (`0` page errors, `0` critical/serious axe violations across desktop, `768px` tablet & `360px` mobile, host `/groups` create + mobile guest `/g/:invite` join/add + host refresh/preview/place -> `/orders/:id` `"For Aarav"`, `/suggestions` IST meal window & opt-out toggle) |
