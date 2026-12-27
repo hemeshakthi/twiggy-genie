@@ -231,3 +231,12 @@ All suites below were executed against the repository code and live Neon / Verce
 - **Current Limitations:** Simulated order fulfilment (`simulated: true`); no real payment or courier integrations; informational per-person group budget split only; optional ChatGPT OAuth 2.1 not enabled; voice dictation depends on browser `SpeechRecognition` availability (with graceful fallback); Vercel CDN serves static `.webp` files with `application/octet-stream` `Content-Type` while valid `RIFF WEBP` bytes render properly inside `<img>` tags.
 - **Future Roadmap (Planned, Not Yet Implemented):** Real merchant POS webhook adapters, payment-intent tokenization, courier telemetry webhooks, and OAuth 2.1 PKCE discovery for external AI workspaces.
 
+---
+
+## 11. AI Usage Log & Test Access
+
+- **Development Assistants:** AI coding assistants were used under the Round 2 guidelines for scaffolding FastAPI/React endpoints, Alembic migrations, test suites, search alias drafts, and technical documentation, with all core safety rules, confirmation locking, schema design, debugging, and live Neon/Vercel verification reviewed and owned by the developer.
+- **Runtime Model Usage:** `gemini-3.5-flash-lite` (primary) and `gemini-3.1-flash-lite` (fallback) for semantic concept selection and conversational replies (`7` of `58` eval intents invoked the LLM; browsing, search filters, cart, preview, confirm, orders, and `/mcp` remain deterministic).
+- **Test Logins & Evaluation Access:** Evaluators can mint isolated profile-scoped bearer tokens via `POST /api/eval/token` (Section 8) or register directly via `/signup` (`POST /api/signup`) in an incognito browser session.
+
+
