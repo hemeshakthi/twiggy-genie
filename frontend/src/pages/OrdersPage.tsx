@@ -177,6 +177,7 @@ export function OrderDetailPage() {
   const orderQuery = useQuery({
     queryKey: ["order", id],
     queryFn: () => apiRequest<OrderOut>(`/api/orders/${id}`),
+    initialData: () => qc.getQueryData<OrderOut[]>(["orders"])?.find((o) => o.order_id === id),
     enabled: Boolean(id),
     refetchInterval: (q) => {
       const status = q.state.data?.status;

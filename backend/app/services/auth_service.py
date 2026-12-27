@@ -224,8 +224,9 @@ async def resolve_user_by_raw_token(
     if token_row.expires_at <= now:
         raise AppError(401, "TOKEN_EXPIRED", "Authentication token has expired.")
 
-    token_row.last_used_at = now
-    await db.commit()
+    if token_row.last_used_at is None or (now - token_row.last_used_at).total_seconds() >= 300:
+        token_row.last_used_at = now
+        await db.commit()
     return user, profile, token_row
 
 async def revoke_raw_token(db: AsyncSession, raw_token: str) -> None:

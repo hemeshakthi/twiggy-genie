@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Bell,
   Compass,
@@ -35,8 +35,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     dismissToast,
   } = useAppState();
   const [navQuery, setNavQuery] = useState("");
+  const qc = useQueryClient();
   const navigate = useNavigate();
   const location = useLocation();
+  const prefetchOrders = () => {
+    if (profile && isOnline) {
+      void qc.prefetchQuery({
+        queryKey: ["orders"],
+        queryFn: () => apiRequest("/api/orders"),
+        staleTime: 15_000,
+      });
+    }
+  };
   const noticesQuery = useQuery({
     queryKey: ["notices"],
     queryFn: () => apiRequest<NoticesListOut>("/api/notices", { skipAuthRedirect: true }),
@@ -123,6 +133,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </NavLink>
               <NavLink
                 to="/orders"
+                onMouseEnter={prefetchOrders}
+                onFocus={prefetchOrders}
                 className={({ isActive }) =>
                   `hidden md:inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 text-sm font-semibold transition ${
                     isActive ? "bg-[#EEF7F2] text-[#1F6B4A]" : "text-[#17211C] hover:bg-[#F1EFE8]"

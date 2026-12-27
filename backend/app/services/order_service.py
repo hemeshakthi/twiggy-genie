@@ -85,6 +85,7 @@ async def _load_order(db: AsyncSession, order_id: uuid.UUID, user_id: uuid.UUID)
             select(Order)
             .options(selectinload(Order.items), selectinload(Order.events))
             .where(Order.id == order_id, Order.user_id == user_id)
+            .execution_options(populate_existing=True)
         )
     ).scalar_one_or_none()
 
@@ -349,8 +350,7 @@ async def place_order(
     return _order_to_out(created_order), True
 
 async def list_orders(db: AsyncSession, user: User) -> list[OrderOut]:
-    """Catch up active orders for current user and return history ordered newest-first."""
-    await catch_up_user_orders(db, user.id)
+    """Catch up overdue active orders for current user and return history ordered newest-first."""
     rows = (
         await db.execute(
             select(Order)
@@ -359,20 +359,54 @@ async def list_orders(db: AsyncSession, user: User) -> list[OrderOut]:
             .order_by(desc(Order.placed_at))
         )
     ).scalars().all()
+
+    cur_now = datetime.now(timezone.utc)
+    overdue_ids = [
+        o.id
+        for o in rows
+        if o.status not in ("DELIVERED", "CANCELLED")
+        and not o.awaiting_app_approval
+        and o.due_accepted_at <= cur_now
+    ]
+    if overdue_ids:
+        uid = user.id
+        for oid in overdue_ids:
+            await catch_up_order(db, oid, now=cur_now)
+        for o in rows:
+            db.expire(o)
+        rows = (
+            await db.execute(
+                select(Order)
+                .options(selectinload(Order.items), selectinload(Order.events))
+                .where(Order.user_id == uid)
+                .order_by(desc(Order.placed_at))
+                .execution_options(populate_existing=True)
+            )
+        ).scalars().all()
+
     return [_order_to_out(o) for o in rows]
 
 async def get_order(db: AsyncSession, user: User, order_id: uuid.UUID) -> OrderOut:
     """Catch up overdue simulated events and return owned order or 404."""
-    order = (
-        await db.execute(select(Order).where(Order.id == order_id, Order.user_id == user.id))
-    ).scalar_one_or_none()
+    uid = user.id
+    order = await _load_order(db, order_id, uid)
     if order is None:
         raise AppError(404, "NOT_FOUND", "Order not found.", field="order_id")
 
-    await catch_up_order(db, order.id)
-    refreshed = await _load_order(db, order.id, user.id)
-    assert refreshed is not None
-    return _order_to_out(refreshed)
+    cur_now = datetime.now(timezone.utc)
+    if (
+        order.status not in ("DELIVERED", "CANCELLED")
+        and not order.awaiting_app_approval
+        and order.due_accepted_at <= cur_now
+    ):
+        oid = order.id
+        await catch_up_order(db, oid, now=cur_now)
+        db.expire(order)
+        refreshed = await _load_order(db, oid, uid)
+        assert refreshed is not None
+        return _order_to_out(refreshed)
+
+    return _order_to_out(order)
 
 async def approve_order(
     db: AsyncSession,

@@ -84,6 +84,7 @@ async def catch_up_user_orders(
                 Order.user_id == user_id,
                 Order.status.notin_(("DELIVERED", "CANCELLED")),
                 Order.awaiting_app_approval.is_(False),
+                Order.due_accepted_at <= cur_now,
             )
         )
     ).scalars().all()
