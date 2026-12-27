@@ -141,10 +141,13 @@ async function main() {
     await page.waitForSelector('h1:has-text("Restaurant Comparison")');
     await checkAxeAndOverflow(page, "S16 /compare");
 
-    // 3. Search (S04), Dish Detail Modal (S06), Cart Conflict Modal
+    // 3. Search (S04), Favourites (EX1), Dish Detail Modal (S06), Cart Conflict Modal
     await page.goto(`${baseUrl}/search`, { waitUntil: "networkidle" });
     await page.fill('input[aria-label="Search query"]', "Masala Dosa");
     await page.waitForSelector("article h3", { timeout: 15000 });
+    await page.locator('button[aria-label*="to favourites"]').first().click();
+    await page.waitForSelector('button[aria-label*="from favourites"]', { timeout: 10000 });
+    await page.waitForSelector('button:has-text("Masala Dosa")', { timeout: 10000 });
     await page.screenshot({ path: path.join(screenshotDir, "03-search-desktop.png") });
     await checkAxeAndOverflow(page, "S04 /search");
 
@@ -176,11 +179,21 @@ async function main() {
       }
     }
 
-    // 4. Cart (S08) -> Checkout Preview (S09) -> Place Order -> Track & Cancel (S10) -> Orders Reorder (S11)
+    // 4. Cart (S08) + Save Meal Combo (EX2) + Saved Page (S17) -> Checkout Preview (S09)
     await page.goto(`${baseUrl}/cart`, { waitUntil: "networkidle" });
     await page.waitForSelector('h1:has-text("Your Cart")');
+    await page.fill('input[aria-label="Saved meal combination name"]', "Playwright Lunch Combo");
+    await page.click('button:has-text("Save Meal Combo")');
+    await page.waitForSelector("text=Meal combination saved", { timeout: 10000 });
     await checkAxeAndOverflow(page, "S08 /cart");
 
+    await page.goto(`${baseUrl}/saved`, { waitUntil: "networkidle" });
+    await page.waitForSelector("text=Playwright Lunch Combo", { timeout: 10000 });
+    await page.waitForSelector("text=Favourite Dishes (1)", { timeout: 10000 });
+    await checkAxeAndOverflow(page, "S17 /saved");
+
+    await page.goto(`${baseUrl}/cart`, { waitUntil: "networkidle" });
+    await page.waitForSelector('a:has-text("Review Order")');
     await page.click('a:has-text("Review Order")');
     await page.waitForURL("**/checkout");
     await page.waitForSelector('h1:has-text("Order Preview & Confirmation")');
@@ -314,11 +327,17 @@ async function main() {
 
     await page.goto(`${baseUrl}/notices`, { waitUntil: "networkidle" });
     await page.waitForSelector('h1:has-text("Data Sources, Safety & Disclaimers")');
+    await page.waitForSelector("text=Live Activity & Order Notices", { timeout: 10000 });
+    const dismissBtn = page.locator('button:has-text("Dismiss")').first();
+    if (await dismissBtn.count()) {
+      await dismissBtn.click();
+      await page.waitForSelector("text=Notice dismissed", { timeout: 10000 });
+    }
     await checkAxeAndOverflow(page, "S20 /notices");
 
     // 7. Mobile 360px + Tablet 768px visual & overflow checks
     await page.setViewportSize({ width: 360, height: 800 });
-    for (const route of ["/", "/search", "/genie", "/cart", "/memory", "/profile", "/groups", "/suggestions"]) {
+    for (const route of ["/", "/search", "/genie", "/cart", "/memory", "/profile", "/groups", "/suggestions", "/saved", "/notices"]) {
       await page.goto(`${baseUrl}${route}`, { waitUntil: "networkidle" });
       const cleanName = route === "/" ? "home" : route.slice(1);
       await page.screenshot({

@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.routing import Route
 
-from app.api import addresses, auth, cart, chat, eval as eval_api, groups, health, memory, orders, profile, restaurants, search, suggestions, tokens
+from app.api import addresses, auth, cart, chat, eval as eval_api, extras, groups, health, memory, orders, profile, restaurants, search, suggestions, tokens
 from app.core.config import get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import RequestContextMiddleware
@@ -74,6 +74,7 @@ def create_app() -> FastAPI:
     app.include_router(memory.router)
     app.include_router(groups.router)
     app.include_router(suggestions.router)
+    app.include_router(extras.router)
 
     # Register /mcp (and /mcp/) directly as ASGI routes so POST /mcp never triggers a 307 redirect
     for mcp_path in ("/mcp", "/mcp/"):

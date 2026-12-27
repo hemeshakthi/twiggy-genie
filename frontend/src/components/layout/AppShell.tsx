@@ -1,7 +1,9 @@
 import React, { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   Bell,
   Compass,
+  Heart,
   Home,
   MapPin,
   Receipt,
@@ -14,7 +16,9 @@ import {
 } from "lucide-react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAppState } from "../../context/AppStateContext";
+import { apiRequest } from "../../lib/api";
 import { formatInr } from "../../lib/format";
+import type { NoticesListOut } from "../../lib/types";
 import { ReplaceCartModal, ToastBanner, TwiggyLogo } from "../ui/Primitives";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -33,6 +37,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [navQuery, setNavQuery] = useState("");
   const navigate = useNavigate();
   const location = useLocation();
+  const noticesQuery = useQuery({
+    queryKey: ["notices"],
+    queryFn: () => apiRequest<NoticesListOut>("/api/notices", { skipAuthRedirect: true }),
+    enabled: Boolean(profile) && isOnline,
+    staleTime: 30_000,
+    retry: false,
+  });
+  const unreadNotices = noticesQuery.data?.unread_count ?? 0;
   const hideStickyCart =
     location.pathname.startsWith("/genie") ||
     location.pathname.startsWith("/cart") ||
@@ -142,11 +154,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 Group
               </NavLink>
               <NavLink
+                to="/saved"
+                className={({ isActive }) =>
+                  `hidden lg:inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 text-sm font-semibold transition ${
+                    isActive ? "bg-[#EEF7F2] text-[#1F6B4A]" : "text-[#17211C] hover:bg-[#F1EFE8]"
+                  }`
+                }
+              >
+                <Heart className="h-4 w-4" aria-hidden="true" />
+                Saved
+              </NavLink>
+              <NavLink
                 to="/notices"
-                aria-label="Notices"
-                className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-[#17211C] hover:bg-[#F1EFE8]"
+                aria-label={unreadNotices > 0 ? `Notices (${unreadNotices} unread)` : "Notices"}
+                className="relative inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-[#17211C] hover:bg-[#F1EFE8]"
               >
                 <Bell className="h-4 w-4" />
+                {unreadNotices > 0 && (
+                  <span className="absolute top-1.5 right-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#A8322A] px-1 text-[10px] font-bold text-white tabular-nums">
+                    {unreadNotices > 9 ? "9+" : unreadNotices}
+                  </span>
+                )}
               </NavLink>
               <NavLink
                 to="/profile"

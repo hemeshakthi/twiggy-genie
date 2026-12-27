@@ -1,0 +1,9 @@
+{
+  "name": "Twiggy Genie",
+  "short_name": "Twiggy",
+  "description": "AI-first food commerce platform with dietary & allergen safety guardrails.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF8F3",
+  "theme_color": "#1F6B4A"
+}

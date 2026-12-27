@@ -122,3 +122,16 @@ Retains all test IDs from `docs/reference/loose/TRACEABILITY.md`, `BUILD_PLAN_v3
 | Phase 11 Backend Tests + Full Suite Regression | `python -m pytest backend/tests/test_phase11_group_and_context.py -v` (`3 passed`) + `python -m pytest backend/tests/ -v` (`31/31` Phases 3–10 & `2/3` Phase 11 prior to test-IP isolation -> `3/3` Phase 11 after) | **Passed** on live Neon PostgreSQL |
 | Phase 9 Assets Guard | `python scripts/check_images.py` | **COMPLETE** (`concepts=46 \| mapped_dish_ids=3000 \| missing=0 \| invalid=0 \| unreviewed=0 \| duplicate_files=0`) |
 | Frontend Build + 2-Context Group & Suggestions E2E (`S15`, `S18`, `UE17–UE19`) | `cd frontend && npm run build` (`tsc -b && vite build`) + `node frontend/tests/e2e.mjs` | **Passed** (`0` page errors, `0` critical/serious axe violations across desktop, `768px` tablet & `360px` mobile, host `/groups` create + mobile guest `/g/:invite` join/add + host refresh/preview/place -> `/orders/:id` `"For Aarav"`, `/suggestions` IST meal window & opt-out toggle) |
+
+---
+
+## Phase 12 Verified Evidence (Agreed Extras `EX1–EX9`, `Q4` Tamil-English; Optional OAuth Honestly Excluded)
+
+| Test IDs Verified | Test Function / Command | Outcome |
+|---|---|---|
+| `0006_phase12_extras` | `alembic upgrade head` on Neon PostgreSQL | **Passed** (`user_favourites`, `recent_searches`, `saved_meals`, `dismissed_notices`) |
+| `Q4` Tamil-English (`REQ-X8`) | `test_tamil_english_q4_unit_guard`, `test_extras_favourites_recent_saved_meals_notices_and_tamil_genie` | **Passed** (`rendu masala dosa verkadalai vendam 400 kulla`, `onnu elumichai sadam muttai illama nalla kaaram`, `detect_tamil_english`, live Genie SSE `tamil_english` reply & persisted metadata) |
+| `EX1`, `EX2`, `EX5` (`REQ-X1/X2/X5`) | `test_extras_favourites_recent_saved_meals_notices_and_tamil_genie` | **Passed** (`GET /api/search` auto-recording + cross-user `404` delete + clear, dish/restaurant favourites + unknown `404`, cart-saved meal combo + duplicate `409` + conflict `409`/`replace=true` + post-save allergy tightening `422`, persisted `OrderEvent` activity notice + dismiss persistence) |
+| Phase 12 + Regression Re-checks | `python -m pytest backend/tests/test_phase12_extras.py -v` (`2 passed` in `97.53s`) + `test_phase4_search_and_guard.py` + `test_phase10_features.py` (`8 passed` in `163.87s`, search `sql_count <= 10` preserved) | **Passed** on live Neon PostgreSQL |
+| Frontend Build + Full E2E (`S01–S21`, `EX1–EX9`, `UX`, WCAG 2.2 AA `target-size`) | `cd frontend && npm run build` + `node frontend/tests/e2e.mjs` | **Passed** (`0` page errors, `0` critical/serious axe violations including WCAG 2.2 `target-size` on recent-search chips, `0px` overflow across desktop/`768px` tablet/`360px` mobile `/saved`, `/notices`, `/groups`, `/suggestions`) |
+| `M8` / `REQ-X7` ChatGPT OAuth 2.1 | — | **Not implemented** (no eligible Business/Enterprise/Edu workspace approval; standard bearer `/mcp` preserved intact) |

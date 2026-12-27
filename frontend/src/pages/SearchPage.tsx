@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { SlidersHorizontal } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { History, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { DishDetailDialog } from "../components/ui/DishDetailDialog";
@@ -12,12 +12,15 @@ import {
   SUPPORTED_CITIES,
   type AllergenType,
   type DishOut,
+  type FavouritesListOut,
+  type RecentSearchOut,
   type SearchResponse,
 } from "../lib/types";
 
 export function SearchPage() {
+  const qc = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { profile, cart, addToCart, addMutating, isOnline } = useAppState();
+  const { profile, cart, addToCart, addMutating, isOnline, showToast } = useAppState();
 
   const [queryText, setQueryText] = useState(searchParams.get("q") || "");
   const [debouncedQ, setDebouncedQ] = useState(searchParams.get("q") || "");
@@ -75,7 +78,7 @@ export function SearchPage() {
       extraExcl.join(","),
     ],
     enabled: Boolean(profile),
-    queryFn: () => {
+    queryFn: async () => {
       const p = new URLSearchParams();
       if (debouncedQ.trim()) p.set("q", debouncedQ.trim());
       if (city) p.set("city", city);
@@ -87,10 +90,54 @@ export function SearchPage() {
       p.set("sort", sort);
       p.set("limit", "24");
       extraExcl.forEach((a) => p.append("exclude_allergens", a));
-      return apiRequest<SearchResponse>(`/api/search?${p.toString()}`);
+      const res = await apiRequest<SearchResponse>(`/api/search?${p.toString()}`);
+      if (debouncedQ.trim()) {
+        void qc.invalidateQueries({ queryKey: ["recent-searches"] });
+      }
+      return res;
     },
   });
 
+  const recentQuery = useQuery({
+    queryKey: ["recent-searches"],
+    queryFn: () => apiRequest<RecentSearchOut[]>("/api/recent-searches"),
+    enabled: Boolean(profile) && isOnline,
+  });
+
+  const favQuery = useQuery({
+    queryKey: ["favourites"],
+    queryFn: () => apiRequest<FavouritesListOut>("/api/favourites"),
+    enabled: Boolean(profile) && isOnline,
+  });
+
+  const toggleFavMut = useMutation({
+    mutationFn: async ({ dishId, fav }: { dishId: string; fav: boolean }): Promise<void> => {
+      if (fav) {
+        await apiRequest<{ ok: boolean }>(`/api/favourites/dish/${dishId}`, { method: "DELETE" });
+      } else {
+        await apiRequest<FavouritesListOut>("/api/favourites", {
+          method: "POST",
+          body: JSON.stringify({ target_type: "dish", target_id: dishId }),
+        });
+      }
+    },
+    onSuccess: async (_data, vars) => {
+      await qc.invalidateQueries({ queryKey: ["favourites"] });
+      showToast("ok", vars.fav ? "Removed from favourites." : "Saved dish to favourites.");
+    },
+  });
+
+  const deleteRecentMut = useMutation({
+    mutationFn: (id: string) => apiRequest<{ ok: boolean }>(`/api/recent-searches/${id}`, { method: "DELETE" }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["recent-searches"] }),
+  });
+
+  const clearRecentMut = useMutation({
+    mutationFn: () => apiRequest<{ ok: boolean }>("/api/recent-searches", { method: "DELETE" }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["recent-searches"] }),
+  });
+
+  const favDishIds = new Set((favQuery.data?.dishes || []).map((d) => d.dish.id));
   const cartQtyMap = new Map((cart?.items || []).map((i) => [i.dish_id, i.quantity]));
 
   return (
@@ -186,6 +233,47 @@ export function SearchPage() {
             </button>
           ))}
         </div>
+
+        {(recentQuery.data || []).length > 0 && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#F1EFE8] pt-3">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#56635C]">
+              <History className="h-3.5 w-3.5" aria-hidden="true" />
+              Recent:
+            </span>
+            {(recentQuery.data || []).slice(0, 6).map((rs) => (
+              <span
+                key={rs.id}
+                className="inline-flex min-h-[32px] items-center rounded-full border border-[#D7DDD9] bg-[#FAF8F3] text-xs"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQueryText(rs.query_text);
+                    setDebouncedQ(rs.query_text);
+                  }}
+                  className="inline-flex min-h-[30px] items-center px-3 font-medium text-[#17211C] hover:text-[#1F6B4A]"
+                >
+                  {rs.query_text}
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Remove recent search ${rs.query_text}`}
+                  onClick={() => deleteRecentMut.mutate(rs.id)}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-r-full text-[#56635C] hover:bg-[#FDF1F0] hover:text-[#A8322A]"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </span>
+            ))}
+            <button
+              type="button"
+              onClick={() => clearRecentMut.mutate()}
+              className="inline-flex min-h-[32px] items-center px-2 text-xs font-semibold text-[#56635C] hover:text-[#A8322A] hover:underline"
+            >
+              Clear history
+            </button>
+          </div>
+        )}
       </div>
 
       {searchQuery.isLoading && <LoadingCards count={6} />}
@@ -235,6 +323,10 @@ export function SearchPage() {
                         dish={d}
                         disabled={!isOnline || addMutating}
                         cartQty={cartQtyMap.get(d.id) || 0}
+                        isFavourite={favDishIds.has(d.id)}
+                        onToggleFavourite={() =>
+                          toggleFavMut.mutate({ dishId: d.id, fav: favDishIds.has(d.id) })
+                        }
                         onInspect={() => setInspectedDish(d)}
                         onAdd={() => addToCart({ dishId: d.id, dishName: d.name, quantity: 1 })}
                         onSetQty={(q) =>
@@ -254,6 +346,10 @@ export function SearchPage() {
                   dish={d}
                   disabled={!isOnline || addMutating}
                   cartQty={cartQtyMap.get(d.id) || 0}
+                  isFavourite={favDishIds.has(d.id)}
+                  onToggleFavourite={() =>
+                    toggleFavMut.mutate({ dishId: d.id, fav: favDishIds.has(d.id) })
+                  }
                   onInspect={() => setInspectedDish(d)}
                   onAdd={() => addToCart({ dishId: d.id, dishName: d.name, quantity: 1 })}
                   onSetQty={(q) =>

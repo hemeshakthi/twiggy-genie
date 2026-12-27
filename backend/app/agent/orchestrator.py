@@ -25,7 +25,11 @@ from app.intelligence.intent_parser import (
     parse_intent_deterministic,
     parse_intent_with_llm,
 )
-from app.intelligence.restriction_guard import detect_hinglish, run_restriction_guard
+from app.intelligence.restriction_guard import (
+    detect_hinglish,
+    detect_tamil_english,
+    run_restriction_guard,
+)
 from app.models.catalogue import Dish, FoodOntology, Restaurant
 from app.models.chat import Conversation, Message
 from app.models.commerce import Cart, Confirmation
@@ -318,11 +322,12 @@ async def stream_chat_turn(
     trace_seq = 0
     active_tool_traces: dict[str, list[tuple[str, float]]] = {}
     hinglish_mode = detect_hinglish(payload.text)
+    tamil_mode = (not hinglish_mode) and detect_tamil_english(payload.text)
     cards_out: list[dict[str, Any]] = []
     meta_out: dict[str, Any] = {
         "llm_used": False,
         "llm_tokens": 0,
-        "language": "hinglish" if hinglish_mode else "en",
+        "language": "hinglish" if hinglish_mode else ("tamil_english" if tamil_mode else "en"),
         "input_mode": payload.input_mode,
     }
     reply_parts: list[str] = []
@@ -974,13 +979,21 @@ async def stream_chat_turn(
                     {"type": "dishes", "dishes": [d.model_dump(mode="json") for d in sr.results]}
                 )
                 top = sr.results[0]
-                reply_parts.append(
-                    f"{sr.total} safe options mile hain, jaise {top.name} ({top.restaurant_name}) "
-                    f"₹{top.price} mein (ETA {top.eta_minutes} min, {sr.eta_basis}). 'Pehla wala add karo' bolein ya card se Add karein."
-                    if hinglish_mode
-                    else f"Found {sr.total} matching option(s), starting with {top.name} at {top.restaurant_name} "
-                    f"for ₹{top.price} ({top.eta_minutes} min, {sr.eta_basis}). Say 'add the first one' or pick from the cards."
-                )
+                if hinglish_mode:
+                    reply_parts.append(
+                        f"{sr.total} safe options mile hain, jaise {top.name} ({top.restaurant_name}) "
+                        f"₹{top.price} mein (ETA {top.eta_minutes} min, {sr.eta_basis}). 'Pehla wala add karo' bolein ya card se Add karein."
+                    )
+                elif tamil_mode:
+                    reply_parts.append(
+                        f"{sr.total} safe options irukku, e.g. {top.name} ({top.restaurant_name}) "
+                        f"₹{top.price} (ETA {top.eta_minutes} min, {sr.eta_basis}). Card-la irundhu add pannunga alladhu 'add the first one' sollunga."
+                    )
+                else:
+                    reply_parts.append(
+                        f"Found {sr.total} matching option(s), starting with {top.name} at {top.restaurant_name} "
+                        f"for ₹{top.price} ({top.eta_minutes} min, {sr.eta_basis}). Say 'add the first one' or pick from the cards."
+                    )
             else:
                 reply_parts.append(sr.empty_reason or "No eligible dishes matched your request.")
                 if sr.alternatives:

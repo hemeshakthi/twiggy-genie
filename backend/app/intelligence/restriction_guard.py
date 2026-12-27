@@ -10,13 +10,13 @@ from zoneinfo import ZoneInfo
 IST = ZoneInfo("Asia/Kolkata")
 
 _ALLERGEN_SYNONYMS: dict[str, tuple[str, ...]] = {
-    "peanut": ("peanuts", "peanut", "groundnut", "groundnuts", "moongfali", "mungfali", "verkadalai"),
-    "tree_nut": ("tree nuts", "tree_nut", "cashew", "cashews", "almond", "almonds", "badam", "kaju", "pista", "pistachio", "walnut", "nuts"),
-    "dairy": ("dairy", "milk", "paneer", "cream", "butter", "cheese", "curd", "yogurt", "dahi", "malai", "doodh"),
+    "peanut": ("peanuts", "peanut", "groundnut", "groundnuts", "moongfali", "mungfali", "verkadalai", "nilakadalai", "kadalai"),
+    "tree_nut": ("tree nuts", "tree_nut", "cashew", "cashews", "almond", "almonds", "badam", "kaju", "pista", "pistachio", "walnut", "nuts", "munthiri"),
+    "dairy": ("dairy", "milk", "paneer", "cream", "butter", "cheese", "curd", "yogurt", "dahi", "malai", "doodh", "paal", "thayir", "vennai"),
     "egg": ("eggs", "egg", "anda", "ande", "muttai"),
-    "gluten": ("gluten", "wheat", "maida", "atta", "bread", "naan", "roti"),
+    "gluten": ("gluten", "wheat", "maida", "atta", "bread", "naan", "roti", "godhumai"),
     "soy": ("soy", "soya", "tofu", "soy sauce", "soya sauce"),
-    "shellfish": ("shellfish", "prawn", "prawns", "shrimp", "crab", "lobster"),
+    "shellfish": ("shellfish", "prawn", "prawns", "shrimp", "crab", "lobster", "eral", "nandu"),
 }
 
 _UNSUPPORTED_INGREDIENTS = (
@@ -37,11 +37,11 @@ _UNSUPPORTED_INGREDIENTS = (
 )
 
 _NUMBER_WORDS = {
-    "one": 1, "ek": 1,
-    "two": 2, "do": 2,
-    "three": 3, "teen": 3,
-    "four": 4, "chaar": 4, "char": 4,
-    "five": 5, "paanch": 5, "panch": 5,
+    "one": 1, "ek": 1, "onnu": 1, "oru": 1,
+    "two": 2, "do": 2, "rendu": 2,
+    "three": 3, "teen": 3, "moonu": 3,
+    "four": 4, "chaar": 4, "char": 4, "naalu": 4,
+    "five": 5, "paanch": 5, "panch": 5, "anju": 5,
     "six": 6, "chhe": 6,
     "seven": 7, "saat": 7,
     "eight": 8, "aath": 8,
@@ -57,10 +57,22 @@ _HINGLISH_MARKERS_RE = re.compile(
     re.IGNORECASE,
 )
 
+_TAMIL_ENGLISH_MARKERS_RE = re.compile(
+    r"\b(?:vendam|vendaam|venam|venum|kaaram|kulla|illama|illa|kodu|panna|anuppu|"
+    r"onnu|rendu|moonu|naalu|anju|verkadalai|nilakadalai|kadalai|muttai|thayir|paal|"
+    r"kozhi|nandu|eral|meen|elumichai|sadam|dosai|briyani)\b",
+    re.IGNORECASE,
+)
+
 
 def detect_hinglish(text: str) -> bool:
     """Return True when natural Hinglish grammar/vocabulary appears in user text."""
     return bool(_HINGLISH_MARKERS_RE.search(text or ""))
+
+
+def detect_tamil_english(text: str) -> bool:
+    """Return True when Tamil-English food vocabulary appears in user text."""
+    return bool(_TAMIL_ENGLISH_MARKERS_RE.search(text or ""))
 
 
 _QUOTED_RE = re.compile(r'(["\'])(?:(?=(\\?))\2.)*?\1')
@@ -78,14 +90,14 @@ _ETA_MIN_RE = re.compile(
 )
 _CLOCK_DEADLINE_RE = re.compile(r"before\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?", re.IGNORECASE)
 _QTY_VERB_RE = re.compile(
-    r"\b(?:add|make\s+it|order|for|want|get|mangwao|mangwa\s+do|bhejo|lagao|kar\s+do)\s+"
-    r"(one|two|three|four|five|six|seven|eight|nine|ten|ek|do|teen|chaar|char|paanch|panch|chhe|saat|aath|nau|das|\d{1,2})\b"
+    r"\b(?:add|make\s+it|order|for|want|get|mangwao|mangwa\s+do|bhejo|lagao|kar\s+do|kodu|anuppu|venum)\s+"
+    r"(one|two|three|four|five|six|seven|eight|nine|ten|ek|do|teen|chaar|char|paanch|panch|chhe|saat|aath|nau|das|onnu|oru|rendu|moonu|naalu|anju|\d{1,2})\b"
     r"(?!\s*(?:min|mins|minutes|rupees|rupaye|rs|inr|se\s+kam|ke\s+andar|ke\s+neeche|tak|kulla))",
     re.IGNORECASE,
 )
 _QTY_UNIT_RE = re.compile(
-    r"\b(one|two|three|four|five|six|seven|eight|nine|ten|ek|do|teen|chaar|char|paanch|panch|\d{1,2})\s+"
-    r"(?:plate|plates|piece|pieces|masala|butter|veg|paneer|idli|dosa|biryani|vada|pav|pao|paav|bhaji|paratha|noodles|chilli|chaat|bhature|chole|dal|dabeli|roll|salad|custard|brownie|chikki|upma|khichdi|rasmalai|gulab|fish|crab|prawn|chicken|mutton|egg|hyderabadi|chettinad|mysore|lemon|jeera|kadai|millet|quinoa|sprouts|rogan|schezwan|kung|grilled|fruit|chocolate|bhel|pani|paani)\b",
+    r"\b(one|two|three|four|five|six|seven|eight|nine|ten|ek|do|teen|chaar|char|paanch|panch|onnu|oru|rendu|moonu|naalu|anju|\d{1,2})\s+"
+    r"(?:plate|plates|piece|pieces|masala|butter|veg|paneer|idli|dosa|dosai|biryani|briyani|vada|pav|pao|paav|bhaji|paratha|noodles|chilli|chaat|bhature|chole|dal|dabeli|roll|salad|custard|brownie|chikki|upma|khichdi|rasmalai|gulab|fish|meen|crab|nandu|prawn|eral|chicken|kozhi|mutton|egg|muttai|hyderabadi|chettinad|mysore|lemon|elumichai|jeera|kadai|millet|quinoa|sprouts|rogan|schezwan|kung|grilled|fruit|chocolate|bhel|pani|paani)\b",
     re.IGNORECASE,
 )
 _VOICE_HESITATION_RE = re.compile(
@@ -204,7 +216,7 @@ def run_restriction_guard(
     # Explicit exclusions (English + Hinglish + Tamil-English + GD4 "without peanut sauce")
     neg_patterns = (
         r"\b(?:no|without|exclude|avoid|free\s+of|allergic\s+to|allergy\s+to|bina)\s+([^,.!?]+)",
-        r"([^,.!?]+?)\s+(?:nahi(?:\s+chahiye)?|naa|vendaam|vendam|mat\s+dalna|mat\s+dalo|mat\s+rakhna|free|ke\s+bina)\b",
+        r"([^,.!?]+?)\s+(?:nahi(?:\s+chahiye)?|naa|vendaam|vendam|venam|illama|illa|mat\s+dalna|mat\s+dalo|mat\s+rakhna|free|ke\s+bina)\b",
     )
     if "ambiguous_negation" not in res.ambiguities and "past_restriction" not in res.ambiguities and "third_person_restriction" not in res.ambiguities:
         for pat in neg_patterns:
@@ -323,9 +335,9 @@ def run_restriction_guard(
             res.max_eta = diff_min
 
     # Spice preferences (Hinglish + Tamil-English + English)
-    if re.search(r"\b(not\s+too\s+spicy|less\s+spicy|mild|kam\s+mirchi|kam\s+teekha|teekha\s+nahi)\b", low):
+    if re.search(r"\b(not\s+too\s+spicy|less\s+spicy|mild|kam\s+mirchi|kam\s+teekha|teekha\s+nahi|kaaram\s+kammi|kaaram\s+illama|kaaram\s+vendam)\b", low):
         res.max_spice = 2
-    elif re.search(r"\b(very\s+spicy|bahut\s+spicy|extra\s+spicy|kadak\s+spicy|zyada\s+teekha|tez\s+teekha|bahut\s+mirchi|kaaram\s+venum|kaaram)\b", low):
+    elif re.search(r"\b(very\s+spicy|bahut\s+spicy|extra\s+spicy|kadak\s+spicy|zyada\s+teekha|tez\s+teekha|bahut\s+mirchi|kaaram\s+venum|nalla\s+kaaram|kaaram)\b", low):
         res.min_spice = 4
     elif re.search(r"\bspicy\b|\bteekha\b", low):
         res.min_spice = 3

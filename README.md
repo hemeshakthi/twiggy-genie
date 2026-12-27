@@ -8,11 +8,11 @@ AI-first food commerce platform exposing three integrated surfaces over one Post
 
 ---
 
-## Current Build Status (Phase 11 Exit Gate Reached — Full Web App, 46 Images, Group & Context Verified)
+## Current Build Status (Phase 12 Exit Gate Reached — Extras, Tamil-English, Group, Context & Images Verified)
 
 | Component | Status | Verification |
 |---|---|---|
-| **Neon PostgreSQL + Alembic (`0001`–`0005`)** | Implemented & tested on Neon | `alembic upgrade head`, `SELECT 1` sync/async (`test_db_connection.py` passing) |
+| **Neon PostgreSQL + Alembic (`0001`–`0006`)** | Implemented & tested on Neon | `alembic upgrade head`, `SELECT 1` sync/async (`test_db_connection.py` passing) |
 | **Dataset Validation & Idempotent Seeder** | Implemented & tested on Neon | `120` restaurants, `3,000` dishes, `46` concepts, `6` cities (`0` quarantined) |
 | **46-Concept Ontology, Guard A, QueryIntent & Search RRF (`k=60`)** | Implemented & tested on Neon | Zero alias collisions, `GD1–GD8`, `RS1`, `B5`, `Q1–Q10`, `E11`, `EXPLAIN` index plans, bounded SQL count, zero injection text |
 | **120-Query Search Benchmark (`A–E`)** | Reproduced on Neon + Gemini | `0` policy violations; Run D `Recall@5` = `92.9%` dev (`26/28`) / `89.3%` holdout (`25/28`); Run E char-vectors rejected (`+0.0pp`) |
@@ -22,7 +22,7 @@ AI-first food commerce platform exposing three integrated surfaces over one Post
 | **Auth, Sessions/CSRF, Eval Token, Profiles, Addresses, MCP Tokens** | Implemented & tested on Neon | `POST /api/eval/token`, `POST /api/signup` (concurrent 409), `login`, `logout`, `GET/PATCH /api/me`, `/api/addresses` (preview revocation), `/api/tokens`, Postgres rate limits |
 | **Policy (`policy.py`), ETA (`eta.py`), Menus** | Implemented & tested on Neon | `D1–D7`, `T1–T7`, `F1–F4`, `B1–B8`, `S1`, `E1–E4`, `M1`, `M2`, `X4`, SQL-vs-Python parity |
 | **Gemini Primary/Fallback Adapter** | Implemented & tested | `gemini-3.5-flash-lite` primary, `gemini-3.1-flash-lite` fallback (`3/3` unit + live failover on `429`/`503`) |
-| **React Frontend (`S01–S21`), 46 Images, Voice/Memory/Group/Weather** | Implemented & tested locally | `46/46` reviewed dish WebPs (`scripts/check_images.py`), `S01–S21` Vite build + Playwright E2E + `@axe-core/playwright` (`0` violations) + 2-context group flow + IST/Open-Meteo suggestions |
+| **React Frontend (`S01–S21`), 46 Images, Voice/Memory/Group/Weather/Extras** | Implemented & tested locally | `46/46` reviewed dish WebPs (`scripts/check_images.py`), `S01–S21` Vite build + Playwright E2E + `@axe-core/playwright` (`0` violations), 2-context group flow, IST/Open-Meteo suggestions, Favourites/Recent Searches/Saved Meals/Notices & `manifest.webmanifest` |
 
 ---
 
@@ -82,5 +82,6 @@ Returns `200 {"token": "<bearer_token>"}` backed by a fresh persisted user/profi
 ---
 
 ## Honest Current Limitations
-- Full `S01–S21` React + Vite frontend (`frontend/`), **46/46** reviewed dish WebP assets mapped to `3,000` dishes (`frontend/public/images/`), **G1–G3** SSE traces/memory/tracking, **Hinglish**, **Voice (`V1–V4`)**, **Group Ordering (`/groups`, `/g/:invite`)** with per-participant dietary/allergen guardrails & informational split, and **IST Meal + Open-Meteo Context Suggestions (`/suggestions`)** with outage/opt-out fallback are implemented and verified locally.
-- Remaining extras (`EX1`, `EX2` custom meals, `EX5` persisted event notices), full `M6` agent evaluation suite, and public Vercel/Neon deployment verification are scheduled in **Phases 12–14**.
+- Full `S01–S21` React + Vite frontend (`frontend/`), **46/46** reviewed dish WebP assets mapped to `3,000` dishes (`frontend/public/images/`), **G1–G3** SSE traces/memory/tracking, **Hinglish** & tested **Tamil-English (`Q4`)**, **Voice (`V1–V4`)**, **Group Ordering (`/groups`, `/g/:invite`)**, **IST Meal + Open-Meteo Context Suggestions (`/suggestions`)**, and **Agreed Extras** (**Favourites**, **Recent Searches**, **Saved Meals**, **Restaurant Compare**, **Persisted Activity Notices**, **`require_app_approval`**, static **`manifest.webmanifest` + offline write guards**) are implemented and verified locally.
+- **Optional ChatGPT OAuth 2.1 (`M8`/`REQ-X7`)** is not enabled (kept disabled pending eligible ChatGPT Business/Enterprise/Edu workspace admin approval; required MCP bearer auth on `/mcp` is preserved intact).
+- Full `M6` agent evaluation suite (`15+` unseen intents & hidden-test rehearsal) and public Vercel/Neon deployment verification are scheduled in **Phases 13–14**.

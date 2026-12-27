@@ -1,7 +1,9 @@
-import React from "react";
+import React, { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
   ArrowRight,
+  BookmarkPlus,
   Minus,
   Plus,
   ShoppingBag,
@@ -14,10 +16,29 @@ import {
   DishImage,
 } from "../components/ui/Primitives";
 import { useAppState } from "../context/AppStateContext";
+import { apiRequest, ApiClientError } from "../lib/api";
 import { formatAllergenLabel, formatInr } from "../lib/format";
 
 export function CartPage() {
-  const { cart, cartLoading, addToCart, addMutating } = useAppState();
+  const qc = useQueryClient();
+  const { cart, cartLoading, addToCart, addMutating, isOnline, showToast } = useAppState();
+  const [mealName, setMealName] = useState("");
+
+  const saveMealMut = useMutation({
+    mutationFn: () =>
+      apiRequest("/api/saved-meals", {
+        method: "POST",
+        body: JSON.stringify({ name: mealName.trim(), from_cart: true }),
+      }),
+    onSuccess: async () => {
+      setMealName("");
+      await qc.invalidateQueries({ queryKey: ["saved-meals"] });
+      showToast("ok", "Meal combination saved! Find it anytime under Saved.");
+    },
+    onError: (err) => {
+      showToast("error", err instanceof ApiClientError ? err.message : "Could not save meal.");
+    },
+  });
 
   if (cartLoading) {
     return (
@@ -267,9 +288,9 @@ export function CartPage() {
           </Link>
           <Link
             to="/checkout"
-            aria-disabled={blockedItems.length > 0}
+            aria-disabled={!isOnline || blockedItems.length > 0}
             className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-5 text-sm font-semibold text-white transition ${
-              blockedItems.length > 0 || !cart.restaurant?.is_open
+              !isOnline || blockedItems.length > 0 || !cart.restaurant?.is_open
                 ? "pointer-events-none bg-[#D7DDD9] text-[#56635C]"
                 : "bg-[#1F6B4A] hover:bg-[#18543A]"
             }`}
@@ -278,6 +299,37 @@ export function CartPage() {
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (mealName.trim().length >= 2) saveMealMut.mutate();
+          }}
+          className="flex flex-wrap items-center gap-2 border-t border-[#F1EFE8] pt-3"
+        >
+          <input
+            type="text"
+            minLength={2}
+            maxLength={60}
+            disabled={!isOnline}
+            value={mealName}
+            onChange={(e) => setMealName(e.target.value)}
+            placeholder="Save cart combo (e.g. Friday Lunch)"
+            aria-label="Saved meal combination name"
+            className="min-h-[40px] flex-1 min-w-[200px] rounded-xl border border-[#D7DDD9] bg-[#FAF8F3] px-3 text-xs focus:border-[#1F6B4A] focus:outline-none"
+          />
+          <button
+            type="submit"
+            disabled={!isOnline || mealName.trim().length < 2 || saveMealMut.isPending}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#1F6B4A] px-3.5 text-xs font-semibold text-[#1F6B4A] hover:bg-[#EEF7F2] disabled:opacity-50"
+          >
+            <BookmarkPlus className="h-3.5 w-3.5" aria-hidden="true" />
+            {saveMealMut.isPending ? "Saving..." : "Save Meal Combo"}
+          </button>
+          <Link to="/saved" className="text-xs font-semibold text-[#56635C] hover:underline">
+            View Saved →
+          </Link>
+        </form>
       </section>
     </div>
   );

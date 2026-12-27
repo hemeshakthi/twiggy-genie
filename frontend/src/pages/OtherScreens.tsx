@@ -2,6 +2,8 @@ import React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
+  Bell,
+  Bookmark,
   Brain,
   CloudRain,
   Clock,
@@ -10,6 +12,7 @@ import {
   Info,
   ShoppingBag,
   Sparkles,
+  Store,
   Sun,
   Trash2,
 } from "lucide-react";
@@ -18,7 +21,14 @@ import { DishCard, ErrorBanner, LoadingCards } from "../components/ui/Primitives
 import { useAppState } from "../context/AppStateContext";
 import { apiRequest, ApiClientError } from "../lib/api";
 import { formatInr, formatIstTime } from "../lib/format";
-import type { MemoryListOut, OrderOut, SuggestionsResponse } from "../lib/types";
+import type {
+  FavouritesListOut,
+  MemoryListOut,
+  NoticesListOut,
+  OrderOut,
+  SavedMealOut,
+  SuggestionsResponse,
+} from "../lib/types";
 
 export function MemoryPage() {
   const qc = useQueryClient();
@@ -239,18 +249,221 @@ export function MemoryPage() {
 }
 
 export function SavedPage() {
-  const { addToCart } = useAppState();
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const { cart, addToCart, addMutating, isOnline, showToast } = useAppState();
+
+  const mealsQuery = useQuery({
+    queryKey: ["saved-meals"],
+    queryFn: () => apiRequest<SavedMealOut[]>("/api/saved-meals"),
+  });
+
+  const favQuery = useQuery({
+    queryKey: ["favourites"],
+    queryFn: () => apiRequest<FavouritesListOut>("/api/favourites"),
+  });
+
   const ordersQuery = useQuery({
     queryKey: ["orders"],
     queryFn: () => apiRequest<OrderOut[]>("/api/orders"),
   });
 
+  const loadMealMut = useMutation({
+    mutationFn: ({ id, replace }: { id: string; replace: boolean }) =>
+      apiRequest<{ warnings?: string[] }>(`/api/saved-meals/${id}/load`, {
+        method: "POST",
+        body: JSON.stringify({ replace }),
+      }),
+    onSuccess: async (data) => {
+      await qc.invalidateQueries({ queryKey: ["cart"] });
+      const warn = data.warnings?.length ? ` (${data.warnings.join(" ")})` : "";
+      showToast("ok", `Loaded saved meal into cart!${warn}`);
+      navigate("/cart");
+    },
+    onError: (err, vars) => {
+      if (err instanceof ApiClientError && err.code === "CART_CONFLICT" && !vars.replace) {
+        if (window.confirm("Replace your current cart with this saved meal?")) {
+          loadMealMut.mutate({ id: vars.id, replace: true });
+        }
+        return;
+      }
+      showToast("error", err instanceof ApiClientError ? err.message : "Could not load saved meal.");
+    },
+  });
+
+  const deleteMealMut = useMutation({
+    mutationFn: (id: string) => apiRequest<{ ok: boolean }>(`/api/saved-meals/${id}`, { method: "DELETE" }),
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ["saved-meals"] });
+      showToast("ok", "Saved meal deleted.");
+    },
+  });
+
+  const removeFavMut = useMutation({
+    mutationFn: ({ type, id }: { type: "dish" | "restaurant"; id: string }) =>
+      apiRequest<{ ok: boolean }>(`/api/favourites/${type}/${id}`, { method: "DELETE" }),
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ["favourites"] });
+      showToast("ok", "Removed from favourites.");
+    },
+  });
+
+  const cartQtyMap = new Map((cart?.items || []).map((i) => [i.dish_id, i.quantity]));
+  const savedMeals = mealsQuery.data || [];
+  const favDishes = favQuery.data?.dishes || [];
+  const favRestaurants = favQuery.data?.restaurants || [];
+
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="mx-auto max-w-5xl space-y-6">
       <h1 className="flex items-center gap-2 text-2xl font-extrabold text-[#17211C]">
         <Heart className="h-6 w-6 text-[#1F6B4A]" aria-hidden="true" />
-        Quick Reorder & Saved Meals
+        Saved Meals, Favourites & Reorder
       </h1>
+
+      {/* EX2: Saved Meal Combinations */}
+      <section className="rounded-2xl border border-[#D7DDD9] bg-white p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#17211C]">
+            <Bookmark className="h-4 w-4 text-[#1F6B4A]" aria-hidden="true" />
+            Saved Meal Combinations
+          </h2>
+          <Link to="/cart" className="text-xs font-semibold text-[#1F6B4A] hover:underline">
+            Save from Cart →
+          </Link>
+        </div>
+        {savedMeals.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-[#D7DDD9] bg-[#FAF8F3] p-4 text-xs text-[#56635C]">
+            No saved meal combinations yet. Build a cart and click &ldquo;Save Meal Combo&rdquo; on
+            the Cart page.
+          </p>
+        ) : (
+          <ul className="space-y-3">
+            {savedMeals.map((meal) => (
+              <li
+                key={meal.id}
+                className="rounded-xl border border-[#D7DDD9] bg-[#FAF8F3]/60 p-4 space-y-2 text-xs"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-extrabold text-[#17211C]">{meal.name}</span>
+                      {!meal.eligible_all && (
+                        <span className="rounded-full bg-[#FDF1F0] px-2 py-0.5 text-[11px] font-bold text-[#A8322A]">
+                          Restricted / Closed
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[#56635C]">
+                      {meal.restaurant_name} • Current total{" "}
+                      <strong className="tabular-nums">{formatInr(meal.total_current_price)}</strong>
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={!isOnline || !meal.eligible_all || loadMealMut.isPending}
+                      onClick={() => loadMealMut.mutate({ id: meal.id, replace: false })}
+                      className="min-h-[38px] rounded-xl bg-[#1F6B4A] px-3.5 font-semibold text-white hover:bg-[#18543A] disabled:bg-[#D7DDD9] disabled:text-[#56635C]"
+                    >
+                      Load Meal
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Delete saved meal ${meal.name}`}
+                      disabled={!isOnline || deleteMealMut.isPending}
+                      onClick={() => deleteMealMut.mutate(meal.id)}
+                      className="min-h-[38px] rounded-xl border border-[#D7DDD9] px-3 font-semibold text-[#A8322A] hover:bg-[#FDF1F0]"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+                <p className="text-[#17211C]">
+                  {meal.items.map((it) => `${it.quantity}× ${it.dish_name}`).join(", ")}
+                </p>
+                {meal.blocked_summary && (
+                  <p className="font-semibold text-[#A8322A]">{meal.blocked_summary}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {/* EX1: Favourite Restaurants */}
+      <section className="rounded-2xl border border-[#D7DDD9] bg-white p-5 space-y-3">
+        <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#17211C]">
+          <Store className="h-4 w-4 text-[#1F6B4A]" aria-hidden="true" />
+          Favourite Restaurants ({favRestaurants.length})
+        </h2>
+        {favRestaurants.length === 0 ? (
+          <p className="text-xs text-[#56635C]">
+            Save restaurants from any menu page to pin them here.
+          </p>
+        ) : (
+          <ul className="divide-y divide-[#F1EFE8]">
+            {favRestaurants.map(({ restaurant: r }) => (
+              <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs">
+                <div>
+                  <Link to={`/r/${r.id}`} className="text-sm font-bold text-[#1F6B4A] hover:underline">
+                    {r.name}
+                  </Link>
+                  <p className="text-[#56635C]">
+                    {r.city} • {r.cuisine} • {r.is_open ? "Open" : "Closed"} • ~{r.eta_minutes} min
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Link
+                    to={`/r/${r.id}`}
+                    className="inline-flex min-h-[36px] items-center rounded-lg border border-[#D7DDD9] px-3 font-semibold text-[#17211C] hover:border-[#1F6B4A]"
+                  >
+                    Menu →
+                  </Link>
+                  <button
+                    type="button"
+                    aria-label={`Remove ${r.name} from favourites`}
+                    disabled={!isOnline}
+                    onClick={() => removeFavMut.mutate({ type: "restaurant", id: r.id })}
+                    className="min-h-[36px] rounded-lg px-2 font-semibold text-[#A8322A] hover:bg-[#FDF1F0]"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {/* EX1: Favourite Dishes */}
+      <section className="rounded-2xl border border-[#D7DDD9] bg-white p-5 space-y-3">
+        <h2 className="text-sm font-extrabold text-[#17211C]">
+          Favourite Dishes ({favDishes.length})
+        </h2>
+        {favDishes.length === 0 ? (
+          <p className="text-xs text-[#56635C]">
+            Tap the heart button on any dish in Search or a Restaurant Menu to save it here.
+          </p>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {favDishes.map(({ dish }) => (
+              <DishCard
+                key={dish.id}
+                dish={dish}
+                cartQty={cartQtyMap.get(dish.id) || 0}
+                disabled={!isOnline || addMutating}
+                isFavourite
+                onToggleFavourite={() => removeFavMut.mutate({ type: "dish", id: dish.id })}
+                onAdd={() => void addToCart({ dishId: dish.id, dishName: dish.name, quantity: 1 })}
+                onSetQty={(q) =>
+                  void addToCart({ dishId: dish.id, dishName: dish.name, quantity: q, mode: "set" })
+                }
+              />
+            ))}
+          </div>
+        )}
+      </section>
+
       <section className="rounded-2xl border border-[#D7DDD9] bg-white p-5 space-y-3">
         <h2 className="text-sm font-bold text-[#17211C]">Reorder From Past Orders</h2>
         {(ordersQuery.data || []).length === 0 ? (
@@ -270,6 +483,7 @@ export function SavedPage() {
                 </div>
                 <button
                   type="button"
+                  disabled={!isOnline}
                   onClick={() => {
                     o.items.forEach((item) => {
                       void addToCart({
@@ -279,7 +493,7 @@ export function SavedPage() {
                       });
                     });
                   }}
-                  className="min-h-[38px] rounded-xl bg-[#1F6B4A] px-3 text-xs font-semibold text-white hover:bg-[#18543A]"
+                  className="min-h-[38px] rounded-xl bg-[#1F6B4A] px-3 text-xs font-semibold text-white hover:bg-[#18543A] disabled:bg-[#D7DDD9] disabled:text-[#56635C]"
                 >
                   Re-add
                 </button>
@@ -457,12 +671,75 @@ export function SuggestionsPage() {
 }
 
 export function NoticesPage() {
+  const qc = useQueryClient();
+  const { showToast, isOnline } = useAppState();
+  const noticesQuery = useQuery({
+    queryKey: ["notices"],
+    queryFn: () => apiRequest<NoticesListOut>("/api/notices"),
+  });
+
+  const dismissMut = useMutation({
+    mutationFn: (key: string) =>
+      apiRequest<{ ok: boolean }>(`/api/notices/${encodeURIComponent(key)}/dismiss`, {
+        method: "POST",
+      }),
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ["notices"] });
+      showToast("ok", "Notice dismissed.");
+    },
+  });
+
+  const notices = noticesQuery.data?.notices || [];
+
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <h1 className="flex items-center gap-2 text-2xl font-extrabold text-[#17211C]">
         <Info className="h-6 w-6 text-[#1F6B4A]" aria-hidden="true" />
         Data Sources, Safety & Disclaimers
       </h1>
+
+      <section className="rounded-2xl border border-[#D7DDD9] bg-white p-5 space-y-3">
+        <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#17211C]">
+          <Bell className="h-4 w-4 text-[#1F6B4A]" aria-hidden="true" />
+          Live Activity & Order Notices ({notices.length})
+        </h2>
+        {noticesQuery.isLoading ? (
+          <div className="h-20 animate-pulse rounded-xl bg-[#F1EFE8]" />
+        ) : notices.length === 0 ? (
+          <p className="text-xs text-[#56635C]">
+            No unread order or group activity notices right now.
+          </p>
+        ) : (
+          <ul className="divide-y divide-[#F1EFE8]">
+            {notices.map((n) => (
+              <li key={n.notice_key} className="flex flex-wrap items-start justify-between gap-3 py-2.5 text-xs">
+                <div>
+                  <p className="font-bold text-[#17211C]">{n.title}</p>
+                  <p className="text-[#56635C]">{n.body}</p>
+                  <p className="mt-0.5 text-[11px] text-[#56635C]">{formatIstTime(n.occurred_at)}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Link
+                    to={n.link_path}
+                    className="inline-flex min-h-[34px] items-center rounded-lg border border-[#D7DDD9] px-2.5 font-semibold text-[#1F6B4A] hover:border-[#1F6B4A]"
+                  >
+                    Open →
+                  </Link>
+                  <button
+                    type="button"
+                    disabled={!isOnline || dismissMut.isPending}
+                    onClick={() => dismissMut.mutate(n.notice_key)}
+                    className="min-h-[34px] rounded-lg px-2.5 font-semibold text-[#56635C] hover:bg-[#F1EFE8]"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       <div className="space-y-4 rounded-2xl border border-[#D7DDD9] bg-white p-6 text-sm text-[#17211C]">
         <section>
           <h2 className="font-bold">1. Allergen & Cross-Contact Notice</h2>

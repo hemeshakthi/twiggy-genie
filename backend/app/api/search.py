@@ -10,6 +10,7 @@ from app.core.config import Settings, get_settings
 from app.db.session import get_db
 from app.schemas.auth import AllergenType, DietType
 from app.schemas.catalogue import SearchResponse
+from app.services.extras_service import record_recent_search
 from app.services.search_service import search_dishes
 
 router = APIRouter(prefix="/api", tags=["search"])
@@ -34,7 +35,7 @@ async def search_catalogue(
     db: AsyncSession = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> SearchResponse:
-    return await search_dishes(
+    resp = await search_dishes(
         db,
         ctx.profile,
         settings,
@@ -52,3 +53,6 @@ async def search_catalogue(
         sort=sort,
         limit=limit,
     )
+    if q and q.strip() and ctx.token.kind != "eval_token":
+        await record_recent_search(db, ctx.user, q, city or ctx.profile.city)
+    return resp

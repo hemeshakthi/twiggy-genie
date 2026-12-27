@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Clock, GitCompare, Star } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, Clock, GitCompare, Heart, Star } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { DishDetailDialog } from "../components/ui/DishDetailDialog";
@@ -7,11 +7,13 @@ import { DishCard, ErrorBanner, LoadingCards } from "../components/ui/Primitives
 import { useAppState } from "../context/AppStateContext";
 import { apiRequest } from "../lib/api";
 import { formatPriceBand, formatRating } from "../lib/format";
-import type { DishOut, MenuResponse } from "../lib/types";
+import type { DishOut, FavouritesListOut, MenuResponse } from "../lib/types";
 
 export function RestaurantMenuPage() {
+  const qc = useQueryClient();
   const { id } = useParams<{ id: string }>();
-  const { cart, addToCart, addMutating, isOnline, compareIds, toggleCompareId } = useAppState();
+  const { cart, addToCart, addMutating, isOnline, compareIds, toggleCompareId, showToast } =
+    useAppState();
   const [menuQuery, setMenuQuery] = useState("");
   const [inspected, setInspected] = useState<DishOut | null>(null);
 
@@ -24,6 +26,39 @@ export function RestaurantMenuPage() {
     },
   });
 
+  const favQuery = useQuery({
+    queryKey: ["favourites"],
+    queryFn: () => apiRequest<FavouritesListOut>("/api/favourites"),
+    enabled: isOnline,
+  });
+
+  const toggleFavMut = useMutation({
+    mutationFn: async ({
+      type,
+      targetId,
+      fav,
+    }: {
+      type: "dish" | "restaurant";
+      targetId: string;
+      fav: boolean;
+    }): Promise<void> => {
+      if (fav) {
+        await apiRequest<{ ok: boolean }>(`/api/favourites/${type}/${targetId}`, {
+          method: "DELETE",
+        });
+      } else {
+        await apiRequest<FavouritesListOut>("/api/favourites", {
+          method: "POST",
+          body: JSON.stringify({ target_type: type, target_id: targetId }),
+        });
+      }
+    },
+    onSuccess: async (_d, vars) => {
+      await qc.invalidateQueries({ queryKey: ["favourites"] });
+      showToast("ok", vars.fav ? "Removed from favourites." : "Saved to favourites.");
+    },
+  });
+
   if (menuRes.isLoading) return <LoadingCards count={6} />;
   if (menuRes.isError) {
     return <ErrorBanner message={menuRes.error.message} onRetry={() => menuRes.refetch()} />;
@@ -33,6 +68,8 @@ export function RestaurantMenuPage() {
   const rest = data.restaurant;
   const cartQtyMap = new Map((cart?.items || []).map((i) => [i.dish_id, i.quantity]));
   const isCompared = compareIds.includes(rest.id);
+  const favDishIds = new Set((favQuery.data?.dishes || []).map((d) => d.dish.id));
+  const isRestFav = (favQuery.data?.restaurants || []).some((r) => r.restaurant.id === rest.id);
 
   return (
     <div className="space-y-6">
@@ -75,18 +112,35 @@ export function RestaurantMenuPage() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => toggleCompareId(rest.id)}
-            className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 text-sm font-semibold ${
-              isCompared
-                ? "border-[#1F6B4A] bg-[#EEF7F2] text-[#1F6B4A]"
-                : "border-[#D7DDD9] text-[#17211C] hover:border-[#1F6B4A]"
-            }`}
-          >
-            <GitCompare className="h-4 w-4" />
-            {isCompared ? "Selected for Compare ✓" : "Compare"}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={!isOnline || toggleFavMut.isPending}
+              onClick={() =>
+                toggleFavMut.mutate({ type: "restaurant", targetId: rest.id, fav: isRestFav })
+              }
+              className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 text-sm font-semibold ${
+                isRestFav
+                  ? "border-[#A8322A]/40 bg-[#FDF1F0] text-[#A8322A]"
+                  : "border-[#D7DDD9] text-[#17211C] hover:border-[#A8322A]"
+              }`}
+            >
+              <Heart className={`h-4 w-4 ${isRestFav ? "fill-[#A8322A]" : ""}`} aria-hidden="true" />
+              {isRestFav ? "Saved ✓" : "Save Restaurant"}
+            </button>
+            <button
+              type="button"
+              onClick={() => toggleCompareId(rest.id)}
+              className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 text-sm font-semibold ${
+                isCompared
+                  ? "border-[#1F6B4A] bg-[#EEF7F2] text-[#1F6B4A]"
+                  : "border-[#D7DDD9] text-[#17211C] hover:border-[#1F6B4A]"
+              }`}
+            >
+              <GitCompare className="h-4 w-4" />
+              {isCompared ? "Selected for Compare ✓" : "Compare"}
+            </button>
+          </div>
         </div>
 
         {!rest.is_open && (
@@ -131,6 +185,10 @@ export function RestaurantMenuPage() {
               dish={d}
               disabled={!isOnline || addMutating}
               cartQty={cartQtyMap.get(d.id) || 0}
+              isFavourite={favDishIds.has(d.id)}
+              onToggleFavourite={() =>
+                toggleFavMut.mutate({ type: "dish", targetId: d.id, fav: favDishIds.has(d.id) })
+              }
               onInspect={() => setInspected(d)}
               onAdd={() => addToCart({ dishId: d.id, dishName: d.name, quantity: 1 })}
               onSetQty={(q) =>

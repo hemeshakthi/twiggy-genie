@@ -434,3 +434,66 @@ export interface SuggestionsResponse {
   suggestions: SuggestionDishOut[];
   disclaimer: string;
 }
+
+export interface FavouriteDishOut {
+  favourite_id: string;
+  created_at: string;
+  dish: DishOut;
+}
+
+export interface FavouriteRestaurantOut {
+  favourite_id: string;
+  created_at: string;
+  restaurant: RestaurantOut;
+}
+
+export interface FavouritesListOut {
+  dishes: FavouriteDishOut[];
+  restaurants: FavouriteRestaurantOut[];
+}
+
+export interface RecentSearchOut {
+  id: string;
+  query_text: string;
+  city: string | null;
+  searched_at: string;
+}
+
+export interface SavedMealDishStatusOut {
+  dish_id: string;
+  dish_name: string;
+  quantity: number;
+  current_unit_price: number | null;
+  eligible: boolean;
+  blocked_reasons: string[];
+  image_url: string;
+  image_alt: string;
+}
+
+export interface SavedMealOut {
+  id: string;
+  name: string;
+  restaurant_id: string;
+  restaurant_name: string;
+  restaurant_is_open: boolean;
+  items: SavedMealDishStatusOut[];
+  eligible_all: boolean;
+  blocked_summary: string | null;
+  total_current_price: number;
+  updated_at: string;
+}
+
+export interface NoticeOut {
+  notice_key: string;
+  kind: "order" | "group";
+  title: string;
+  body: string;
+  link_path: string;
+  occurred_at: string;
+  dismissed: boolean;
+}
+
+export interface NoticesListOut {
+  notices: NoticeOut[];
+  unread_count: number;
+}

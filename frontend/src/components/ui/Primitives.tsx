@@ -7,6 +7,7 @@ import {
   ChevronUp,
   Clock,
   Flame,
+  Heart,
   Leaf,
   Minus,
   Plus,
@@ -198,6 +199,8 @@ export function DishCard({
   onAdd,
   onSetQty,
   onInspect,
+  isFavourite = false,
+  onToggleFavourite,
   disabled = false,
 }: {
   dish: DishOut;
@@ -205,6 +208,8 @@ export function DishCard({
   onAdd: () => void;
   onSetQty?: (qty: number) => void;
   onInspect?: () => void;
+  isFavourite?: boolean;
+  onToggleFavourite?: () => void;
   disabled?: boolean;
 }) {
   const blocked = !dish.allowed;
@@ -218,6 +223,17 @@ export function DishCard({
             <span className="absolute top-2 left-2 rounded-full bg-[#FDF1F0] px-2.5 py-1 text-[11px] font-semibold text-[#A8322A] shadow-xs border border-[#A8322A]/25">
               Blocked: {dish.blocked_reasons[0]?.replace("ALLERGEN_BLOCKED:", "Contains ")}
             </span>
+          )}
+          {onToggleFavourite && (
+            <button
+              type="button"
+              aria-pressed={isFavourite}
+              aria-label={isFavourite ? `Remove ${dish.name} from favourites` : `Save ${dish.name} to favourites`}
+              onClick={onToggleFavourite}
+              className="absolute top-2 right-2 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-[#A8322A] shadow-xs border border-[#D7DDD9] hover:scale-105 transition"
+            >
+              <Heart className={`h-4 w-4 ${isFavourite ? "fill-[#A8322A]" : "text-[#56635C]"}`} aria-hidden="true" />
+            </button>
           )}
         </div>
 
